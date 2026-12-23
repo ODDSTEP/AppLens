@@ -39,8 +39,9 @@ data class BottomTabItem(val label: String, val icon: SmartisanIconKind)
 /**
  * 真沉浸顶栏（R3 结构，照 SmartisanTitleBar）：
  * Column 背景与状态栏同色 → 状态栏区域 Spacer → 50dp 内容行（左右 6dp、标题绝对居中 20sp Bold）→ 0.5dp 分隔线。
- * 本组件自身不画阴影；R7-A 起由 AppLensNavHost 根层 Canvas 在顶栏底边下叠 14dp 半透明渐变阴影
- * （tokens.barShadow，贴边约 13.3% 向下渐隐到 0，非占位、不拦截触摸）。
+ * 本组件自身不画阴影；R7-B 起由 AppLensNavHost 根层 Canvas 在顶栏底边下叠 14dp 阴影覆盖层，
+ * 剖面取自锤子音乐 9-patch 实测（BarShadowProfile：贴边 34/255≈13.3% → t=0.2 为 14/255≈5.5%
+ * → 远端 0，非线性；非占位、不拦截触摸）。
  */
 @Composable
 fun SmartisanTopBar(
@@ -139,7 +140,8 @@ fun SmartisanTopBar(
 /**
  * 真沉浸底栏：0.5dp 顶部分隔线 + 61dp Tab 行 + 导航栏区域 Spacer（与 bar 同色延伸）。
  * Tab 图标 26dp、文字 11sp；选中 accent，未选中 #999999（夜间 token 对应色）。
- * 本组件自身不画阴影；R7-A 起底栏阴影由 AppLensNavHost 根层 Canvas 在底栏顶边向上画 14dp 渐变（同上）。
+ * 本组件自身不画阴影；R7-B 起底栏阴影由 AppLensNavHost 根层 Canvas 在底栏顶边向上叠 14dp 覆盖层，
+ * 与顶栏同一份 9-patch 实测剖面（贴栏处最深 34/255，向上渐隐到 0）。
  */
 @Composable
 fun SmartisanBottomBar(

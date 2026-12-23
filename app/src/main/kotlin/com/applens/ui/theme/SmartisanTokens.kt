@@ -39,7 +39,9 @@ data class SmartisanTokens(
     val listTitle: Color,
     val listSubtitle: Color,
     val tabInactive: Color,
-    // R7-A：顶/底栏 14dp 半透明渐变阴影（9-patch 实测贴边 34/255≈13.3%）、开关关态轨道、复制提示气泡底
+    // R7-B：顶/底栏 14dp 阴影的**颜色**（纯黑；实际不透明度由 9-patch 实测剖面 BarShadowProfile
+    // 逐点给到，这里的 alpha=0x22=34/255 只是剖面贴边峰值 t=0，不再当作线性渐变的两端色使用）、
+    // 开关关态轨道、复制提示气泡底
     val barShadow: Color,
     val switchTrackOff: Color,
     val copyToastBg: Color,
@@ -201,7 +203,7 @@ object SmartisanDims {
     val ButtonPaddingV = 10.dp
     val SliderTrackHeight = 8.dp
     val SliderThumb = 20.dp
-    // R7-A：顶/底栏渐变阴影（覆盖层用，不占布局）
+    // R7-B：顶/底栏阴影高度（剖面见 BarShadowProfile；覆盖层用，不占布局）
     val BarShadowHeight = 14.dp
     // R7-A：开关 / 复制提示 / 居中弹窗 / 图标槽
     val SwitchWidth = 42.dp
@@ -234,3 +236,54 @@ object SmartisanDims {
 
 val LocalSmartisanTokens = staticCompositionLocalOf { LightSmartisanTokens }
 val LocalSmartisanDims = staticCompositionLocalOf { SmartisanDims }
+
+/**
+ * 顶 / 底栏 14dp 阴影的真实剖面（R7-B）：照锤子音乐 9-patch 逐行量出来的，不是 13.3%→0 的线性渐变。
+ *
+ * 量测来源：`drawable-xxhdpi/title_bar_shadow.9.png`（与 `now_playing_bar_shadow.9.png`、
+ * `tab_bar_shadow.9.png` 完全相同），去掉 9-patch 四边标记（上下拉伸行 + 左右拉伸列）后 46 行、
+ * RGB 全为 `(0,0,0)`，
+ * 高度对齐 `smartisan_tokens.xml` 的 `title_bar_shadow_height=14dp`。
+ * 46 行 alpha（单位 /255，索引 i → t=i/45，t=0 贴栏、t=1 远离栏，严格单调不增）：
+ * ```
+ * 34 33 20 19 18 18 17 16 15 14 14 13 12 11 10 10 9 8 8 7 7 6 6 5 5
+ * 4 4 4 3 3 3 3 2 2 2 2 2 1 1 1 1 1 1 1 1 1 0
+ * ```
+ * 形态要点：贴边 34/255≈13.3% 只维持 1 个像素级的极短段，t=0.044 就落到 20/255≈7.8%，
+ * t=0.2 为 14/255≈5.5%，t=0.5 为 5.5/255≈2.2%（相邻两行 6 与 5），t=0.71 为 2/255≈0.8%，
+ * t≥0.82 只剩 1/255，末端 0。
+ * 旧的线性 `13.3%→0` 在 t=0.2 还有 10.7%、t=0.5 还有 6.7%，中段比参考重约 3 倍——这正是
+ * 用户说的「阴影哪有这么大」。
+ *
+ * 用法：顶栏用 [topStops]（贴栏端在 t=0 → 最重），底栏用 [bottomStops]（渐变从远端画到贴栏端，
+ * 时间轴反向）；两者都交给 `Brush.verticalGradient(colorStops = ...)`，Compose 在相邻 stop 间线性
+ * 插值，而参考剖面正好是逐行采样，所以逐点误差不超过 1/255。
+ */
+object BarShadowProfile {
+    /** 参考剖面 alpha（0..1），索引 i 对应 t = i / (alphas.size - 1)。 */
+    val alphas: List<Float> = listOf(
+        34f, 33f, 20f, 19f, 18f, 18f, 17f, 16f, 15f, 14f, 14f, 13f, 12f, 11f, 10f, 10f, 9f, 8f,
+        8f, 7f, 7f, 6f, 6f, 5f, 5f, 4f, 4f, 4f, 3f, 3f, 3f, 3f, 2f, 2f, 2f, 2f, 2f, 1f, 1f, 1f,
+        1f, 1f, 1f, 1f, 1f, 0f,
+    ).map { it / 255f }
+
+    /**
+     * 顶栏阴影 stops：`verticalGradient` 的 startY 取栏底边、endY 取栏底边 + 14dp。
+     * @param base 阴影颜色，只用其 RGB（纯黑），alpha 一律由剖面给。
+     */
+    fun topStops(base: Color): List<Pair<Float, Color>> = stopsOf(alphas, base)
+
+    /**
+     * 底栏阴影 stops：`verticalGradient` 的 startY 取栏顶边 − 14dp、endY 取栏顶边，
+     * 时间轴与剖面相反（fraction 0 = 远端透明 → fraction 1 = 贴栏 34/255）。
+     * 注意 fraction 仍按升序给出（Compose 要求 stops 升序），只是 alpha 序列倒过来。
+     * @param base 阴影颜色，只用其 RGB（纯黑），alpha 一律由剖面给。
+     */
+    fun bottomStops(base: Color): List<Pair<Float, Color>> = stopsOf(alphas.asReversed(), base)
+
+    /** 把一段 alpha 剖面均匀铺到 0..1 的 fraction 上（索引 i → i / (size - 1)）。 */
+    private fun stopsOf(profile: List<Float>, base: Color): List<Pair<Float, Color>> {
+        val last = (profile.size - 1).toFloat()
+        return profile.mapIndexed { index, alpha -> (index / last) to base.copy(alpha = alpha) }
+    }
+}

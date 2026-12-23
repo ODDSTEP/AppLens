@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -78,6 +77,7 @@ import com.applens.ui.screen.AppDetailScreen
 import com.applens.ui.screen.AppListScreen
 import com.applens.ui.screen.IconWorkbenchScreen
 import com.applens.ui.screen.SettingsAboutScreen
+import com.applens.ui.theme.BarShadowProfile
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
 import com.applens.ui.theme.SmartisanTheme
@@ -322,15 +322,19 @@ private fun AppLensNavHost(
             )
         }
     }
-    // R7-A：顶/底栏 14dp 半透明渐变阴影覆盖层（9-patch 实测贴边 34/255≈13.3% 渐隐到 0）。
+    // R7-B：顶/底栏 14dp 阴影覆盖层——按锤子音乐 9-patch 实测剖面绘制（BarShadowProfile，46 段 stop，
+    // 不是 13.3%→0 的线性渐变）：贴边 34/255≈13.3% 只维持极短一段，t=0.044 即落到 20/255≈7.8%，
+    // t=0.2 为 5.5%、t=0.5 为 2.2%、t=0.8 为 0.8%、末端 0，中段比线性渐变轻约 3 倍。
     // 仅 Canvas 绘制：不参与布局（matchParentSize）、无 pointerInput → 不拦截任何触摸。
+    val topShadowStops = remember(tokens.barShadow) { BarShadowProfile.topStops(tokens.barShadow) }
+    val bottomShadowStops = remember(tokens.barShadow) { BarShadowProfile.bottomStops(tokens.barShadow) }
     Canvas(modifier = Modifier.matchParentSize()) {
-        val barShadow = tokens.barShadow
         val shadowHeight = dims.BarShadowHeight.toPx()
         val topEdge = topInsetPx + dims.TopBarHeight.toPx()
         drawRect(
+            // 顶栏：startY=栏底边(t=0,最重) → endY=栏底边+14dp(t=1,透明)
             brush = Brush.verticalGradient(
-                colors = listOf(barShadow, Color.Transparent),
+                *topShadowStops.toTypedArray(),
                 startY = topEdge,
                 endY = topEdge + shadowHeight,
             ),
@@ -340,8 +344,9 @@ private fun AppLensNavHost(
         if (showBottomBar) {
             val bottomEdge = size.height - navInsetPx - dims.BottomBarHeight.toPx()
             drawRect(
+                // 底栏：startY=栏顶边-14dp(远端透明) → endY=栏顶边(贴栏最重)，时间轴与剖面相反
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, barShadow),
+                    *bottomShadowStops.toTypedArray(),
                     startY = bottomEdge - shadowHeight,
                     endY = bottomEdge,
                 ),
