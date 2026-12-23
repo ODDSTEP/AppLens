@@ -1,0 +1,125 @@
+# 应用洞察 AppLens
+
+一款原生 Android 应用信息查看工具：免 Root 查看已安装应用与本机 APK 安装包的包名、版本、签名、权限、四大组件、ABI、大小与更新时间；内置图标工作台，可提取应用图标、高清放大到 512×512、选择导出格式，并转换为 SVG 矢量图。
+
+界面采用锤子风格（Smartisan OS）的设计语言：日间 / 夜间双主题、竖向纹理底纹、极淡的圆角卡片投影、按下变蓝的列表行、顶栏与底栏同色并带渐隐阴影、48dp 顶部与底栏的阴影层次、长按气泡提示与居中说明弹窗。
+
+<p align="center">
+  <img src="docs/icon-512.png" width="112" alt="应用洞察图标">
+</p>
+
+---
+
+## 功能特性
+
+### 应用洞察（信息查看）
+
+- **两类来源**：已安装应用（全部 / 用户 / 系统）与本机 APK 安装包（授权后自动扫描，可手动补充选择）
+- **列表信息密度**：应用名、包名、ABI 徽章（`64位 ARM` / `32位 ARM` / `64位 x86` / `32位 x86`）、按当前排序字段联动的主指标（版本 / 更新时间 / 大小）与副指标
+- **排序**：名称、更新时间、大小；点击当前排序方式切换升降序
+- **详情分组**：应用基本信息、应用数据信息、安装与升级信息、签名信息、权限、四大组件
+  - 签名证书 MD5 / SHA-1 / SHA-256 指纹、证书主体与颁发者、序列号、算法、有效期
+  - 精确解析 APK Signing Block，判定 v1 / v2 / v3 / v3.1 签名方案
+  - 权限逐条显示保护级别与是否授予；点击可查看中文名与用途说明
+  - Activity / Service / BroadcastReceiver / ContentProvider 显示 exported、enabled、permission 与 intent-filter 摘要；点击可查看组件类型说明
+- **诚实降级**：受限字段统一显示「不可用（原因）」，不伪造 0 或空值
+- **长按复制**：任意信息项、权限名、组件名、包名均可长按复制，复制后显示文字提示
+- **导出**：详情页可导出 JSON / TXT（写入公共 `Download/AppLens/`）
+
+### 图标工作台
+
+- **页内选择应用**：直接进入即可搜索并选择已安装应用或安装包，无需先去列表；已选应用后可随时「更换应用」
+- **图标提取**：取 launcher 图标，展示原始尺寸与密度信息
+- **512×512 高清放大**：Lanczos3 / Bicubic 重采样，非正方形图标居中透明补齐、不拉伸不裁切
+- **清晰度增强**：可开关的 USM 锐化，强度可调
+- **导出格式**：PNG / WebP / JPEG / ICO（ICO 内嵌 PNG 帧）
+- **SVG 矢量转换**：量化 → 轮廓提取 → RDP 与贝塞尔拟合 → 序列化，四阶段可调参数；对扁平图标效果最佳
+- **预览与分享**：全屏对比预览、保存到相册/下载、系统分享
+
+### 界面与体验
+
+- **长文字滚动显示**：设置内全局开关（默认开启），单行文本溢出时自动跑马灯，开关关闭则省略号截断
+- **日夜主题**：实时切换、不重载页面；状态栏与导航栏图标深浅跟随主题，选择会被记住
+- **长按气泡**：图标按钮与列表行长按显示名称/提示（400ms 长按、2.2s 自动消失）
+- **居中说明弹窗**：权限与组件说明、版本更新说明、更新结果提示
+- **底部弹层**：根层 overlay 实现，内容过长可滚动，底部按钮始终可见
+- **崩溃日志**：崩溃后下次启动提示，可复制、导出到 `Download/AppLens/`
+
+### 关于与更新
+
+- **版本说明**：关于页「应用洞察」行可点击，弹窗显示当前版本、构建日期、本版更新与建议验收点
+- **检查更新**：请求 GitHub Releases API 比较版本
+- **在线更新**：通过 GitHub Releases 下载最新 APK 并调起系统安装器
+- **GitHub 直链更新**：直接下载 `releases/latest/download/AppLens.apk`
+- **GitHub 仓库**：跳转本项目主页
+- **联系作者**：跳转酷安作者主页
+- **放大能力与文案边界 / 隐私与离线 / 崩溃日志**：二级说明页
+
+## 权限说明
+
+| 权限 | 用途 |
+| --- | --- |
+| `QUERY_ALL_PACKAGES` | 读取已安装应用列表与信息 |
+| `READ_EXTERNAL_STORAGE`（≤ Android 12） / `MANAGE_EXTERNAL_STORAGE` | 扫描本机 APK 安装包（可在应用洞察 → 安装包中授权） |
+| `INTERNET` | 仅在用户主动点击「检查更新 / 在线更新 / GitHub 直链更新」时访问 GitHub（及 gh-proxy 镜像） |
+| `REQUEST_INSTALL_PACKAGES` | 安装下载的更新 APK |
+
+除上述主动更新行为外，应用不联网、不上传应用列表、包名、签名、图标或任何用户数据。
+
+## 技术栈与结构
+
+- Kotlin + Jetpack Compose（Material 3 主题未使用，全部为自建锤子风格设计系统）、Navigation Compose、Coil（图标加载）
+- 双模块：
+  - `:core` —— 纯 Kotlin 算法层（零 Android 依赖）：Lanczos3 / Bicubic 重采样、USM 锐化、PNG / ICO 封装、SVG 描摹、签名指纹格式化、APK Signing Block 解析、应用排序与列表格式化、权限词典、版本比较
+  - `:app` —— 数据层（PackageManager / APK 解析）、图标流水线、锤子风格设计系统与组件、五个页面、更新模块
+
+```
+├── app/                       # Android 应用模块
+│   └── src/main/kotlin/com/applens/
+│       ├── data/              # 数据源、仓库、桥接
+│       ├── ui/                # theme / components / screen / navigation
+│       ├── update/            # 更新检查、下载、安装
+│       ├── viewmodel/
+│       └── util/
+├── core/                      # 纯 Kotlin 核心算法与模型（可 JVM 单测）
+├── docs/                      # 需求、架构、UI 规范、QA 报告
+└── gradle/                    # 版本目录与 wrapper
+```
+
+## 构建
+
+需要 JDK 17+ 与 Android SDK（Platform 35、Build-Tools 35）。
+
+```bash
+# 1. 配置 SDK 路径
+cp local.properties.example local.properties   # 写入 sdk.dir=/path/to/android-sdk
+
+# 2. 运行核心单元测试并构建 Debug APK
+./gradlew :core:test :app:testDebugUnitTest assembleDebug
+```
+
+产物位于 `app/build/outputs/apk/debug/app-debug.apk`。
+
+测试：`:core` 59 项（重采样、锐化、格式编码、签名解析、SVG 描摹、排序、权限词典、版本比较等）+ `:app` 2 项（版本说明契约测试）。
+
+## 文档
+
+- [产品需求文档](docs/PRD.md)
+- [架构设计](docs/ARCHITECTURE.md)
+- [界面参考与规范](docs/UI-REFERENCE.md)
+- [界面改造规范 R2](docs/UI-REVAMP.md) / [R3](docs/UI-REVAMP-R3.md)
+- [测试报告](docs/QA-REPORT.md)
+- [更新日志](CHANGELOG.md)
+
+开发数据可视化：[AppLens-dev-stats](https://github.com/ODDSTEP/AppLens-dev-stats)（[在线数据页](https://oddstep.github.io/AppLens-dev-stats/)）
+
+## 已知边界
+
+- 「高清放大」为高质量重采样/锐化增强，输出固定 512×512，**不代表数学意义上的无损恢复原始细节**
+- SVG 矢量化对扁平图标、logo 效果好，对复杂照片只能得到近似色块
+- 少数机型读取不到 `primaryCpuAbi` 时不显示 ABI 徽章（诚实降级）
+- 未做真机自动化测试，运行时行为以手动验证为准（详见 `docs/QA-REPORT.md`）
+
+## 许可
+
+[MIT](LICENSE)

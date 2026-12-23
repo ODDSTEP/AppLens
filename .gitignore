@@ -1,0 +1,27 @@
+# 构建产物
+build/
+classes/
+dex/
+gen/
+*.apk
+*.aab
+*.ap_
+*.idsig
+
+# 本地签名密钥（切勿提交）
+keystore/
+*.jks
+*.keystore
+
+# IDE / 系统文件
+.idea/
+*.iml
+.gradle/
+.kotlin/
+local.properties
+.DS_Store
+Thumbs.db
+
+# 临时/抓取文件
+captures/
+*.log
