@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +61,7 @@ import com.applens.data.bridge.BitmapBridge
 import com.applens.data.repository.ExportRepository
 import com.applens.data.source.ArchiveSummary
 import com.applens.ui.components.AppIconView
+import com.applens.ui.components.AppListRow
 import com.applens.ui.components.GroupPosition
 import com.applens.ui.components.SmartisanAnimatedSheet
 import com.applens.ui.components.SmartisanButton
@@ -99,11 +105,26 @@ fun IconWorkbenchScreen(
     var showExportSheet by remember { mutableStateOf(false) }
     var showSvgParamsSheet by remember { mutableStateOf(false) }
     var showFullscreen by remember { mutableStateOf(false) }
-    // R6：未选应用时直接给应用选择器；已选应用可「更换应用」回到选择器
+    // R8：进入工作台默认是选择器（未选应用）；选中后进入编辑态。
+    // 顶栏返回：编辑态 → 清空选择回选择器；选择器（从「更换应用」进入且仍有选择）→ 回编辑态。
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var pickerTab by rememberSaveable { mutableIntStateOf(0) }
+    // 选择器搜索词提升到屏幕层：切编辑态/切 Tab 回来仍保留
+    var pickerQuery by rememberSaveable { mutableStateOf("") }
+    // R8：两个滚动区都显式持有可保存 state（切 Tab / 进出编辑态 / 外部返回不丢滚动）
+    val editListState = rememberLazyListState()
+    val pickerListState = rememberLazyListState()
     val listState by appListViewModel.uiState.collectAsStateWithLifecycle()
-    val pickerVisible = state.packageName == null || showPicker
+    val editing = state.packageName != null && !showPicker
+    val pickerVisible = !editing
+    val topBarBack: (() -> Unit)? = when {
+        editing -> ({
+            viewModel.clearSelection()
+            showPicker = false
+        })
+        showPicker && state.packageName != null -> ({ showPicker = false })
+        else -> null
+    }
     LaunchedEffect(state.packageName) {
         if (state.packageName != null) showPicker = false
     }
@@ -125,14 +146,20 @@ fun IconWorkbenchScreen(
             onToggleTheme = onToggleTheme,
             onHelp = onHelp,
             isDark = isDark,
+            onBack = topBarBack,
+            backTooltip = stringResource(R.string.tooltip_back),
             themeTooltip = stringResource(R.string.tooltip_theme),
             helpTooltip = stringResource(R.string.tooltip_help),
         )
         if (pickerVisible) {
             WorkbenchPicker(
                 listState = listState,
+                appListViewModel = appListViewModel,
                 pickerTab = pickerTab,
                 onTabChange = { pickerTab = it },
+                query = pickerQuery,
+                onQueryChange = { pickerQuery = it },
+                scrollState = pickerListState,
                 onPickInstalled = { app ->
                     showPicker = false
                     viewModel.selectApp(
@@ -148,7 +175,7 @@ fun IconWorkbenchScreen(
                 onGoToApps = onGoToApps,
             )
         } else {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = editListState, modifier = Modifier.fillMaxSize()) {
             item {
                 Spacer(Modifier.height(dims.SectionTitleTop))
                 SmartisanText(
@@ -750,21 +777,25 @@ private fun SvgParamsSheet(
 }
 
 /**
- * 工作台应用选择器（R6）：顶部搜索框 + 「已安装 / 安装包」分段 + 可滚动列表，点选即提取图标。
+ * 工作台应用选择器（R8 排版）：搜索框 → 分段（8dp）→ 分组标题「选择应用」→ 应用列表卡片（64dp 行，与「应用洞察」一致）。
+ * 行复用 [AppListRow]：42dp 图标 + 名称/包名 + ABI 徽章（安装包 ABI 按行懒解析）。
  * 数据复用 [AppListViewModel] 的已加载/已扫描结果（安装包仅在未扫描时触发一次扫描）。
  */
 @Composable
 private fun WorkbenchPicker(
     listState: AppListUiState,
+    appListViewModel: AppListViewModel,
     pickerTab: Int,
     onTabChange: (Int) -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    scrollState: LazyListState,
     onPickInstalled: (AppInfo) -> Unit,
     onPickArchive: (ArchiveSummary) -> Unit,
     onGoToApps: () -> Unit,
 ) {
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
-    var query by rememberSaveable { mutableStateOf("") }
     val key = query.trim()
     val apps = remember(listState.installedApps, key) {
         listState.installedApps.filter { app ->
@@ -784,14 +815,14 @@ private fun WorkbenchPicker(
                 item.appName.contains(key, ignoreCase = true)
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.appName })
     }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(state = scrollState, modifier = Modifier.fillMaxSize()) {
         item(key = "picker-top") {
-            SmartisanSectionTitle(stringResource(R.string.workbench_pick_title))
+            Spacer(Modifier.height(dims.SectionTitleTop))
             SmartisanSearchField(
                 value = query,
                 placeholder = stringResource(R.string.common_search_hint),
-                onValueChange = { query = it },
-                onClear = { query = "" },
+                onValueChange = onQueryChange,
+                onClear = { onQueryChange("") },
             )
             Spacer(Modifier.height(8.dp))
             Row(
@@ -808,7 +839,8 @@ private fun WorkbenchPicker(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            // 分组标题移到列表卡片正上方（自带 上 7dp / 下 7dp / 左 18dp，与「应用洞察」分组标题节奏一致）
+            SmartisanSectionTitle(stringResource(R.string.workbench_pick_title))
         }
         if (pickerTab == 0) {
             if (apps.isEmpty()) {
@@ -824,22 +856,15 @@ private fun WorkbenchPicker(
                     val basic = app.basic.valueOrNull()
                     val appName = basic?.appName?.valueOrNull() ?: app.packageName
                     val drawable = rememberAppIcon(app.packageName)
-                    val position = groupPositionOf(index, apps.size)
-                    val divider = position == GroupPosition.TOP || position == GroupPosition.MIDDLE
-                    SmartisanGroupRow(position) {
-                        SmartisanListRow(
-                            label = appName,
-                            subtitle = app.packageName,
-                            value = AppListFormat.abiLabel(basic?.primaryAbi?.valueOrNull()),
-                            monoValue = false,
-                            labelSize = dims.AppRowTitleSize,
-                            valueSize = dims.AppRowMetricSecondarySize,
-                            valueColor = tokens.accent,
-                            leading = { AppIconView(drawable) },
-                            onClick = { onPickInstalled(app) },
-                            showDivider = divider,
-                        )
-                    }
+                    AppListRow(
+                        name = appName,
+                        packageName = app.packageName,
+                        abiLabel = AppListFormat.abiLabel(basic?.primaryAbi?.valueOrNull()),
+                        primary = AppListFormat.versionLabel(basic?.versionName?.valueOrNull()),
+                        position = groupPositionOf(index, apps.size),
+                        leading = { AppIconView(drawable) },
+                        onClick = { onPickInstalled(app) },
+                    )
                 }
             }
         } else {
@@ -886,31 +911,57 @@ private fun WorkbenchPicker(
                 }
             } else {
                 itemsIndexed(archives, key = { _, item -> "pick-apk-${item.apkPath}" }) { index, item ->
-                    val position = groupPositionOf(index, archives.size)
-                    val divider = position == GroupPosition.TOP || position == GroupPosition.MIDDLE
-                    SmartisanGroupRow(position) {
-                        SmartisanListRow(
-                            label = item.appName,
-                            subtitle = item.packageName,
-                            value = AppListFormat.versionLabel(item.versionName),
-                            monoValue = false,
-                            labelSize = dims.AppRowTitleSize,
-                            valueSize = dims.AppRowMetricSecondarySize,
-                            valueColor = tokens.accent,
-                            leading = {
-                                SmartisanIcon(
-                                    kind = SmartisanIconKind.ANDROID,
-                                    tint = tokens.textTertiary,
-                                    modifier = Modifier.size(dims.AppRowIconSize),
-                                )
-                            },
-                            onClick = { onPickArchive(item) },
-                            showDivider = divider,
-                        )
-                    }
+                    PickerArchiveRow(
+                        item = item,
+                        position = groupPositionOf(index, archives.size),
+                        appListViewModel = appListViewModel,
+                        onClick = { onPickArchive(item) },
+                    )
                 }
             }
         }
         item(key = "picker-bottom") { Spacer(Modifier.height(dims.ListBottomPadding)) }
     }
+}
+
+/** 选择器里的「安装包」行：与「应用洞察」列表同版式（图标/ABI 按行懒加载）。 */
+@Composable
+private fun PickerArchiveRow(
+    item: ArchiveSummary,
+    position: GroupPosition,
+    appListViewModel: AppListViewModel,
+    onClick: () -> Unit,
+) {
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    val iconBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = item.apkPath) {
+        value = appListViewModel.loadArchiveIcon(item.apkPath)?.let { BitmapBridge.toBitmap(it).asImageBitmap() }
+    }
+    val abi by produceState<String?>(initialValue = item.abi, key1 = item.apkPath) {
+        value = item.abi ?: appListViewModel.loadArchiveAbi(item.apkPath)
+    }
+    AppListRow(
+        name = item.appName,
+        packageName = item.packageName,
+        abiLabel = AppListFormat.abiLabel(abi),
+        primary = AppListFormat.versionLabel(item.versionName),
+        position = position,
+        leading = {
+            val bitmap = iconBitmap
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = item.appName,
+                    modifier = Modifier.size(dims.AppRowIconSize),
+                )
+            } else {
+                SmartisanIcon(
+                    kind = SmartisanIconKind.ANDROID,
+                    tint = tokens.textTertiary,
+                    modifier = Modifier.size(dims.AppRowIconSize),
+                )
+            }
+        },
+        onClick = onClick,
+    )
 }

@@ -10,7 +10,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * [在线更新] 下载 APK（R7-B）：
+ * [检查更新] 下载 APK（R7-B）：
  * - 先直连 GitHub release 下载地址，失败回退 `https://gh-proxy.com/` + 原地址；
  * - 流式写 `cacheDir/update/`，按 Content-Length（或声明大小）回报 0..100 进度；
  * - 落盘后校验：字节数与声明一致、ZIP 本地头（`PK\u0003\u0004`）确保不是错误页；
@@ -18,8 +18,6 @@ import java.security.MessageDigest
  */
 object UpdateDownloader {
     const val PROXY_PREFIX = "https://gh-proxy.com/"
-    const val DIRECT_APK_URL = "https://github.com/ODDSTEP/AppLens/releases/latest/download/AppLens.apk"
-    const val DIRECT_TAG = "latest"
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 20_000
 
@@ -34,9 +32,6 @@ object UpdateDownloader {
     /** 目标 APK：`update-<tag>-<asset>.apk`（不同版本互不覆盖）。 */
     fun apkFile(context: Context, tag: String, assetName: String): File =
         File(updateDir(context), "update-${sanitize(tag)}-${sanitize(assetName)}")
-
-    fun directApkFile(context: Context): File =
-        File(updateDir(context), "update-direct-AppLens.apk")
 
     suspend fun download(
         url: String,

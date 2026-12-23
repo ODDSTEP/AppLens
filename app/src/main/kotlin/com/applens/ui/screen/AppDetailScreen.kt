@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +79,8 @@ fun AppDetailScreen(
     val context = LocalContext.current
     val tokens = LocalSmartisanTokens.current
     val copyText = rememberCopyText()
+    // R8：详情页显式持有可保存滚动状态（外部返回 / 细节页跳转不丢位置）
+    val detailListState = rememberLazyListState()
     var showExportSheet by remember { mutableStateOf(false) }
     var permissionDialog by remember { mutableStateOf<PermissionEntry?>(null) }
     var componentDialog by remember { mutableStateOf<Pair<ComponentEntry, String>?>(null) }
@@ -119,7 +122,7 @@ fun AppDetailScreen(
                 style = TextStyle(fontSize = 14.sp, color = tokens.textSecondary),
             )
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = detailListState, modifier = Modifier.fillMaxSize()) {
                 item {
                     if (state.message != null) {
                         SmartisanText(
@@ -463,7 +466,8 @@ private fun permissionRow(
         label = entry.name,
         value = "$level | $granted",
         monoValue = false,
-        tooltip = stringResource(R.string.tooltip_permission_info),
+        // R8.1（P3-4）：不用 tooltip（避免长按复制时同时弹气泡）；单击仍打开权限说明弹窗
+        tooltip = null,
         // R7-A：单击打开权限说明弹窗；长按复制权限名（而非「级别 | 授予」拼接值）
         onClick = { onShowPermission(entry) },
         onLongClick = { onCopyName(entry.name) },
@@ -502,7 +506,8 @@ private fun componentRows(
                 label = component.name,
                 value = title,
                 monoValue = false,
-                tooltip = stringResource(R.string.tooltip_component_info),
+                // R8.1（P3-4）：不用 tooltip（避免长按复制时同时弹气泡）；单击仍打开组件说明弹窗
+                tooltip = null,
                 // R7-A：单击打开组件说明弹窗；长按复制组件类名并弹提示
                 onClick = { onShowComponent(component, title) },
                 onLongClick = { onCopy(component.name) },

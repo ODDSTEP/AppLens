@@ -84,6 +84,23 @@ class IconWorkbenchViewModel(
         }
     }
 
+    /**
+     * R8：清空当前已选应用（回到选择器 / 离开工作台 Tab 时调用）。
+     * 取消在途描摹并重置为初始空态；选择器里的搜索/分段状态由界面层 rememberSaveable 保留。
+     */
+    fun clearSelection() {
+        traceJob?.cancel()
+        traceJob = null
+        _uiState.value = WorkbenchUiState()
+    }
+
+    /** R8：离开工作台 Tab（切到应用洞察/设置）时清空已选应用。 */
+    fun onLeaveTab() {
+        if (_uiState.value.packageName != null || _uiState.value.original != null) {
+            clearSelection()
+        }
+    }
+
     /** 提取失败后重试：用当前 state 中保留的 packageName/appName/apkPath 重新提取。 */
     fun retrySelect() {
         val state = _uiState.value

@@ -167,12 +167,13 @@ object SmartisanDims {
     val SearchHeight = 36.dp
     val SearchCorner = 10.dp
     val SegmentHeight = 30.dp
-    val SegmentCorner = 5.dp
+    // R8：圆角统一为卡片 10dp（搜索框/分段控件/排序浮层与组卡片一致）
+    val SegmentCorner = 10.dp
     val SegmentTextSize = 13.5.sp
     val SegmentDivider = 1.dp
     val SortPopupWidth = 172.dp
     val SortPopupRowHeight = 44.dp
-    val SortPopupCorner = 8.dp
+    val SortPopupCorner = 10.dp
     val SortPopupOffsetY = 4.dp
     val SortPopupVerticalPadding = 6.dp
     val SortPopupHorizontalPadding = 16.dp

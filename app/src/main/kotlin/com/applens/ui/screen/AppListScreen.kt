@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -99,6 +100,8 @@ fun AppListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // R8.1（P3-7）：跳系统设置前清焦点，避免搜索框聚焦在返回时被 bringIntoView 拉动列表
+    val focusManager = LocalFocusManager.current
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
     val visible = remember { PermissionHelper.isAppListVisible(context) }
@@ -115,6 +118,7 @@ fun AppListScreen(
 
     fun requestArchiveAccess() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            focusManager.clearFocus()
             PermissionHelper.openAllFilesAccessSettings(context)
         } else {
             legacyPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -201,7 +205,10 @@ fun AppListScreen(
                         SmartisanText(
                             text = stringResource(R.string.list_permission_settings),
                             modifier = Modifier
-                                .clickable { PermissionHelper.openAppDetailsSettings(context) }
+                                .clickable {
+                                    focusManager.clearFocus()
+                                    PermissionHelper.openAppDetailsSettings(context)
+                                }
                                 .padding(vertical = 8.dp),
                             style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = tokens.accent),
                         )
@@ -355,7 +362,8 @@ private fun Modifier.drawBottomOnlyShadow(shadow: Color, height: Dp): Modifier =
     val shift = 4.dp.toPx()
     val band = height.toPx()
     val spill = blur * 2f
-    val corner = 8.dp.toPx()
+    // R8：与 SortPopupCorner(10dp) 一致的阴影形状圆角
+    val corner = 10.dp.toPx()
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = shadow.copy(alpha = minOf(shadow.alpha, 0.08f)).toArgb()
         maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
@@ -629,7 +637,6 @@ private fun InstalledAppRow(
         leading = { AppIconView(drawable) },
         onClick = onClick,
         onLongClick = onLongClick,
-        tooltip = stringResource(R.string.tooltip_copy),
     )
 }
 
@@ -678,6 +685,5 @@ private fun ArchiveRow(
         },
         onClick = onClick,
         onLongClick = onLongClick,
-        tooltip = stringResource(R.string.tooltip_copy),
     )
 }

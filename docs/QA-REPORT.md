@@ -9,7 +9,7 @@
 | 测试轮次 | 无 SDK 阶段 2 轮（3 处 QA 断言自修）+ 真实 SDK 阶段最终回归 1 轮 |
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
-> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9，59+2 tests）。**最新结论以 §14「R7.1 回归」为准（最终路由 `NoOne` — 三个 P2 已闭环）。**
+> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests）。**最新结论以 §16「R8.1 终验」为准（最终路由 `NoOne`）。**
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -1695,3 +1695,161 @@ BUILD SUCCESSFUL in 39s
 **最终智能路由判定：`NoOne`** —— D-R7-1（`SettingsSwitchRow` 已包 `SmartisanGroupRow(position)`，:487-488）、D-R7-2（`notice` 一次性标记 + `consumeNotice()`，`publish/Checking/Downloading/Installing/dismissError` 均正确置位/清零，UI 四条弹窗**全部**关闭路径都 consume，行点击可重开，`dismissAvailable` 已删）、D-R7-3（`show()` 以 `ownerChanged || wasHidden` 决定 `session++`，内容更新不再重播动画，`dismissHandler` 同步更新）三项全部按建议落地并闭环；顺手项（TXT 首行「应用洞察 应用信息」、三处旧 tab 名、`detail_label_data` 删除、注释更正、`VersionHighlights.version = 1.1.1`）均核实；61/61 测试通过、0 编译警告；APK 9,910,413 bytes / 1.1.1(9) / SHA-256 `0b5fa997…ddb1` 与交付件逐字节一致、权限未变、150 条目无空名、v2 通过。剩余 8 项 P3 不阻塞交付。
 
 清理：已删除临时 `local.properties`、`app/build`、`core/build`、`build`、`.gradle`、`.kotlin`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,910,413 bytes，SHA-256 `0b5fa9970334e55a63e8b6d5094b742a4c358386e11ac29b1db307d2ba96ddb1`）。
+
+> 后续：R8（1.2.0 build 10）见 **§15**。
+
+---
+
+# 15. R8 回归（去重更新入口 / 现场保留 / 圆角统一 / 工作台选择器 / 复制气泡，版本 1.2.0 build 10）
+
+> 验证方式：读改动源码 + 独立 clean 构建与测试；**未修改任何产品代码**；真机项列 §15.7，**未验证**。
+
+## 15.1 构建 / 测试 / APK（实跑）
+
+```bash
+cd /workspace/AppLens
+printf 'sdk.dir=/tmp/android-sdk\n' > local.properties      # 验证后已删除
+export ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle
+./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks
+```
+
+```
+BUILD SUCCESSFUL in 41s
+49 actionable tasks: 47 executed, 2 up-to-date
+```
+
+- `:core:test`：**59 / 0 / 0 / 0**；`:app:testDebugUnitTest`：**2 / 0 / 0 / 0**（`VersionHighlightsContractTest`，1.2.0 通过）；合计 **61 / 0 / 0 / 0**；编译警告 **0**。
+- APK：`app/build/outputs/apk/debug/app-debug.apk` 与 `/workspace/AppLens/AppLens-debug.apk` 均 **9,908,285 bytes**、SHA-256 `9a6f3431f63c1efdc5b83013cf0ab85a1cb1153b070a8341d1495bb655c01a21`（**逐字节一致**）。
+- `aapt2 dump badging`：`com.applens versionCode='10' versionName='1.2.0'`、minSdk 26、targetSdk 35、`application-label:'应用洞察'`、`launchable-activity com.applens.MainActivity`；权限与 1.1.1 **完全一致**（`QUERY_ALL_PACKAGES` / `READ_EXTERNAL_STORAGE(max32)` / `MANAGE_EXTERNAL_STORAGE` / `INTERNET` / `REQUEST_INSTALL_PACKAGES` / 系统注入 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`）。
+- zip：150 条目、本地文件头 150、**空名 0**、`unzip -t` 通过；`apksigner` v2 = true。
+
+## 15.2 关于页去重与更新链路
+
+| 检查项 | 证据 | 结论 |
+|---|---|---|
+| 关于组 7 行且顺序正确 | `SettingsAboutScreen.kt:398-461`：应用洞察（:403-416）/ 检查更新（:411 `settings_update_check`）/ GitHub 仓库 / 联系作者 / 放大能力与文案边界 / 隐私与离线 / 崩溃日志（`BOTTOM`）；无在线更新、无直链更新 | 通过 |
+| `UpdateViewModel` 无残留 | `grep -rn 'onlineUpdate\|downloadDirect\|dismissAvailable' app/src/main` → **0 命中**；状态机保留 `Idle/Checking/UpToDate/Available/Downloading/ReadyToInstall/Installing/Error` + `notice/consumeNotice` | 通过 |
+| `UpdateDownloader` 直链常量已删 | `DIRECT_APK_URL` / `DIRECT_TAG` / `directApkFile` 均 0 命中；`PROXY_PREFIX` 保留（release 附件下载回退仍用） | 通过 |
+| strings 清理 | `settings_update_online` / `settings_update_direct` / `update_value_online` / `update_value_direct` 均 0 命中；`defs=289 / refs=281`、**无悬空**，未引用仅 8 个历史 `reason_*` | 通过 |
+| 文案只提「检查更新」 | `settings_privacy_1`（:287）「除用户主动点击「检查更新」外不联网…」、`settings_privacy_3`（:289）、`boundary_offline`（:309）、`help_body`（:311）均为只提「检查更新」，无「在线更新 / 直链」残留；`在线更新/直链` 全仓仅剩历史说明与 KDoc（§15.7 P3） | 通过 |
+| 检查→下载→安装链路 | `checkForUpdate` → `publish(Available)`（notice=true）→ `SettingsAboutScreen.kt:225-254` 弹窗「下载并安装」`onPrimary`→`downloadAvailable()`（:243）→ `downloadRelease`（Downloading→`publish(ReadyToInstall)`）→ `:255-296` 弹窗「立即安装」`onPrimary`→`installReady()`（:269）→ `Installed/Idle`、`NeedPermission` 带 hint 回 Ready、`Failure`→Error；四条弹窗关闭路径仍 `consumeNotice()`（:215/:237/:242/:248/:263/:268/:274/:305） | 通过 |
+
+## 15.3 现场保留（焦点 + 滚动状态）
+
+| 检查项 | 证据 | 结论 |
+|---|---|---|
+| 行不抢焦点 | `SmartisanListRow.kt:109`、`AppListRow.kt:147` 均 `.focusProperties { canFocus = false }`，位置在 focusable 修饰符（`combinedClickable`）之前 | 通过 |
+| 开外链前清焦点 | `SettingsAboutScreen.kt:162`（GitHub）、`:166`（联系作者）`focusManager.clearFocus()`（:85 取 `LocalFocusManager.current`） | 通过 |
+| 显式滚动状态 | `AppListScreen.kt:106` → `:155` `LazyColumn(state = listState)`；`AppDetailScreen.kt:83` → `:125`；`SettingsAboutScreen.kt:90` → `:151` → `SettingsRoot` :345 → `:368` `LazyColumn(state = listState)`；`IconWorkbenchScreen.kt:115`（编辑 `:178`）/`:116`（选择器 `:162` → `LazyColumn(state = scrollState)` :818）——均 `rememberLazyListState()`（saveable，随 Nav `restoreState` / SaveableStateHolder 恢复） | 通过 |
+| 二级页滚动 | `ThemeSubPage` :535、`TextSubPage` :576、`CrashSubPage` :617 均 `verticalScroll(rememberScrollState())`（状态在子页作用域内，离开子页会重置 → P3-2） | 通过（附 P3） |
+| ON_RESUME 重扫不重建 listState | `AppListScreen.kt:131-139` 仅注册 `LifecycleEventObserver` → `viewModel.onArchiveTabEntered()`（重扫）；`listState` 在 :106 早于一切 effect 声明，重扫只换数据不换 state | 通过 |
+| 覆盖面 | 应用洞察列表 / 详情 / 设置根 / 设置三个二级页 / 工作台编辑 / 工作台选择器 —— 8 个滚动面均有显式 state | 通过 |
+
+## 15.4 圆角统一
+
+| 项 | 证据 | 结论 |
+|---|---|---|
+| 令牌 | `SmartisanTokens.kt:168` `SearchCorner = 10.dp`、`:171` `SegmentCorner = 10.dp`、`:176` `SortPopupCorner = 10.dp`（均与 `CardCorner = 10.dp` :131 一致） | 通过 |
+| 搜索框 | `SmartisanSearchField.kt:45-53` `shape = RoundedCornerShape(SearchCorner)`，`clip(shape)`、`background(tokens.card)`、`border(dims.CardBorder, tokens.border, shape)` 同一 shape | 通过 |
+| 分段控件 | `SmartisanControls.kt:230-237` `shape = RoundedCornerShape(SegmentCorner)`，`clip(shape)` + `background(segmentTrack)` + `border(…, shape)`；子段 `background(bg)` 由父级 `clip` 裁切 → 首/尾选中段圆角正确（4 段与 2 段同源） | 通过 |
+| 排序浮层 | `AppListScreen.kt:299-311` `shape = RoundedCornerShape(SortPopupCorner)` + `clip` + `background(card)` + `border(shape)`；阴影 `:351-369` `drawRoundRect(…, corner, corner, paint)` 的 `corner = 10.dp`（:359，注释标明与 SortPopupCorner 同步；硬编码见 P3-6） | 通过 |
+
+## 15.5 工作台
+
+| 检查项 | 证据 | 结论 |
+|---|---|---|
+| 选择器头部顺序 | `IconWorkbenchScreen.kt:818-843`：`Spacer(SectionTitleTop)` → `SmartisanSearchField`（:821）→ `Spacer(8.dp)`（:827）→ `SmartisanSegmentedControl`（:832，左右 `CardEdgeMargin` 12dp）→ `SmartisanSectionTitle(选择应用)`（:843，自带 7/7/18dp）→ 列表；与应用洞察列表头部 `AppListScreen.kt:156-191`（7dp → 搜索 → 8dp → 分段行）节奏一致 | 通过 |
+| 选择器行统一 `AppListRow` | 已安装 `:859-867`、安装包 `PickerArchiveRow` :943-966 均为 `AppListRow`（`AppListRow.kt:144` `heightIn(min = AppRowHeight 64dp)`、`:158` 图标 42dp、`:162-187` 名称 + ABI 徽章 / 包名两行分行，`:171-174` 徽章在名称行内 `weight(1f, fill=false)` 后，不重叠）；选择器内已无 `SmartisanListRow`（该组件仅保留在编辑器「更换应用」行 :194） | 通过 |
+| 编辑态返回箭头逻辑 | `:118` `editing = packageName != null && !showPicker`；`:120-127` `topBarBack`：editing → `{ clearSelection(); showPicker = false }`（:122-123）；`showPicker && packageName != null` → `{ showPicker = false }`（:125，即「更换应用」进的 picker 可返回编辑态）；初始无选择 → `null`（无箭头） | 通过 |
+| 选择后进入编辑态 | `onPickInstalled`（:163-170）/ `onPickArchive`（:171-174）均 `showPicker = false` + `viewModel.selectApp(...)`；`LaunchedEffect(state.packageName)`（:128-130）兜底 | 通过 |
+| 离开 workbench 清选择 | `AppLensNavHost.kt:193-196` `LaunchedEffect(route){ hintController?.hide(); if (route != "workbench") workbenchViewModel.onLeaveTab() }`；`IconWorkbenchViewModel.kt:98-102` `onLeaveTab()` 仅在 `packageName != null || original != null` 时 `clearSelection()`（:91-95 取消 traceJob + 重置 `WorkbenchUiState()`） | 通过 |
+| 切回工作台为选择器且保留搜索/分段 | 清选择后 `packageName == null` → `editing=false` → `pickerVisible=true` → 选择器；`pickerTab`/`pickerQuery` 为 `rememberSaveable`（:111/:113）随 tab saved-state 恢复 | 通过 |
+| `switchTab` 未受影响 | `AppLensNavHost.kt:219-239` 仍为 `popUpTo(apps){inclusive=false;saveState=true} + launchSingleTop + restoreState=true`；`openWorkbench` 已删除（仅 :229 一处过期注释） | 通过 |
+
+## 15.6 复制气泡
+
+| 检查项 | 证据 | 结论 |
+|---|---|---|
+| `tooltip_copy` 已清除 | `grep -rn tooltip_copy app/src` → **0 命中**（字符串与引用均已删） | 通过 |
+| 列表行无气泡 | `AppListScreen.kt:623-633`（已安装）、`:656-680`（安装包）调 `AppListRow` **不传 tooltip**；`AppListRow.kt:134` `rememberIconHint(null, onLongClick)` → `IconHint.kt:93-121`：`label` 为空 → `onTrigger` 只轻震 + 调 `onLongClick`，**不 `controller.show(...)`** → 无气泡 | 通过 |
+| 详情行无气泡 | `AppDetailScreen.kt:258-267` `DetailGroup` 仅透传 `row.tooltip`（普通信息行为 null）；长按复制仍生效（:266 兜底 + 权限行 :472 / 组件行 :511） | 通过（权限/组件行保留「点击查看权限说明」见 P3-4） |
+| 复制 toast 仍生效 | `rememberCopyText()`（`AppListScreen.kt:105`、`AppDetailScreen.kt:81`）→ `ClipboardHelper.copy` + `CopyToastHost` 仍由根层绘制（`AppLensNavHost.kt:159`） | 通过 |
+| 图标按钮 tooltip 保留 | `tooltip_theme/help/back/export/reset/preview/fullscreen/sort/clear/svg_params/contrast` 全在并仍传给 `SmartisanIconButton`（如 `AppListScreen.kt:152-153`、`:266` 排序按钮、`AppDetailScreen.kt:113-116`） | 通过 |
+
+## 15.7 发现的问题（均为 P3 非阻塞，无 P2/P1）
+
+1. **P3-1 过期 KDoc/注释**：`UpdateViewModel.kt:19` 仍写「只在用户点击「检查更新 / 在线更新 / GitHub 直链更新」时发生」；`UpdateChecker.kt:12`、`UpdateDownloader.kt:13`、`UpdateInstaller.kt:11` 仍冠 `[在线更新]`；`AppLensNavHost.kt:229` 注释仍提 `openWorkbench`（方法已删）。功能无影响。
+2. **P3-2 设置二级页滚动不自持**：`ThemeSubPage`/`TextSubPage`/`CrashSubPage` 的 `rememberScrollState()`（`SettingsAboutScreen.kt:535/576/617`）位于子页组合内，`when(page)` 切走后重置（回根再进子页从顶部开始）。根页 `rootListState` 已保留，若要求子页也保留需把三个 state 提升到 `SettingsAboutScreen`。
+3. **P3-3 选择器两分段共用 `pickerListState`**：已安装 ↔ 安装包切换时沿用同一滚动位置（短列表会被夹到末尾），非回归（R7 之前同样共用），仅提示。
+4. **P3-4 权限/组件行长按同时出「点击查看权限说明」气泡 + 复制 toast**：`AppDetailScreen.kt:469/508` 保留 `tooltip = tooltip_permission_info / tooltip_component_info` 且 `onLongClick` 为复制 → 长按既弹该气泡（文案说的是「点击」）又弹底部「已复制」，双反馈且语义不完全一致；其它行已无气泡。建议这两行 `tooltip = null`（或把文案改为长按说明）。
+5. **P3-5 行禁用焦点带来的可访问性取舍**：`AppListRow.kt:147` / `SmartisanListRow.kt:109` `canFocus = false` 也意味着硬件键盘 / 方向键无法聚焦这些可点击行（TalkBack 走无障碍焦点不受影响）；如后续支持键盘导航需改用其它方式规避 `bringIntoView`。
+6. **P3-6 阴影圆角硬编码**：`AppListScreen.kt:359` `val corner = 10.dp.toPx()` 与 `SortPopupCorner` 仅有注释约定，未共享令牌（`Modifier.drawBehind` 非 @Composable，取不到 dims）→ 令牌变更时易脱节。
+7. **P3-7 应用洞察页权限跳转未清焦点**：`AppListScreen.kt:204/226`（`openAppDetailsSettings`）与 `requestArchiveAccess`（:116-122）前未 `clearFocus()`；若搜索框持有焦点，从系统设置返回可能重新聚焦并滚动（与 R8 修的是同一类问题，仅影响已聚焦搜索框的场景）。
+8. **P3-8 死常量**：`UpdateChecker.RELEASES_URL`（:23）无引用（`REPO_URL` 在用）。
+9. **P3-9 历史未引用字符串**：`reason_*` 8 个（`reason_no_signature` 在用），自 R1 起遗留。
+10. **P3-10 离开工作台即丢编辑成果**：`onLeaveTab → clearSelection()` 会重置 `WorkbenchUiState()`（提取/增强结果、SVG 参数回默认）；这是 R8 明确要求的行为（切走再回显示选择器），仅提示产品预期。
+
+## 15.8 仍待真机验证（未验证，不得视为通过）
+
+- 「点 GitHub / 联系作者 → 外部应用 → 返回」后设置页、应用洞察、详情页**实际停在原滚动位置**（不跳底部）；键盘/焦点在窗口重获焦点时的行为。
+- 选择器：搜索框/4 段与 2 段分段/排序浮层的 10dp 圆角观感（尤其首尾选中段圆角与 0.5dp 描边贴合）、排序浮层阴影圆角与卡片一致性。
+- 工作台：初始无箭头、编辑态返回清选择回选择器、」「更换应用」进选择器带箭头回编辑、切 tab 再回来是选择器并保留搜索词/分段/滚动；选择器 200+ 应用与 300+ 安装包的滚动与图标懒加载。
+- 复制：长按列表行/详情行只有轻震 + 底部「已复制」toast（无气泡）；权限/组件行是否出现「气泡 + toast」双提示（P3-4）；图标按钮长按仍有 tooltip。
+- 更新链路真机：GitHub API 4xx/5xx、release 附件下载（含 gh-proxy 回退）、`下载并安装 → 下载完成 → 立即安装`、无 `REQUEST_INSTALL_PACKAGES` 授权时的跳转与返回带 hint 弹窗。
+- R7 §13.5 与 R7.1 §14.5 仍未验证的全部真机项（跑马灯、14dp 顶底阴影、中心弹窗、根层弹层覆盖状态栏/手势条、Android 13–15 权限与安装授权流）。
+
+## 15.9 判定与清理
+
+**R8 智能路由判定：`NoOne`** —— 关于页 7 行去重、`UpdateViewModel`/`UpdateDownloader`/strings 无旧入口残留、隐私/帮助/边界文案只提「检查更新」、「检查更新→Available（下载并安装）→Downloading→ReadyToInstall（立即安装）→权限/完成」链路与 `notice/consumeNotice` 逻辑完整；现场保留（两处 `focusProperties { canFocus = false }`、两处外链前 `clearFocus()`、8 个滚动面显式 state、ON_RESUME 重扫只换数据不换 `listState`）全部核实；圆角（`SearchCorner/SegmentCorner/SortPopupCorner = 10dp`，搜索框/分段 clip+border 同 shape，排序浮层 clip+border+阴影圆角同步）；工作台（头部顺序与间距、选择器统一 `AppListRow` 64dp/42dp 图标/ABI 徽章、三态返回箭头、`onLeaveTab` 清选择、`switchTab` 未动）；复制（`tooltip_copy` 0 命中、列表/详情行无气泡、toast 生效、图标按钮 tooltip 保留）；构建 61/61 测试通过、0 警告；APK 9,908,285 bytes / 1.2.0(10) / SHA-256 `9a6f3431…1a21` 与交付件逐字节一致、权限未变、150 条目无空名、v2 通过。未发现需返工的源码缺陷，10 项 P3 观察列于 §15.7。
+
+清理：已删除临时 `local.properties`、`app/build`、`core/build`、`build`、`.gradle`、`.kotlin`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,908,285 bytes，SHA-256 `9a6f3431f63c1efdc5b83013cf0ab85a1cb1153b070a8341d1495bb655c01a21`）。
+
+> 后续：R8.1（1.2.1 build 11）见 **§16**。
+
+---
+
+# 16. R8.1 终验（P3-1 / P3-4 / P3-7 / P3-8 清理，版本 1.2.1 build 11）
+
+> 验证方式：读改动源码 + 独立 clean 构建与测试；**未修改任何产品代码**；真机项沿用 §15.8。
+
+## 16.1 改动核查
+
+| 项 | 证据 | 结论 |
+|---|---|---|
+| 权限行 tooltip=null | `AppDetailScreen.kt:470` `tooltip = null`（注释 R8.1 P3-4）；`onClick = { onShowPermission(entry) }`（:472）仍打开 `PermissionInfoDialog`；`onLongClick = { onCopyName(entry.name) }`（:473）仍复制权限名 | 通过 |
+| 组件行 tooltip=null | `AppDetailScreen.kt:510` `tooltip = null`；`onClick = { onShowComponent(component, title) }`（:512）仍打开 `ComponentInfoDialog`；`onLongClick = { onCopy(component.name) }`（:513）仍复制组件名 | 通过 |
+| `tooltip_permission_info` / `tooltip_component_info` 已删 | `grep -rn 'tooltip_copy\|tooltip_permission_info\|tooltip_component_info' app/src` → **0 命中**；`defs=287 / refs=279`、**无悬空**，未引用仅 8 个历史 `reason_*` | 通过 |
+| 图标按钮 tooltip 保留 | `tooltip_theme/help/back/export/reset/preview/fullscreen/sort/clear/svg_params/contrast` 字符串仍在（`strings.xml:38-48`），Kotlin 侧 18 处引用（如 `AppDetailScreen.kt:113-116`、`AppListScreen.kt:152-153`、`:266`） | 通过 |
+| `AppListScreen` 两处跳系统设置前清焦点 | `AppListScreen.kt:104` 取 `LocalFocusManager`；`requestArchiveAccess()` 内 `:121` `focusManager.clearFocus()`（覆盖 `openAllFilesAccessSettings` 与 `READ_EXTERNAL_STORAGE` 两条分支）；「应用详情设置」处 `:209` `focusManager.clearFocus()` → `:210` `openAppDetailsSettings(context)` | 通过 |
+| `UpdateChecker.RELEASES_URL` 已删 | `grep -rn RELEASES_URL app/src/main/kotlin` → **0 命中**（`REPOSITORY`/`REPO_URL` 保留在用） | 通过 |
+| KDoc / 注释清理 | `UpdateChecker.kt:12`「[检查更新]」、`UpdateDownloader.kt:13`「[检查更新]」、`UpdateViewModel.kt:19`「全部流程只在用户点击「检查更新」时发生」、`AppLensNavHost.kt:229` 改为「应用洞察/详情不再有跳工作台入口，工作台只从底栏进入」；`grep 在线更新\|直链` 全仓仅剩 `VersionHighlights.kt:17` 的**历史变更说明**（保留） | 通过 |
+| 版本 | `app/build.gradle.kts:15-16` `versionCode = 11` / `"1.2.1"`；`VersionHighlights.kt:9` `version = "1.2.1"`（changes 首条为本次清理，buildDate `2026-12-23`） | 一致 |
+
+## 16.2 构建 / 测试 / APK（实跑）
+
+```bash
+cd /workspace/AppLens
+printf 'sdk.dir=/tmp/android-sdk\n' > local.properties      # 验证后已删除
+export ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle
+./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks
+```
+
+```
+BUILD SUCCESSFUL in 39s
+49 actionable tasks: 47 executed, 2 up-to-date
+```
+
+- `:core:test`：**59 / 0 / 0 / 0**；`:app:testDebugUnitTest`：**2 / 0 / 0 / 0**（`VersionHighlightsContractTest`，1.2.1 通过）；合计 **61 / 0 / 0 / 0**；编译警告 **0**。
+- APK：`app/build/outputs/apk/debug/app-debug.apk` 与 `/workspace/AppLens/AppLens-debug.apk` 均 **9,907,433 bytes**、SHA-256 `24c5da4270aa39857466c0ed2ef486e80aad18232bb9a02466052014ac17be05`（**逐字节一致**）。
+- `aapt2 dump badging`：`versionCode='11' versionName='1.2.1'`、minSdk 26、targetSdk 35、label「应用洞察」、launchable `com.applens.MainActivity`；权限与 1.2.0 **完全一致**（`QUERY_ALL_PACKAGES` / `READ_EXTERNAL_STORAGE(max32)` / `MANAGE_EXTERNAL_STORAGE` / `INTERNET` / `REQUEST_INSTALL_PACKAGES` / 系统注入项）。
+- zip：150 条目、本地文件头 150、**空名 0**、`unzip -t` 通过；`apksigner` v2 = true。
+
+## 16.3 剩余 P3（非阻塞）
+
+R8 §15.7 中 P3-1（过期 KDoc）、P3-4（权限/组件行双提示）、P3-7（应用洞察页跳系统设置未清焦点）、P3-8（`RELEASES_URL` 死常量）已闭环；仍保留：P3-2 设置二级页滚动不自持、P3-3 选择器两分段共用 `pickerListState`、P3-5 行禁用焦点的键盘可访问性取舍、P3-6 阴影圆角硬编码 10dp、P3-9 8 个历史 `reason_*` 字符串、P3-10 离开工作台即丢编辑成果（R8 明确要求的行为）。均不阻塞。
+
+## 16.4 判定与清理
+
+**R8.1 最终智能路由判定：`NoOne`** —— 权限/组件行 `tooltip = null` 且单击弹窗、长按复制均保留；`tooltip_copy` / `tooltip_permission_info` / `tooltip_component_info` 全仓 0 命中，字符串无悬空（287/279，未引用仅历史 `reason_*`）；图标按钮 tooltip 全保留；`AppListScreen` 两处跳系统设置前 `clearFocus()`（`:121`、`:209`）；`RELEASES_URL` 已删无引用；更新模块 KDoc 与 NavHost 注释已改为「检查更新」；61/61 测试通过、0 编译警告；APK 9,907,433 bytes / 1.2.1(11) / SHA-256 `24c5da42…be05` 与交付件逐字节一致、权限未变、150 条目无空名、v2 通过。
+
+清理：已删除临时 `local.properties`、`app/build`、`core/build`、`build`、`.gradle`、`.kotlin`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,907,433 bytes，SHA-256 `24c5da4270aa39857466c0ed2ef486e80aad18232bb9a02466052014ac17be05`）。

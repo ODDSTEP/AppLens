@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -104,6 +105,8 @@ fun SmartisanListRow(
                 .fillMaxWidth()
                 .heightIn(min = dims.RowMinHeight)
                 .then(hint.modifier)
+                // R8：行不可抢焦点（避免外部返回/窗口重获焦点时 focus bringIntoView 把列表滚到该行）
+                .focusProperties { canFocus = false }
                 .background(if (active) tokens.accent else Color.Transparent)
                 .then(
                     if (interactive) {

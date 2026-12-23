@@ -189,7 +189,11 @@ private fun AppLensNavHost(
     val hintController = LocalIconHintController.current
     val copyToast = LocalCopyToastController.current
     // 路由变化（切 tab / 进详情）时收起可能残留的长按气泡
-    LaunchedEffect(route) { hintController?.hide() }
+    // R8：离开工作台 Tab（切到应用洞察/设置）时清空工作台已选应用，再切回显示选择器
+    LaunchedEffect(route) {
+        hintController?.hide()
+        if (route != "workbench") workbenchViewModel.onLeaveTab()
+    }
 
     val tabs = listOf(
         BottomTabItem(stringResource(R.string.nav_apps), SmartisanIconKind.APPS),
@@ -222,8 +226,8 @@ private fun AppLensNavHost(
         // R7：标准底部导航写法（R3 §9 保留各 tab 滚动位置 + 任意栈一次切换）：
         // popUpTo(apps, inclusive=false, saveState=true) 只弹出 apps 之上的页面（detail / 其它 tab）并按各自
         // destination id 保存状态，apps 本身永不弹出；restoreState=true 在切回 tab 时恢复其保存状态。
-        // 由于 openWorkbench 已统一走 switchTab，非 tab 页面只有 detail，其保存状态挂在 detail id 下，
-        // 不会随 apps / workbench / settings 被恢复，因此不会出现「切 tab 不切换」。
+        // 应用洞察/详情不再有跳工作台入口，工作台只从底栏进入；非 tab 页面只有 detail，
+        // 其保存状态挂在 detail id 下，不会随 apps / workbench / settings 被恢复，因此不会出现「切 tab 不切换」。
         navController.navigate(safeTarget) {
             popUpTo(START_ROUTE) {
                 inclusive = false

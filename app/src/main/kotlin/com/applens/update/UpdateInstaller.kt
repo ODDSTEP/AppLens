@@ -8,7 +8,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * [在线更新] 应用内安装 APK（R7-B）：
+ * [检查更新] 应用内安装 APK（R7-B）：
  * - 复用应用唯一 FileProvider（authority = `<packageName>.fileprovider`，file_paths 已有 `cache-path "."`，
  *   覆盖 `cacheDir/update/`）；
  * - Android 8+ 需 REQUEST_INSTALL_PACKAGES（Manifest 已声明）；`canRequestPackageInstalls()` 为 false 时

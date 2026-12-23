@@ -9,7 +9,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * [在线更新] 检查 GitHub Releases（R7-B）：
+ * [检查更新] 查询 GitHub Releases（R7-B / R8.1 文案统一）：
  * - `GET https://api.github.com/repos/ODDSTEP/AppLens/releases?per_page=100`，Accept `application/vnd.github+json`，
  *   连接/读取各 8s 超时，User-Agent 固定 `AppLens-UpdateChecker`；
  * - 跳过 draft、跳过非法 tag；当前为正式版时跳过 prerelease；
@@ -20,7 +20,6 @@ import java.net.URL
 object UpdateChecker {
     const val REPOSITORY = "ODDSTEP/AppLens"
     const val REPO_URL = "https://github.com/$REPOSITORY"
-    const val RELEASES_URL = "https://github.com/$REPOSITORY/releases"
     const val USER_AGENT = "AppLens-UpdateChecker"
     private const val TIMEOUT_MS = 8_000
     private const val API_URL = "https://api.github.com/repos/$REPOSITORY/releases?per_page=100"

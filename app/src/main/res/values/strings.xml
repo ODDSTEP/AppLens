@@ -38,7 +38,6 @@
     <string name="tooltip_theme">切换日夜主题</string>
     <string name="tooltip_help">帮助与能力说明</string>
     <string name="tooltip_back">返回</string>
-    <string name="tooltip_copy">长按复制</string>
     <string name="tooltip_export">导出信息</string>
     <string name="tooltip_reset">重置为原图</string>
     <string name="tooltip_preview">全屏预览</string>
@@ -143,8 +142,6 @@
     <string name="detail_scheme_evidence">%1$s：%2$s</string>
     <string name="detail_label_action">action</string>
     <string name="detail_label_category">category</string>
-    <string name="tooltip_permission_info">点击查看权限说明</string>
-    <string name="tooltip_component_info">点击查看组件说明</string>
     <string name="permission_dialog_title">权限说明</string>
     <string name="permission_unknown_name">自定义 / 未收录权限</string>
     <string name="permission_unknown_desc">该权限未在本地词典中收录，通常由应用或第三方 SDK 自定义声明，或是系统签名级权限，需结合组件/签名判断。</string>
@@ -239,12 +236,8 @@
     <string name="settings_group_permission">权限</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_update_check">检查更新</string>
-    <string name="settings_update_online">在线更新</string>
-    <string name="settings_update_direct">GitHub 直链更新</string>
     <string name="settings_row_github">GitHub 仓库</string>
     <string name="settings_row_author">联系作者</string>
-    <string name="update_value_online">获取并安装</string>
-    <string name="update_value_direct">下载最新 APK</string>
     <string name="update_value_github">ODDSTEP/AppLens</string>
     <string name="update_value_author">在酷安找到作者</string>
     <string name="update_status_idle">未检查</string>
@@ -289,7 +282,7 @@
     <string name="settings_crash_export">导出到下载</string>
     <string name="settings_boundary_1">高清放大 / 智能超分增强：输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="settings_boundary_2">非正方形图标按长边适配 512 px 并居中透明补齐，不裁切、不拉伸</string>
-    <string name="settings_privacy_1">除用户主动点击「检查更新 / 在线更新 / GitHub 直链更新」外不联网；更新只访问 GitHub API 或发布页（github.com 及 gh-proxy.com 镜像），不上传应用列表、包名、签名、图标或任何用户数据</string>
+    <string name="settings_privacy_1">除用户主动点击「检查更新」外不联网；更新只访问 GitHub API 或发布页（github.com 及 gh-proxy.com 镜像），不上传应用列表、包名、签名、图标或任何用户数据</string>
     <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；不修改、卸载或冻结任何应用</string>
     <string name="settings_privacy_3">其余功能（列表、详情、图标提取/高清放大/超分、SVG、导出）全部本地离线完成；更新包只下载到应用缓存目录，安装由系统安装器再次确认</string>
     <string name="settings_version_value">%1$s (build %2$d)</string>
@@ -313,5 +306,5 @@
     <string name="boundary_svg">扁平图标效果最佳，复杂照片/渐变效果有限</string>
     <string name="boundary_offline">除主动检查更新外全程离线处理，不上传任何应用数据或图标</string>
     <string name="help_title">帮助与能力说明</string>
-    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新 / 在线更新 / GitHub 直链更新」访问 GitHub 外不联网；其余计算全部本地完成，不上传任何应用数据或图标。</string>
+    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 外不联网；其余计算全部本地完成，不上传任何应用数据或图标。</string>
 </resources>

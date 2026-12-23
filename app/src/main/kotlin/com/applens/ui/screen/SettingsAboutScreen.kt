@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,9 +82,12 @@ fun SettingsAboutScreen(
     val marqueeEnabled by viewModel.marqueeEnabled.collectAsStateWithLifecycle()
     val crashLog by viewModel.crashLog.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
     val visible = remember { PermissionHelper.isAppListVisible(context) }
+    // R8：设置根页显式持有可保存滚动状态（页面内切二级页/切 Tab/外部返回均保留）
+    val rootListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(SettingsPage.ROOT) }
     var crashExportStatus by remember { mutableStateOf<String?>(null) }
@@ -140,6 +148,7 @@ fun SettingsAboutScreen(
                 onOpenCrash = { page = SettingsPage.CRASH },
                 onOpenPermission = { PermissionHelper.openAppDetailsSettings(context) },
                 onShowVersion = { updateDialog = UpdateDialog.VERSION },
+                listState = rootListState,
                 onCheckUpdate = {
                     when (val s = updateState) {
                         is UpdateState.Checking, is UpdateState.Downloading, is UpdateState.Installing -> Unit
@@ -148,27 +157,13 @@ fun SettingsAboutScreen(
                         else -> updateViewModel.checkForUpdate(BuildConfig.VERSION_NAME)
                     }
                 },
-                onOnlineUpdate = {
-                    when (val s = updateState) {
-                        is UpdateState.Checking, is UpdateState.Downloading, is UpdateState.Installing -> Unit
-                        is UpdateState.Available -> {
-                            updateDialog = null
-                            updateViewModel.downloadAvailable()
-                        }
-                        is UpdateState.ReadyToInstall -> updateDialog = UpdateDialog.READY
-                        else -> updateViewModel.onlineUpdate(BuildConfig.VERSION_NAME)
-                    }
-                },
-                onDirectUpdate = {
-                    when (updateState) {
-                        is UpdateState.Checking, is UpdateState.Downloading, is UpdateState.Installing -> Unit
-                        else -> updateViewModel.downloadDirect()
-                    }
-                },
                 onOpenGithub = {
+                    // R8：跳外部页前清焦点，返回时不触发 focus bringIntoView 滚动
+                    focusManager.clearFocus()
                     if (!openUri(context, UpdateChecker.REPO_URL)) linkError = true
                 },
                 onOpenAuthor = {
+                    focusManager.clearFocus()
                     if (!openAuthorPage(context)) linkError = true
                 },
             )
@@ -347,6 +342,7 @@ private fun SettingsRoot(
     visible: Boolean,
     crashCount: Int,
     updateStatus: String,
+    listState: LazyListState,
     onOpenTheme: () -> Unit,
     onOpenBoundary: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -354,8 +350,6 @@ private fun SettingsRoot(
     onOpenPermission: () -> Unit,
     onShowVersion: () -> Unit,
     onCheckUpdate: () -> Unit,
-    onOnlineUpdate: () -> Unit,
-    onDirectUpdate: () -> Unit,
     onOpenGithub: () -> Unit,
     onOpenAuthor: () -> Unit,
 ) {
@@ -371,7 +365,7 @@ private fun SettingsRoot(
     } else {
         stringResource(R.string.settings_crash_state_count, crashCount)
     }
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         item {
             SmartisanSectionTitle(stringResource(R.string.settings_section_appearance))
             SettingsValueRow(
@@ -419,20 +413,6 @@ private fun SettingsRoot(
                 showChevron = true,
                 position = GroupPosition.MIDDLE,
                 onClick = onCheckUpdate,
-            )
-            SettingsValueRow(
-                label = stringResource(R.string.settings_update_online),
-                value = stringResource(R.string.update_value_online),
-                showChevron = true,
-                position = GroupPosition.MIDDLE,
-                onClick = onOnlineUpdate,
-            )
-            SettingsValueRow(
-                label = stringResource(R.string.settings_update_direct),
-                value = stringResource(R.string.update_value_direct),
-                showChevron = true,
-                position = GroupPosition.MIDDLE,
-                onClick = onDirectUpdate,
             )
             SettingsValueRow(
                 label = stringResource(R.string.settings_row_github),
@@ -552,7 +532,7 @@ private fun ThemeSubPage(
         0 to R.string.theme_day,
         1 to R.string.theme_night,
     )
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(dims.SectionTitleTop))
         modes.forEachIndexed { index, (mode, labelRes) ->
             val selected = themeMode == mode
@@ -593,7 +573,7 @@ private fun TextSubPage(
 ) {
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(dims.SectionTitleTop))
         SmartisanGroupRow(GroupPosition.SINGLE) {
             Column(Modifier.padding(dims.SubPagePadding)) {
@@ -634,7 +614,7 @@ private fun CrashSubPage(
     } else {
         stringResource(R.string.settings_crash_state_count, entryCount)
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(dims.SectionTitleTop))
         SmartisanGroupRow(GroupPosition.TOP) {
             SmartisanListRow(
