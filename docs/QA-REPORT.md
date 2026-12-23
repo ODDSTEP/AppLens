@@ -9,7 +9,7 @@
 | 测试轮次 | 无 SDK 阶段 2 轮（3 处 QA 断言自修）+ 真实 SDK 阶段最终回归 1 轮 |
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
-> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests）。**最新结论以 §16「R8.1 终验」为准（最终路由 `NoOne`）。**
+> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests）。**最新结论以 §17「R9 终验」为准（最终路由 `NoOne`）。**
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -1853,3 +1853,120 @@ R8 §15.7 中 P3-1（过期 KDoc）、P3-4（权限/组件行双提示）、P3-7
 **R8.1 最终智能路由判定：`NoOne`** —— 权限/组件行 `tooltip = null` 且单击弹窗、长按复制均保留；`tooltip_copy` / `tooltip_permission_info` / `tooltip_component_info` 全仓 0 命中，字符串无悬空（287/279，未引用仅历史 `reason_*`）；图标按钮 tooltip 全保留；`AppListScreen` 两处跳系统设置前 `clearFocus()`（`:121`、`:209`）；`RELEASES_URL` 已删无引用；更新模块 KDoc 与 NavHost 注释已改为「检查更新」；61/61 测试通过、0 编译警告；APK 9,907,433 bytes / 1.2.1(11) / SHA-256 `24c5da42…be05` 与交付件逐字节一致、权限未变、150 条目无空名、v2 通过。
 
 清理：已删除临时 `local.properties`、`app/build`、`core/build`、`build`、`.gradle`、`.kotlin`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,907,433 bytes，SHA-256 `24c5da4270aa39857466c0ed2ef486e80aad18232bb9a02466052014ac17be05`）。
+
+---
+
+# 17. R9 终验（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13）
+
+> 验证方式：独立像素统计（Pillow 12.3.0 / NumPy 2.3.5，脚本 `artifact/.../qa/verify_pixels.py`）、独立三底色合成与 3x 放大目视（`visual_check.py`）、APK 解包逐字节比对 + `aapt2 dump badging` / `apksigner verify`、`--rerun-tasks` 全量单测、git diff 范围审计。**未修改任何产品代码**；真机项沿用 §15.8。
+
+## 17.1 512 图标像素级独立统计（含旧版对照）
+
+| 指标 | 新 512（v1.2.3） | 修复前（v1.2.2，git HEAD） | 旧备份 v0 | 结论 |
+|---|---:|---:|---:|---|
+| 尺寸 / 模式 / 字节 | 512×512 RGBA / **254,999 B**（≤512KB） | 512×512 RGBA / 290,349 B | 512×512 RGBA / 256,026 B | 通过 |
+| SHA-256 | `c397ef5c…26d4`（与工程师自述一致） | `d8b25abd…00f5` | `4a3773f3…bf8b` | 通过 |
+| low(a=1..31) 像素数 | 24,178 | 23,921 | 43,556 | — |
+| 青色 `a<32 & G>30 & R<5` | **0** | **11,574** | 10,617 | 通过（自述 11,574 复现属实） |
+| low hue p1/p50/p99 | **206.7° / 214.9° / 220.1°** | 180.0° / 211.5° / 240.0° | 180.0° / 216.9° / 240.0° | 通过（与自述逐位一致） |
+| 黑色 `a>0 & RGB=0` | **0** | 3,789 | 3,457 | 通过 |
+| `a=0` 且 RGB≠0 | **0** | 39 | 0 | 通过 |
+| 纯蓝 `(0,0,255)` a=1..63 | **0** | 5,132 | 1,946 | 通过 |
+| 低 α(1..63) 离群：`G>B` / `B-R<20` / `R>G` | **0 / 0 / 0** | 0 / 3,789 / 0 | 49 / 3,507 / 0 | 通过 |
+| 半径 α≥8 / α≥1 | **99.22% / 99.79%** | 99.22% / 99.81% | 93.78% / 98.23% | 通过（构图与 v1.2.2 一致） |
+| 四边最大 alpha | **0** | 0 | 0 | 通过 |
+| 外圈环带 alpha 中位数（r 0.70→1.00） | 255→208→151→98→46→8→0，**单调不增 True** | 同曲线附近 | 207→89→12→0 | 通过 |
+| any-alpha 外接框 | 510×510（99.6%），中心 (255.5,255.5) 居中 | 510×510 | 500×501 | 通过 |
+| 颜色多样性 | 58,686 唯一 RGBA（旧 27,267） | — | 30,620 | 平滑渐变 |
+
+色相平滑度量化（外圈无色环/色带）：新图 `a[1,32)` 色相 std **3.17°**（旧 20.99°），最外环 `r[0.95,1.00)` std **3.27°**（旧 23.50°）；全低 alpha 区色相范围 **206.6°–222.2°**，全部落在蓝色包络 205°–225°（且满足 R≤G≤B）。旧图该区出现 180°/240° 离群。
+
+## 17.2 视觉验证（独立合成，非工程师拼图）
+
+生成证据（`/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa/`）：
+
+| 文件 | 内容 | 目视结论 |
+|---|---|---|
+| `new512_white_black_checker.png` | 新 512 分别合成白底 / 黑底 / 16px 棋盘格 | 光晕由蓝到透明平滑淡出，无青色/彩色碎点、无色带或亮边 |
+| `cmp_v122_vs_v123_white_checker.png` | 2×2：新/旧 × 白底/棋盘格 | 新图外缘干净；旧图（右列）在白底与棋盘格可见一圈彩虹/青紫杂色环 |
+| `zoom3x_top_arc_*.png` | 顶部外圈弧带 256×100 区域 3× 最近邻放大（新白/旧白、新黑/新棋盘格） | 新图渐变连续、无色阶断层；旧图外圈有细碎彩色弧线 |
+| `zoom3x_topleft_corner_*.png` | 左上 96×96 角落 3× 放大（新白/旧白/新棋盘格） | 角落透明干净、无残留 RGB |
+| `diff_white_new_vs_old_x4.png` | 新 vs 旧白底合成差 ×4 | 差异仅集中在光晕外圈低 alpha 环带（即被修掉的噪声区），主体未变 |
+
+构图核对：主体大小与旧版一致（α≥8 半径同为 99.22%，any-alpha 外接框同为 510×510、中心偏差 0px），四角与四边完全透明。
+
+## 17.3 各密度 mipmap 逐一统计（含旧版基线）
+
+| 资源 | 尺寸 | 新 cyan / black / a0rgb | 旧(HEAD) cyan / black | 四边 αmax | 前景 bbox 占比 / 居中偏差 | 结论 |
+|---|---|---|---:|---:|---|---|
+| mdpi / launcher | 48×48 | 0 / 0 / 0 | 96 / 86 | 14 | — | 通过 |
+| mdpi / foreground | 108×108 | 0 / 0 / 0 | — | 0 | 65.74% / dx −0.5, dy −0.5 px | 通过 |
+| hdpi / launcher | 72×72 | 0 / 0 / 0 | 213 / 175 | 11 | — | 通过 |
+| hdpi / foreground | 162×162 | 0 / 0 / 0 | — | 0 | 66.05% / −0.5, −0.5 px | 通过 |
+| xhdpi / launcher | 96×96 | 0 / 0 / 0 | 383 / 254 | 9 | — | 通过 |
+| xhdpi / foreground | 216×216 | 0 / 0 / 0 | — | 0 | 66.20% / −0.5, −0.5 px | 通过 |
+| xxhdpi / launcher | 144×144 | 0 / 0 / 0 | 896 / 453 | 6 | — | 通过 |
+| xxhdpi / foreground | 324×324 | 0 / 0 / 0 | — | 0 | 66.05% / 0, 0 px | 通过 |
+| xxxhdpi / launcher | 192×192 | 0 / 0 / 0 | 1,650 / 739 | 4 | — | 通过 |
+| xxxhdpi / foreground | 432×432 | 0 / 0 / 0 | — | 0 | 65.97% / −0.5, −0.5 px | 通过 |
+
+所有 10 张低 α(1..63) 离群 `G>B / B-R<20 / R>G / 纯黑 / 纯蓝` 均为 **0**；前景四边整行/整列 alpha 全 0；launcher 外圈环带 alpha 单调性通过（hdpi/xhdpi 在 r≈0.70–0.74 内部过渡有 ±1/255 的 Lanczos 抖动，不在最外淡出环，肉眼不可见，记为观察项）。
+
+旧版 APK 对比：归档 `/workspace/AppLens-1.2.2-debug.zip` 内 `AppLens-debug.apk`（1.2.2 / versionCode 12）的 5 张 launcher 图标 cyan/black 为 96/86、213/175、383/254、896/453、1,650/739，与上表旧版基线逐项吻合；v1.2.3 APK 已全部归零。
+
+## 17.4 APK 验证
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 文件 | `/workspace/AppLens/AppLens-debug.apk` **9,929,133 bytes**（与自述一致），SHA-256 `547b40d0…b8f5` | 通过 |
+| badging | `com.applens` **versionCode=13 / versionName=1.2.3**，minSdk 26，targetSdk 35；权限：`QUERY_ALL_PACKAGES`、`READ_EXTERNAL_STORAGE(max32)`、`MANAGE_EXTERNAL_STORAGE`、`INTERNET`、`REQUEST_INSTALL_PACKAGES` | 通过 |
+| 签名 | `apksigner verify`：Verifies，**v2 = true**（v1/v3 false），Signer `CN=Android Debug`，证书 SHA-256 `61adc901…2ac0` | 通过 |
+| 包结构 | 150 条目、空名 0、`zipfile.testzip()` = None（无 CRC 错误） | 通过 |
+| 10 张 mipmap 比对 | APK 内 `res/mipmap-{mdpi..xxxhdpi}-v4/ic_launcher(_foreground).png` 与仓库 `app/src/main/res/mipmap-*` **10/10 逐字节一致**（尺寸 5,233/10,104/10,080/19,547/16,007/30,902/30,460/59,474/48,127/96,013 B） | 通过 |
+| APK 内图标哈希 | xxxhdpi launcher `34126df558f9f17f…d5bb7e`、foreground `5e25ce132a7344b8…69dae2`，与自述前缀一致 | 通过 |
+| APK 内像素 | 10 张图标全部 cyan=0 / a>0 黑=0 / a=0 非零 RGB=0；尺寸逐一正确；前景 edge αmax=0；launcher edge αmax=14/11/9/6/4 | 通过 |
+| 自适应图标入口 | `res/mipmap-anydpi-v26/ic_launcher.xml` adaptive-icon 引用 background/foreground，资源表 `mipmap/ic_launcher`、`ic_launcher_foreground` 五密度齐全 | 通过 |
+
+## 17.5 功能回归与改动范围
+
+```bash
+cd /workspace/AppLens
+printf 'sdk.dir=/tmp/android-sdk\n' > local.properties   # 已删除
+ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle \
+  ./gradlew :core:test :app:testDebugUnitTest --no-daemon --rerun-tasks
+```
+
+实测：`BUILD SUCCESSFUL in 31s`，**28 actionable tasks: 28 executed**（强制重跑，非 UP-TO-DATE）。
+
+| 套件 | tests | failures | errors | skipped |
+|---|---:|---:|---:|---:|
+| `:core`（10 个测试类：SignatureParser 6、ImageFormatEncoder 4、Resampler 6、UnsharpMask 4、AcceptanceVerification 18、AppListFormat 5、AppSorting 5、PermissionGlossary 2、UpdateVersion 4、BitmapVectorTracer 5） | **59** | 0 | 0 | 0 |
+| `:app`（`VersionHighlightsContractTest`：`versionMatchesBuildConfig`、`changesAndAcceptanceAreNonEmpty`） | **2** | 0 | 0 | 0 |
+| **合计** | **61** | **0** | **0** | **0** |
+
+`VersionHighlightsContractTest > versionMatchesBuildConfig` 断言 `BuildConfig.VERSION_NAME == VersionHighlights.version`（1.2.3），changes/acceptance 非空且与 CHANGELOG 1.2.3 条目语义一致（修复图标边缘彩色噪点 / 浮点预乘 / 蓝色包络 / 构图不变）。
+
+`git status --porcelain` 共 **15 项改动、0 未跟踪**，全部落在预期范围：
+- 10 张图标：`mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` + `ic_launcher_foreground.png`
+- `docs/icon-512.png`（254,999 B 新 512）
+- 版本/文档：`app/build.gradle.kts`（13 / 1.2.3）、`app/src/main/kotlin/com/applens/update/VersionHighlights.kt`（仅版本串与文案，无逻辑）、`CHANGELOG.md`、`README.md`
+- **无功能代码改动**、无新增文件、无权限/Manifest 变更。
+
+## 17.6 发布前一致性
+
+| 位置 | 值 | 一致 |
+|---|---|---|
+| `app/build.gradle.kts` | `versionCode = 13` / `versionName = "1.2.3"` | 基准 |
+| `VersionHighlights.kt` | `version = "1.2.3"`，`buildDate = "2026-12-23"` | 通过 |
+| `CHANGELOG.md` 顶部 | `## 1.2.3 — 2026-12-23`（图标噪点修复条目） | 通过 |
+| `README.md` | 图标说明 `图标（v1.2.3）…光晕无彩色噪点`；测试数 59+2=61 与实际一致 | 通过 |
+| `/workspace/icon-preview/applens-icon-512.png`、`docs/icon-512.png`、`/workspace/AppLens-dev-stats/assets/icon.png` | 三者 SHA-256 同为 `c397ef5cf22413f1089d26671534cf4ac23c7619db8ac7ad0acd531f772726d4`，254,999 B | 通过 |
+| APK versionName/versionCode | 1.2.3 / 13（`aapt2 dump badging`） | 通过 |
+
+说明：`docs/UI-REVAMP.md:125` 仍保留 v0 时期「244KB、97.9%」的历史设计记录，属阶段设计文档而非发布说明，不随 1.2.3 变更（非阻塞观察项）。
+
+## 17.7 判定与清理
+
+**R9 最终智能路由判定：`NoOne`** —— 新 512 像素统计与工程师自述**逐项吻合**（sha256 `c397ef5c…26d4`、254,999 B、cyan 0、hue 206.7/214.9/220.1、black 0、a0rgb 0、radius α≥8 99.22%、四边 α=0、外圈 α 单调不增）；低 α(1..63) 无 `G>B` / `B-R<20` / `R>G` / 纯黑 / 纯蓝离群；独立白/黑/棋盘格合成与 3× 放大确认光晕平滑无色带色环，构图与旧版一致；10 张 mipmap 尺寸正确、无噪点、前景四边透明居中，旧版 mipmap 存在的 cyan/black 噪点已全部清零（旧 xxxhdpi 1,650/739 → 新 0/0）；APK 9,929,133 B / 1.2.3(13) / v2 签名通过 / 150 条目完好 / 10 张图标与仓库逐字节一致且无噪点；`--rerun-tasks` 强制重跑 61/61 全部通过（28 tasks executed）；改动范围仅图标资源 + 版本 + 文档，无功能代码越界；四处版本与三份 512 字节一致。未发现需返工缺陷；观察项：hdpi/xhdpi launcher 内部 r≈0.70–0.74 存在 ±1/255 Lanczos 抖动、`docs/UI-REVAMP.md:125` 历史记录未更新，均非阻塞。
+
+清理：已删除临时 `local.properties`、`app/build`、`core/build`、`.gradle`、`.kotlin`、`/tmp/qa-apk`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,929,133 bytes）。验证证据保存在 `/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa/`（`verify_pixels.py`、`pixel_verify.log`、`visual_check.py`、5 张合成/放大 PNG、修复前 512 备份 `icon-512-v122-prefix.png`）。

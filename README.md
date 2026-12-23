@@ -7,6 +7,7 @@
 <p align="center">
   <img src="docs/icon-512.png" width="112" alt="应用洞察图标">
 </p>
+<p align="center"><sub>图标（v1.2.3）：透明边缘在浮点预乘空间淡出并做颜色延展，白底 / 棋盘格下光晕无彩色噪点</sub></p>
 
 ---
 

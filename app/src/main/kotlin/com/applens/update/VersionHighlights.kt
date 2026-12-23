@@ -6,16 +6,18 @@ package com.applens.update
  */
 object VersionHighlights {
     /** 与 app/build.gradle.kts 的 versionName 必须一致（契约测试兜底）。 */
-    const val version = "1.2.2"
+    const val version = "1.2.3"
 
     /** 构建日期（展示用常量；随发版更新）。 */
     const val buildDate = "2026-12-23"
 
     val changes: List<String> = listOf(
-        "应用图标重新构图：主体（含光晕）占画布约 99%，桌面显示更大更饱满",
+        "修复应用图标透明边缘的彩色噪点：光晕淡出改在浮点预乘空间计算，低透明区颜色延展并约束在蓝色包络内；白底/棋盘格下光晕平滑无青色杂点（主体构图与约 99% 占比不变）",
     )
 
     val acceptance: List<String> = listOf(
+        "桌面 / 设置-关于 / README 图标在白底、黑底与棋盘格下光晕边缘平滑，无青色或彩色噪点，四边与四角透明",
+        "图标主体（含光晕）仍占画布约 99%，各密度启动图标与自适应前景同步无噪点",
         "设置 → 关于：只有「检查更新」一个更新入口；发现新版本 → 下载并安装 → 立即安装全链路可用",
         "设置 → 关于点 GitHub / 联系作者，跳转外部后返回：列表仍停在原位置（不跳到底部）",
         "搜索框、4 段/2 段分段控件、排序浮层圆角与卡片一致（10dp），首尾选中段圆角正确",
