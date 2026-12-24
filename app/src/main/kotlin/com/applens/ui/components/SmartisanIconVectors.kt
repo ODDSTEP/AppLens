@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
  * 路径数据逐字节取自 google/material-design-icons 仓库 `src/<category>/<name>/materialiconsoutlined/24px.svg`
  * （SUN=wb_sunny、MOON=brightness_2、HELP=help_outline、BACK=arrow_back、EXPORT=file_upload、
  * DELETE=delete、CHEVRON=chevron_right、其余同名图标）。
+ * 全部路径保持官方原样，顶栏按钮统一以 24dp 等比显示，不做各向异性变形。
  */
 private val ICON_PATHS: Map<SmartisanIconKind, String> = mapOf(
     SmartisanIconKind.SUN to "M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79zM1 10.5h3v2H1zM11 .55h2V3.5h-2zm8.04 2.495l1.408 1.407-1.79 1.79-1.407-1.408zm-1.8 15.115l1.79 1.8 1.41-1.41-1.8-1.79zM20 10.5h3v2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm-1 4h2v2.95h-2zm-7.45-.96l1.41 1.41 1.79-1.8-1.41-1.41z",

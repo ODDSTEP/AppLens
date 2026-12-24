@@ -49,6 +49,14 @@ class SettingsViewModel(
         viewModelScope.launch { runCatching { settingsRepository.setMarqueeEnabled(enabled) } }
     }
 
+    /** 「支持开发者」入口是否已永久隐藏（DataStore 持久化，无恢复入口）。 */
+    val supportHidden: StateFlow<Boolean> = settingsRepository.supportHidden
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setSupportHidden(hidden: Boolean) {
+        viewModelScope.launch { runCatching { settingsRepository.setSupportHidden(hidden) } }
+    }
+
     private val _crashLog = MutableStateFlow(
         AppLensApplication.readPendingCrashLog(application)
     )

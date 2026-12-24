@@ -226,10 +226,9 @@ object SmartisanDims {
     val CenterDialogButtonSize = 15.sp
     val CenterDialogMaxBodyHeight = 360.dp
     val ValueTrailingSlot = 16.dp
-    // R7-A：顶栏图标尺寸统一（40dp 热区 / 24dp 图标；HELP 视觉略小 22dp）
+    // 顶栏图标统一 24dp 等比显示（40dp 热区），沿用 Material 官方 24dp 矢量、不做变形
     val TopBarIconButton = 40.dp
     val TopBarIconSize = 24.dp
-    val TopBarHelpIconSize = 22.dp
     val SheetDurationMs = 300
     val SheetScrimColor = Color(0x99000000)
 }

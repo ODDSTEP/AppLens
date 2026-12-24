@@ -10,7 +10,7 @@
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
-    <!-- R7-B：仅用户主动点击「检查更新」时访问 GitHub（不自启动、不后台上传） -->
+    <!-- 仅主动检查更新或打开「支持开发者」页获取公开开发数据时只读联网，不上传任何用户数据 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- R7-B：应用内安装下载的更新 APK（系统安装器确认 + 允许安装未知应用授权） -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

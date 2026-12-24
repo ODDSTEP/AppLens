@@ -9,7 +9,8 @@
 | 测试轮次 | 无 SDK 阶段 2 轮（3 处 QA 断言自修）+ 真实 SDK 阶段最终回归 1 轮 |
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
-> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests），§18 为 **R10** 记录（v1.2.3 图标二改：主体 92% + 光晕满幅平滑淡出，版本仍 1.2.3 build 13，59+2 tests），§19 为 **R11** 记录（v1.2.3 功能轮：图标换用户确认的 98% 主体 + 含光晕 100%，顶/底栏 14dp 阴影改锤子音乐 9-patch 实测剖面，版本仍 1.2.3 build 13，61 tests）。§17 的结论已被 §18 复检覆盖、§18 的图标几何结论已被 §19 覆盖：**最新结论以 §19「R11 终验」为准（最终路由 `Engineer`，仅 `CHANGELOG.md:7` 一处过时数值文案；代码/资源/APK 全部通过）。**
+> **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests），§18 为 **R10** 记录（v1.2.3 图标二改：主体 92% + 光晕满幅平滑淡出，版本仍 1.2.3 build 13，59+2 tests），§19 为 **R11** 记录（v1.2.3 功能轮：图标换用户确认的 98% 主体 + 含光晕 100%，顶/底栏 14dp 阴影改锤子音乐 9-patch 实测剖面，版本仍 1.2.3 build 13，61 tests）。§17 的结论已被 §18 复检覆盖、§18 的图标几何结论已被 §19 覆盖：**§19「R11 终验」结论（路由 `Engineer`，仅 `CHANGELOG.md:7` 一处过时数值文案；代码/资源/APK 全部通过）已被 §20 覆盖。**
+> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。**
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -2362,3 +2363,274 @@ ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle \
 - 沿用 R8–R10 遗留 P3 与真机项（§15.8、§18.7）。
 
 清理：已删除临时 `local.properties`、`app/build`、`core/build`、`.gradle`、`.kotlin`、`/tmp/qa11_apk`、`/tmp/qa11_apk2`；保留 `/workspace/AppLens/AppLens-debug.apk`（9,931,037 B，与工程师自述同哈希）。证据目录 `/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa_r11/`：`check_icon.py`、`check_mip_resample.py`、`check_shadow.py`、`icon_out.txt`、`mip_out.txt`、`mip_radial_out.txt`、`shadow_out.txt`、`apk_icons_out.txt`、`gradle.log`、`shadow_42px_alpha.txt`、8 张合成/放大/对照 PNG。
+
+---
+
+## 20. §20 R12 终验（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | `/workspace/AppLens` 本轮三项改动（图标 t50、顶栏图标统一、支持开发者页）；不升版，仍 1.2.3 build 13 |
+| 方法 | 独立读像素/解析路径/光栅化拟合/源码走查/临时 `local.properties`（`/tmp/android-sdk`）`clean :core:test :app:testDebugUnitTest assembleDebug --rerun-tasks`/`aapt2 dump badging`/`apksigner verify`/`git status`；未真机渲染 |
+| 证据目录 | `/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa_r12/`（`check_icons.py`、`check_icons2.py`、`check_icons_vectors.py`、`icons_out.txt`、`icons2_out.txt`、`topbar_icon_compare.png`、`moon_orig_vs_stretch_overlay.png`、`t50_triple.png`、`t50_white.png`、`t50_black.png`、`t50_checker.png`、`gradle.log`） |
+| **最终路由** | **`Engineer`** — 见 I-1（MOON 横向 4/3 拉伸造成月牙圆弧椭圆变形，P1 视觉缺陷）；另 I-2（APK 体积/哈希自述不可复现，P3 取证口径） |
+
+### 20.1 图标 t50（源 / 文档 / 预览 / 10 张 mipmap / APK）
+
+512 与 2048 逐字节核对（SHA-256 前 16 位）：
+
+| 文件 | 尺寸 | 字节 | SHA-256₁₆ | 结论 |
+|---|---:|---:|---|---|
+| `/workspace/applens-v0-trim/v0-trim-t50-512.png` | 512×512 | 278,586 | `358f50e6cc27a0d1` | 基准 |
+| `docs/icon-512.png` | 512×512 | 278,586 | `358f50e6cc27a0d1` | 通过（逐像素 0 差） |
+| `/workspace/icon-preview/applens-icon-512.png` | 512×512 | 278,586 | `358f50e6cc27a0d1` | 通过（逐像素 0 差） |
+| `/workspace/applens-v0-trim/v0-trim-t50-2048.png` | 2048×2048 | 2,577,283 | `bb03d894fed4660e` | 基准 |
+| `/workspace/icon-preview/applens-icon-hd.png` | 2048×2048 | 2,577,283 | `bb03d894fed4660e` | 通过（逐像素 0 差） |
+| `/workspace/icon-preview/applens-icon-preview.png` | 1600×1140 | 658,443 | `a50ccd7f6d772939` | 通过（三底色肉眼与自合成 `t50_triple.png` 一致） |
+| `/workspace/AppLens-dev-stats/assets/icon.png` | 512×512 | 234,874 | `464f80c8b3aad21b` | 通过（仍为旧图，本轮未同步 GitHub） |
+
+512 alpha 剖面与异常像素（沿用 R9–R11 判据）：
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| α≥250 外接 | (43,43)–(468,468) = **426×426 = 83.203%**（像素面积 54.27%） | 通过（自述 83.2%） |
+| α≥10 / α≥1 外接 | 498/512 = **97.266%**、505/512 = **98.633%**（bbox 498×501 / 505×507） | 通过（自述 97.27% / 98.63%，为线性外接占比） |
+| 质心 / 四边四角 | (255.41,255.10) vs 理想 (255.50,255.50)，偏移 ≤0.40px；四边四角 α 全 **0** | 通过 |
+| 径向单调 | r≤201 均值 255.00 → r=240 44.62 → 250 8.21 → 255 0.99 → 256 0.63 → r≥260 全 0 | 通过 |
+| 异常像素（512/2048 及 10 张 mipmap 共 15 文件） | cyan(α<32,G>30,R<5) / 纯黑 / 纯蓝(0,0,255,1≤α≤63) / a0rgb / 低 α `G>B` `R>G` `B−R<20` **全 0** | 通过 |
+
+5 密度 10 张 mipmap：尺寸 48/72/96/144/192（`ic_launcher`）与 108/162/216/324/432（`ic_launcher_foreground`）正确；前景 α≥250 核心外接占比 **54.63% / 54.94% / 55.09% / 54.94% / 54.86%**，与 66%×83.203% = **54.91%** 偏差 ≤0.28pp；质心偏差 ≤0.5px、四边 α=0；与 t50 源 BOX/LANCZOS 重采样平均绝对差 0.58–1.02/255；APK 内 `res/mipmap-{mdpi..xxxhdpi}-v4/ic_launcher(_foreground).png` **10/10 逐字节一致**。三底色（白/黑/棋盘格）与预览拼图肉眼检查：光晕柔和、无蓝圈/硬边/彩色噪点。
+
+### 20.2 顶栏图标统一（发现变形 → I-1）
+
+`SmartisanTokens.kt` 已删 `TopBarHelpIconSize`，四处顶栏按钮均用 `TopBarIconSize = 24.dp`。`SmartisanIconVectors.kt` 中 MOON 对原 Material `brightness_2` 仅作 x'=2+(x−5)·4/3 横向拉伸。以 cairosvg 10× 光栅化并做轴对齐椭圆拟合：
+
+| 图标 / 版本 | 光学 bbox（24dp viewport） | W×H | W/H | 墨迹面积 | 外弧半轴 a(x)/b(y)，a/b | 内弧 a/b |
+|---|---|---:|---:|---:|---|---|
+| MOON 原始 `brightness_2` | x=5..20, y=2..22 | 15×20 | **0.750** | 107.42 | 10.014/10.004 = **1.001**（正圆） | **1.000**（正圆） |
+| MOON 本轮拉伸后 | x=2..22, y=2..22 | 20×20 | **0.995** | 143.37 | 13.355/10.005 = **1.335**（椭圆） | **1.334**（椭圆） |
+| HELP (`help_outline`) | x=2..22, y=2..22 | 20×20 | 1.000 | 147.35 | — | — |
+| SUN (`wb_sunny`) / BACK (`arrow_back`) | x=1..23,y=0.6..22.4 / x=4..20,y=4..20 | 22×21.9 / 16×16 | 1.005 / 1.000 | 106.76 / 66.87 | — | — |
+
+横向放大 **1.333×**、墨迹面积 **+33.5%**；月牙原本内外两条正圆弧被拉成长轴在 x 方向的椭圆，`topbar_icon_compare.png` 与 `moon_orig_vs_stretch_overlay.png` 可见月牙明显变胖、外侧弧度变平。属各向异性形变而非等比缩放 → **I-1，判 Engineer**。
+
+### 20.3 「支持开发者」页
+
+| 检查点 | 实测 | 结论 |
+|---|---|---|
+| 入口位置 | `SettingsAboutScreen.kt:477-486` 在「关于」组卡片内、崩溃日志行之前；`AppLensNavHost.kt:198-202` 底栏仍 3 项（应用洞察/图标工作台/设置与关于），无第 4 Tab | 通过 |
+| 页面与返回 | `SettingsPage.SUPPORT` 二级页，`BackHandler(enabled = page != ROOT)` 与顶栏返回均回 ROOT；`SupportDeveloperScreen` 由 `LaunchedEffect(Unit)` 先 `loadLocal` 再 `fetchRemote` | 通过 |
+| 永久隐藏 | `SettingsRepository.supportHidden` = DataStore `booleanPreferencesKey("support_hidden")`（默认 false）；仅 `setSupportHidden(true)` 被确认弹窗 `onPrimary` 调用（`SettingsAboutScreen.kt:162-166`），设置/代码均无恢复入口 | 通过 |
+| 6 项数据卡 | `stats.code.main.lines`=11,759 行代码、`test_cases`=61 项测试、`versions_count`=11 个版本迭代、`commits`=6 次代码提交、`user_messages`=23 条需求沟通、`formatHours(12.3)`=12.3 小时开发时长；与 `assets/dev_stats.json` 一致 | 通过 |
+| 禁用字段 | 全项目文本仅 `assets/dev_stats.json:134` 有 `"tool_calls": 497`；`DevStats` 模型未声明该字段且 `Json { ignoreUnknownKeys = true }`，不解析不展示；strings.xml/代码无 `tool_calls` 或 AI 努力类展示文案（`support_stats_title`=「这些数字背后的努力」属人力表述） | 通过 |
+| 收款码 | `sponsor_wechat_qr.png` 510×510 `911e962b…8556`、`sponsor_alipay_qr.png` 708×708 `f8dd8a9f…3551`，与 `/tmp/sm2repo/app/src/main/res/drawable-nodpi/` 逐字节一致，APK 内 `res/drawable-nodpi-v4/` 逐字节一致；点击 `Dialog` 看大图，`saveQrToGallery` 存 `Pictures/应用洞察/`（API≥29 MediaStore IS_PENDING，26–28 `insertImage`），成功/失败/加载失败 Toast 见 `strings.xml:331-333` | 通过 |
+| 远端与兜底 | `REMOTE_URL = https://oddstep.github.io/AppLens-dev-stats/dev_stats.json`，GET，`connectTimeout=readTimeout=8000ms`，`useCaches=false`，上限 512KB；异常/非 200/解析失败返回 null 保留本地；沙箱网络不可达（curl 8s 超时）故未能实测远端响应，代码路径核对通过 | 通过（静态） |
+| 隐私/帮助一致性 | `strings.xml:285-287` 与 `help_body` 已声明主动打开「支持开发者」页只读联网、不上传用户数据；`AndroidManifest.xml:13` INTERNET 注释同步 | 通过 |
+
+### 20.4 工程回归与文档口径
+
+- `GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks` → **BUILD SUCCESSFUL in 41s，49 tasks executed**；`:core` 59/59 + `:app` 2/2 = **61/61 通过，0 失败/0 错误/0 跳过**；1 条 Kotlin 弃用警告（`insertImage`，API 26–28 兜底，非阻塞）。临时 `local.properties` 已删除。
+- `aapt2 dump badging`：`com.applens` **versionCode='13' versionName='1.2.3'**，minSdk 26 / targetSdk 35；`apksigner verify --verbose`：**Verifies，v2=true**（v1/v3/v3.1/v4=false）；`unzip -t` 153 条目无错。
+- APK 实测：`app/build/outputs/apk/debug/app-debug.apk` **10,120,154 B**，SHA-256 `5967951f8b8ddb7341de722aa5028b6a1a075e8b04c2b281da45b1edeb7fb86c`（与 R11 基线 9,931,037 B + 新增 QR 151,609 B + dev_stats 3,317 B + dex 32,286 B 增量吻合）；工程师自述 **9,512,650 B / `ff8c4921…25`** 在全盘均不可复现 → **I-2**。根目录 `AppLens-debug.apk` 仍为 R11 旧包（9,931,037 B / `dfb2adaa…47e`）。
+- `git status --short`：22 项修改 + 5 项新增（assets/dev_stats.json、DevStatsRepository.kt、SupportDeveloperScreen.kt、2 张 QR），均在范围内，0 未跟踪临时文件；未 commit/push。
+- `CHANGELOG.md` / `README.md` / `VersionHighlights.kt` 已统一 t50「83.2% 圆盘 + 含光晕接近 100%」，无 98% 主体口径残留（仅 `assets/dev_stats.json` 内历史版本描述残留 98%，该字段不解析不展示）；但三处均写「月亮路径横向微调/横向展开至 2..22」，需随 I-1 一并修正。
+
+### 20.5 判定与观察项
+
+**R12 智能路由：`Engineer`（最多 1 轮反馈）。**
+
+**ISSUES**
+- **I-1（P1，源码视觉缺陷，`SmartisanIconVectors.kt:21`）**：MOON 仅沿 x 轴 4/3 拉伸，将 Material `brightness_2` 的 15×20（AR 0.750）正圆月牙（外/内弧 a/b=1.001/1.000）拉成 20×20（AR 0.995）椭圆月牙（a/b=1.335/1.334，墨迹 +33.5%），肉眼明显变胖。建议恢复官方等比路径，改以**统一光学尺寸**达成一致：两图标同为 24dp 容器但统一按 22dp optical size 等比绘制（MOON 13.75×18.33、HELP 18.33×18.33），或让 HELP 等比缩至与 MOON 原比例一致；不要各向异性拉伸 MOON。同步修正 `SmartisanIconVectors.kt:15,19-20` 注释与 `CHANGELOG.md:8`、`README.md:47`、`VersionHighlights.kt:16,23` 的「横向微调/2..22 包围盒」表述。
+- **I-2（P3，取证口径）**：自述 APK 9,512,650 B / `ff8c4921…25` 不可复现；独立 clean 重建为 10,120,154 B / `5967951f…86c`，与 R11→R12 资源增量精确吻合；根目录旧 APK 未刷新。建议工程师以真实重建产物回报哈希。
+
+**观察项（非阻塞）**
+- **O-1（P3 潜在健壮性）**：`DevStatsRepository.kt:64-76` 每 8KB 分片直接 `String(chunk, …)` 解码，若远端 JSON 中文多字节字符恰跨 8192 边界会产生替换字符致解析失败并静默回退本地；当前 8,716 B 底包恰在 8192 处为完整字符边界故无实害。建议改用 `ByteArrayOutputStream` 累积后整体解码。
+- **O-2**：真机/模拟器不可用，未做运行时视觉与相册写盘实测；本文视觉结论来自 10× 矢量光栅化与三底色像素合成。
+
+清理：临时 `local.properties` 已删；未改产品代码/资源、未 commit/push、未触碰 `/workspace/AppLens-dev-stats`、未写任何令牌；证据全部落在 `/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa_r12/`。
+
+---
+
+## 21. §21 R12 修复回归（MOON 等比恢复 + APK 产物一致 + 分片解码）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | §20 判定 `Engineer` 的 3 项修复（I-1 MOON 路径恢复、I-2 APK 同步、O-1 一次性 UTF-8 解码）；不升版，仍 1.2.3 build 13 |
+| 轮次 | 第 2 轮（最后一轮，最多 1 轮反馈），独立实测、不采信自述 |
+| 证据 | `/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1da2-fd2d4db17000/qa_r12/`（`check_r21_vectors.py`、`r21_topbar_icons.png`、`gradle_r21.log`） |
+| **最终路由** | **`NoOne`** — I-1 / I-2 / O-1 全部关闭，61/61 通过，APK 逐字节可复现 |
+
+### 21.1 I-1 顶栏 MOON 等比恢复
+
+`SmartisanIconVectors.kt:19` MOON pathData 与 `HEAD` 官方 Material `brightness_2` **逐字节一致**（`M10 4c4.41 0 8 3.59 8 8s-3.59 8-8 8…`）；仅新增说明注释「全部路径保持官方原样，顶栏按钮统一以 24dp 等比显示，不做各向异性变形」。`TopBarHelpIconSize` 无残留，`SmartisanBars.kt:94,102,118,126` 四处均 `iconSize = dims.TopBarIconSize`（24.dp）。
+
+以 cairosvg 10×/40× 光栅化 + 椭圆拟合实测：
+
+| 图标 | bbox（24dp viewport） | W×H | W/H | 墨迹面积 | 外弧 a/b | 内弧 a/b |
+|---|---|---:|---:|---:|---:|---:|
+| **MOON（本轮）** | x=5.00..19.90, y=2.00..21.90 | **15×20** | **0.750** | **107.42** | 10.014/10.004 = **1.001**（正圆） | 9.969/9.972 = **1.000**（正圆，rms 0.0072dp） |
+| MOON（§20 失败态） | x=2.10..21.90, y=2.00..21.90 | 20×20 | 0.995 | 143.37 | 1.335（椭圆） | 1.334（椭圆） |
+| HELP / SUN / BACK | 2..22 / 1..23 / 4..20 | 20×20 / 22×21.9 / 16×16 | 1.000 / 1.005 / 1.000 | 147.35 / 106.76 / 66.87 | — | — |
+
+`r21_topbar_icons.png` 肉眼确认月牙恢复标准窄月形，无变胖/弧度变平；文案 `CHANGELOG.md:8`、`README.md:47`、`VersionHighlights.kt:16,23`、`SmartisanTokens.kt:229` 已统一为「官方 24dp 矢量、24dp 等比无变形、仅移除问号 22dp 特例」；现行文档/代码精确检索「横向微调 / 横向展开 / 2..22 / TopBarHelpIconSize / 98%」**0 命中**（仅 1.1.0 历史条目「64/32」误匹配 `4/3` 字面）。**I-1 关闭。**
+
+### 21.2 I-2 工程回归与 APK 产物一致
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 | `clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks`：**BUILD SUCCESSFUL in 42s，49 tasks executed**；`:core` 59 + `:app` 2 = **61/61 通过**，0 失败/0 错误/0 跳过；临时 `local.properties` 已删 | 通过 |
+| 根目录 APK vs 构建产物 | `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,120,154 B**，SHA-256 均 **`f9f8207e6af892efcd2fa090fe315390adf45f2165bbbee6d2637eba2d8670b4`**，`cmp` 逐字节一致，与工程师回报完全一致且本次独立 clean 重建可复现 | 通过 |
+| badging / 签名 | `aapt2 dump badging`：`com.applens` **versionCode='13' versionName='1.2.3'**；`apksigner verify --verbose`：**Verifies，v2=true**；153 条目 `unzip -t` 无错 | 通过 |
+| APK 资源 | 10 张 mipmap 与仓库 **10/10 逐字节一致**；`sponsor_wechat_qr.png`(47,428 B)、`sponsor_alipay_qr.png`(104,181 B)、`assets/dev_stats.json`(8,716 B) 均已入包且逐字节一致 | 通过 |
+
+**I-2 关闭。**
+
+### 21.3 O-1 分片解码修复与快速抽验
+
+`DevStatsRepository.kt:64-77` 已改为 `java.io.ByteArrayOutputStream` 累积原始字节，循环结束才 `buffer.toString(Charsets.UTF_8.name())` 一次性解码，仍保留 8KB 分片读、512KB 上限与异常兜底，跨多字节中文字符边界问题消除。**O-1 关闭。**
+
+快速抽验（不重复 §20 全量）：`docs/icon-512.png` SHA-256₁₆ `358f50e6cc27a0d1`、四角 0、α≥250 外接 426/512=**83.203%**（α≥10 498×501、α≥1 505×507，同 §20 口径）；两张 QR 与 sm2repo 逐字节一致（`911e962b…` / `f8dd8a9f…`）；`/workspace/AppLens-dev-stats/assets/icon.png` 仍为旧图 `464f80c8b3aad21b`（未同步 GitHub）；`CHANGELOG.md` / `README.md` / `VersionHighlights.kt` 与本轮事实一致，无 98% 口径或 MOON 拉伸残留；`git status --short` 为 22 项修改 + 5 项新增（含本次 `docs/QA-REPORT.md`），0 未跟踪临时文件。
+
+### 21.4 最终判定
+
+**R12 修复回归最终智能路由：`NoOne`。** §20 的 I-1（P1 月牙变形）、I-2（P3 APK 取证）、O-1（P3 UTF-8 分片健壮性）全部关闭；无新增问题，无需返工。约束遵守：未 commit/push、未改产品代码/资源、未触碰 `/workspace/AppLens-dev-stats`、未写令牌、临时 `local.properties` 已清理。
+
+---
+
+## 22. §22 R13 终验（支持开发者数据解析修复与在线数据源核对）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 「支持开发者」页 6 张数据卡全 `0`、「数据已同步至」为空的修复；版本仍 **1.2.3 (versionCode 13)** |
+| 轮次 | 独立回归 **1 轮（最终结论）**，不采信工程师自述，全部自行复跑/取证 |
+| 根因 | `:app` 缺 `org.jetbrains.kotlin.plugin.serialization` → `@Serializable` data class 未生成 `$$serializer` → `Json.decodeFromString<DevStats>` 抛 `MissingKSerializer` 类异常，被 `loadLocal`/`fetchRemote` 的 `runCatching` 静默吞掉并返回全零 `DevStats()`（`generated_at=""` 即「数据已同步至」为空） |
+| 修复 | `gradle/libs.versions.toml` 新增 `kotlin-serialization` 插件别名，`app/build.gradle.kts` 应用；新增 `DevStatsRepositoryParseTest`；把最新 `dev_stats.json`（`generated_at=2026-12-24 11:57`、`code.main.lines=12322`、62 测试、11 版本、6 提交、33 需求沟通、26.4 小时）复制入 `app/src/main/assets/dev_stats.json` 并同步测试断言 |
+| **最终路由** | **`NoOne`** — 62/62 通过，序列化器入 DEX，本地/APK/线上三处 JSON 逐字节一致，APK 与回报哈希一致；无阻塞问题 |
+
+### 22.1 独立构建与测试实测
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks`（结束后已删临时 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 | **BUILD SUCCESSFUL in 40s，49 actionable tasks: 49 executed**（全量 `--rerun-tasks`，无缓存） | 通过 |
+| JUnit 汇总 | **62/62 通过**，0 failures / 0 errors / 0 skipped；`:core` 59 + `:app` 3（含 `DevStatsRepositoryParseTest.bundledAssetDeserializesToRealStats` 1 项） | 通过 |
+| 测试明细 | `AcceptanceVerificationTest` 18、`SignatureParserTest` 6、`ResamplerTest` 6、`AppListFormatTest` 5、`AppSortingTest` 5、`BitmapVectorTracerTest` 5、`ImageFormatEncoderTest` 4、`UnsharpMaskTest` 4、`UpdateVersionTest` 4、`VersionHighlightsContractTest` 2、`PermissionGlossaryTest` 2、`DevStatsRepositoryParseTest` 1 | 通过 |
+| 根目录 APK vs 构建产物 | `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,120,394 B**，SHA-256 均 **`dccb74b0dc5853448cbdff4487b8f38e7d8d48fa843059021704331d685d0f37`**，`cmp` 逐字节一致，与工程师回报完全一致且独立重建可复现 | 通过 |
+| badging / 签名 / 压缩包 | `aapt2 dump badging`：`com.applens` **versionCode='13' versionName='1.2.3'**；`apksigner verify --verbose`：**Verifies，v2=true**（v1=false、v3=false）；`unzip -t` 153 条目无错 | 通过 |
+
+### 22.2 序列化器生成核验（根因直接证据）
+
+- `javap -classpath app/build/tmp/kotlin-classes/debug`：三个 `GeneratedSerializer` 实现均存在且含 `deserialize`/`getDescriptor`/`childSerializers`：
+  `com.applens.data.repository.DevStats$$serializer`、`DevCodeStats$$serializer`、`DevMainCodeStats$$serializer`。
+- APK `classes9.dex` `strings` 中三条描述符全部命中：`Lcom/applens/data/repository/DevStats$$serializer;`、`DevCodeStats$$serializer;`、`DevMainCodeStats$$serializer;`；`dexBuilderDebug/out` 内对应 `.dex` 亦存在。
+- 结论：编译器插件已生效，反序列化不再走抛异常→全零兜底路径。
+
+### 22.3 数据源一致性与字段映射
+
+| 来源 | 大小 | SHA-256 | 结论 |
+|---|---:|---|---|
+| `app/src/main/assets/dev_stats.json` | 9,016 B | `20d04da5e72dc29a5c98e7007d64b6b5b01461b5cb87546a827ffba82b3ade65` | 基准 |
+| `/workspace/AppLens-dev-stats/dev_stats.json` | 9,016 B | `20d04da5e72dc29a5c98e7007d64b6b5b01461b5cb87546a827ffba82b3ade65` | `cmp` 逐字节一致 |
+| APK 内 `assets/dev_stats.json` | 9,016 B | `20d04da5e72dc29a5c98e7007d64b6b5b01461b5cb87546a827ffba82b3ade65` | `cmp` 逐字节一致 |
+| 线上 `https://oddstep.github.io/AppLens-dev-stats/dev_stats.json` | 9,016 B | `20d04da5e72dc29a5c98e7007d64b6b5b01461b5cb87546a827ffba82b3ade65` | **HTTP 200**、`application/json; charset=utf-8`、非零数据，无 Pages 延迟 |
+
+线上/本地数据实测值：`generated_at="2026-12-24 11:57"`、`code.main.lines=12322`（文件 76）、`code.test_cases=62`、`versions_count=11`、`commits=6`、`user_messages=33`、`span_hours=26.4`（`formatHours` → `"26.4"`）。
+
+`DevStatsRepository.kt:35` `REMOTE_URL` 精确为 `https://oddstep.github.io/AppLens-dev-stats/dev_stats.json`；`Json { ignoreUnknownKeys = true }` 忽略 `tool_calls`、`versions` 等额外键；6 个展示字段与 `DevStats` data class 一一对应：`generated_at`、`code.main.lines`、`code.test_cases`、`versions_count`、`commits`、`user_messages`、`span_hours`（类型 String / Int / Int / Int / Int / Int / Double 与 JSON 匹配）。`loadLocal` 读 assets 打底，`fetchRemote` 8s 超时只读 GET、512KB 上限、`ByteArrayOutputStream` 一次性 UTF-8 解码，失败保留本地。
+
+### 22.4 展示口径与改动范围
+
+`SupportDeveloperScreen.kt` 的 `statItems` 与 `strings.xml:316-322` 六项标签为「行代码 / 项测试 / 个版本迭代 / 次代码提交 / 条需求沟通 / 小时开发时长」及「数据已同步至 %1$s」；精确检索 `tool_calls`、`AI 努力`、`effort` 在展示层 **0 命中**（`tool_calls: 698` 仅存在于 JSON 底包且未被读取/展示；`strings.xml:315`「这些数字背后的努力」为区块通用标题，非 AI 努力文案）。
+
+`git status --short`：**25 项修改 + 5 项新增**（含本轮 `docs/QA-REPORT.md`），均属 R13 修复范围（构建插件、解析测试、assets 快照、支持开发者页与配套文档/资源）；0 临时文件，临时 `local.properties` 已删。约束遵守：未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌。
+
+### 22.5 根因与关闭结论
+
+全零问题的唯一根因是 `:app` 序列化编译器插件缺失，而非数据源缺失或网络异常；修复后序列化器生成、单元测试、APK 产物、本地/APK/线上三方数据全部对齐。**R13 终验智能路由：`NoOne`**，无需返工；无 Known Issues。真机/模拟器仍不可用，运行时视觉未实测（同 §21 观察项，非阻塞）。
+
+---
+
+## 23. §23 R14 终验（v1.2.4：T120 规范外圈裁切 + 升版）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 「应用洞察」**1.2.4（versionCode 14）**：图标换用户确认的 T120 规范裁切版（`/workspace/applens-v0-trim/v0-trim-t120-512.png` / `2048.png`），升版与文档同步；自述 APK 10,126,430 B / `7311a563…309a`、62/62 单测 |
+| 轮次 | 独立终验 1 轮；全量自测/自算，不采信工程师任何表格与数字；脚本与日志落 `/tmp/qa_r14/`（`analyze_icon.py`、`radial_compare.py`、`gen_v0_scaled.py`、`check_t120.py`、`check_mip_apk.py`、`t120_out.txt`、`mip_apk_out.txt`、`gradle.log`、`r14_edge_preview.png`） |
+| 约束 | 未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties` 已删；本轮仅追加本报告与顶部版本指针 |
+| **最终路由** | **`NoOne`** — T120 内圈一致性、外圈平滑落零、版本/文档、62/62 单测、APK 逐字节可复现与 v2 签名、支持开发者页全链路全部通过；2 项非阻塞观察（O-1/O-2） |
+
+### 23.1 T120 规范检查（重点：内圈一致性实测）
+
+**参考构造**：V0 源 `/workspace/icon-preview/versions/v0-2048.png`（3,104,087 B，SHA-256 `5176a514…13f2f`）按等比放大到 512 画布的精确复现为中央裁 `229..1819`（1590×1590）后 Pillow `LANCZOS` 缩至 512（等效放大 `2048/1590 = 1.28805`；工程师自述 `1.2899` 对应圆盘半径比 `231.5/179.5 = 1.28969`，两者相差 0.14%，不影响判据）。径向剖面口径：中心 `(W−1)/2`、1440 角度双线性采样、1px 环带均值，单位 0..255。
+
+**内圈一致性实测表（盘缘至 r=244，final vs V0 等比版）**：
+
+| r | `docs/icon-512.png` α | V0 等比版 α | 差值 | 结论 |
+|---:|---:|---:|---:|---|
+| 0 / 100 / 180 | 255.000 | 255.000 | +0.000 | 一致 |
+| 225 / 228 | 255.000 | 255.000 | +0.000 | 一致 |
+| 230 | 254.918 | 254.918 | −0.000 | 一致 |
+| 231 | 251.452 | 251.650 | −0.198 | ≤1/255 |
+| 232 | 236.843 | 237.262 | **−0.419**（全段最大） | ≤1/255 |
+| 233 | 212.299 | 212.313 | −0.014 | ≤1/255 |
+| 234 | 194.414 | 194.189 | +0.225 | ≤1/255 |
+| 235 | 196.668 | 196.488 | +0.181 | ≤1/255 |
+| 236 | 200.718 | 200.938 | −0.219 | ≤1/255 |
+| 238 | 190.539 | 190.542 | −0.003 | ≤1/255 |
+| 240 | 181.381 | 181.410 | −0.028 | ≤1/255 |
+| 242 | 171.500 | 171.511 | −0.011 | ≤1/255 |
+| 244 | 161.529 | 161.500 | +0.029 | ≤1/255 |
+
+**全段统计（r=0..244，共 245 个整数半径）**：`max|diff| = 0.4189/255`、`mean|diff| = 0.00623/255`、超 1/255 半径数 **0**、超 0.5/255 半径数 **0**。内圈光晕与盘缘衔接完全保持 V0 原样（r=234→236 的 +6.3 微起伏同源于 V0 等比版，非裁切引入），**PASS**。
+
+**外圈平滑落零（仅 r≈244..253 裁淡尾）**：
+
+| r | 244 | 245 | 246 | 247 | 248 | 249 | 250 | 251 | 252 | 253 | 254+ |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| final α | 161.529 | 156.355 | 147.493 | 129.021 | 103.342 | 74.794 | 47.182 | 23.833 | 7.638 | 0.715 | **0.000** |
+| 步进 | −5.17 | −8.86 | −18.47 | −25.68 | −28.55（最大） | −27.61 | −23.35 | −16.20 | −6.92 | −0.72 | 0 |
+
+V0 等比版在 r=244..254 仍为 161.5→116.3，final 自此平滑单调收敛至 0，最大单步 28.55/255（约 10px 淡出段），无硬边、无环线、无反冲振铃。**PASS**。
+
+**几何 / 颜色 / 文件一致性**：
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 圆盘 / 含光晕口径 | α≥250 外接 462/512=**90.234%**（等效等面积直径 462.62/512=**90.355%**；α≥245 外接 90.430%、等效直径 90.483%），与自述 90.46% 偏差 ≤0.23pp；α≥1 等效等面积直径 505.68/512=**98.766%**（外接 506/512=98.828%），与自述 98.78% 吻合 | 通过 |
+| 四角 / 四边 / 质心 | 512 与 2048 四角、四边 α 全 **0**；质心 (255.492, 255.293) / (1023.469, 1022.671)，偏移 ≤0.33px；α≥250 外接居中 (25,25)–(486,486) / (98,98)–(1950,1950) | 通过 |
+| 异常像素（512 / 2048） | 青色(α<32,G>30,R<5) / 纯黑 / 纯蓝(0,0,255,1≤α≤63) / a0rgb(α=0 非零 RGB) / 低 α `G>B` `R>G` `B−R<20` **全 0**；PNG color_type=6 (RGBA) | 通过 |
+| 512 vs 2048 几何 | `docs/icon-512.png` = `v0-trim-t120-512.png` = `icon-preview/applens-icon-512.png`：**270,349 B** / `f55cfd81…98f`（三者逐字节一致）；`v0-trim-t120-2048.png` = `icon-preview/applens-icon-hd.png`：**2,450,328 B** / `8eb3f342…f5`（逐字节一致）；同半径 4× 抽样 α 差 |≤3.3/255|（盘缘 Lanczos 平滑差），外圈同步归零 | 通过 |
+| 预览拼图与目视 | `icon-preview/applens-icon-preview.png`（1600×1140，628,200 B）白/棋盘/黑三底色 T120 与旧 98% 对比；独立合成放大目视：淡蓝外晕柔和收敛、无硬边/蓝圈/环线/青色噪点 | 通过 |
+
+### 23.2 版本与文档
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 版本 | `app/build.gradle.kts` `versionCode=14` / `versionName="1.2.4"`；`aapt2 dump badging`：`com.applens` **versionCode='14' versionName='1.2.4'**，minSdk 26 / targetSdk 35 | 通过 |
+| 版本说明契约 | `VersionHighlights.version = "1.2.4"` == `BuildConfig.VERSION_NAME`（`VersionHighlightsContractTest` 2/2 通过）；changes 首条与 acceptance 首条均写 T120 90.46% / 98.78% 与 V0 内圈原样 | 通过 |
+| CHANGELOG | 顶部 `## 1.2.4 — 2026-12-24` 四条相对 HEAD（1.2.3 98% 版）的变化：T120 图标（含较 1.2.3 t50 83.2% 更饱满）、顶栏 24dp 官方矢量、支持开发者页、序列化全零修复；数值与实测吻合 | 通过 |
+| README | 图标说明为 v1.2.4 T120 90.46% / 98.78%；精确检索 `t50 / 98% / 98.6 / 83.2 / 97.27 / 92% / 100%` **0 命中**；测试数已同步 59+3=62 | 通过 |
+| QA-REPORT | 验证前 `docs/QA-REPORT.md` 停在 §22（12:00，无 §23/R14 字样），未提前改；本轮追加 §23 并更新顶部版本指针 | 通过 |
+
+### 23.3 工程回归与产物可复现
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks`（结束删 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 / 单测 | **BUILD SUCCESSFUL in 42s，49 tasks executed**（全量 `--rerun-tasks`）；XML 汇总 **62/62 通过，0 failures / 0 errors / 0 skipped**（`:core` 59 + `:app` 3）；2 条既有非阻塞警告（`insertImage` 弃用、冗余 `Json` 实例） | 通过 |
+| APK 逐字节与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,126,430 B**、SHA-256 **`7311a563a4469188229aaf0c2164434c1c83786e43e49231b5efed8bd8ff309a`**，`cmp` 一致，与工程师自述完全一致且独立 clean 重建可复现 | 通过 |
+| 签名 / 压缩包 | `apksigner verify --verbose`：**Verifies，v2=true**（v1/v3/v3.1/v4=false，1 signer）；`unzip -t` **153 条目**无错 | 通过 |
+| 10 张 mipmap | 5 密度×(`ic_launcher` 48/72/96/144/192、`ic_launcher_foreground` 108/162/216/324/432)，APK 内与仓库 **10/10 逐字节一致**；与 T120-2048 预乘 BOX/LANCZOS 重采样平均 α 差 0.01–0.68/255（launcher）；四角全 0；前景 α≥250 外接 58.33–59.88%（≈66%×90.46%=59.70%，偏差 ≤1.37pp，低密度整数取整）居中 | 通过 |
+| 支持开发者页 | `SupportDeveloperScreen.kt:124-130` 六项 `statItems` 与 `strings.xml:316-322` 六标签一一对应；`DevStatsRepositoryParseTest` 通过；`javap` 三序列化器实现完整；APK DEX 含三条 `DevStats/DevCodeStats/DevMainCodeStats$$serializer` 描述符；两张 QR（47,428 / 104,181 B）与源逐字节一致；本地 `assets/dev_stats.json` 9,016 B / `20d04da5…e65` 与 APK 内一致；远端 `https://oddstep.github.io/AppLens-dev-stats/dev_stats.json` HTTP 200、同哈希（`generated_at=2026-12-24 11:57`，12322 行 / 62 测试 / 11 版本 / 6 提交 / 33 消息 / 26.4 小时） | 通过 |
+| 范围审计 | `git status --short`：**25 M + 5 ??**（含本轮 `docs/QA-REPORT.md`），均为本轮及前序 R12/R13/R14 合理范围，0 未跟踪临时文件；未 commit/push | 通过 |
+
+### 23.4 观察项与最终判定
+
+**观察项（非阻塞，不判 Engineer）**
+- **O-1（P3，口径精度）**：自述等比放大系数 `1.2899` 与像素级精确复现 V0 等比版的 `2048/1590 = 1.28805` 相差 0.14%（`1.2899` 实为圆盘半径比 `231.5/179.5 = 1.28969`）；按精确等比参考实测内圈全段最大差 **0.4189/255 ≤ 1/255**，T120 规范判据成立。建议在发版记录中把放大系数统一标注为 ≈1.288–1.290，避免复现者按 1.2899 直接采样得到 r=232 处约 7.5/255 的盘缘错位。
+- **O-2（P3，低密度缩采样边缘）**：T120 含光晕达 98.78%（α≥1 外接 506/512），缩到 48/72/96/144px launcher 后外晕触及画布边缘，四边 α 最大值分别 **63 / 23 / 4 / 1**（四角仍全 0），并出现 8 / 5 / 3 / 0 个 α≤8 的低 α 青色缩采样像素；同口径 t50 的 mdpi 四边 α≤13。属高占比光晕缩采样的必然结果，512/2048 与 10 张自适应前景均无异常像素，肉眼未见硬边；如后续要求低密度 launcher 四边严格 α=0，需单独为低密度生成留白版本。
+- **O-3**：真机/模拟器不可用，运行时视觉与桌面图标实际渲染未实测（同 §21、§22，非阻塞）。
+
+**R14 终验智能路由：`NoOne`。** 核心 T120 规范（内圈逐半径 ≤0.419/255、仅外圈 r=244..253 平滑落零、无硬边/环线/青色/黑/纯蓝/a0rgb、四角 α=0、512 与 2048 几何/体积一致、10 张 mipmap 与 APK 逐字节一致）、版本与文档、62/62 单测、APK 10,126,430 B / `7311a563…309a` 可复现与 v2 签名、支持开发者页 6 卡/序列化器/QR/远端 URL 与本地 JSON 全部通过；无需返工，无 Known Issues。

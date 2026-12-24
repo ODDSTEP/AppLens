@@ -282,7 +282,7 @@
     <string name="settings_crash_export">导出到下载</string>
     <string name="settings_boundary_1">高清放大 / 智能超分增强：输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="settings_boundary_2">非正方形图标按长边适配 512 px 并居中透明补齐，不裁切、不拉伸</string>
-    <string name="settings_privacy_1">除用户主动点击「检查更新」外不联网；更新只访问 GitHub API 或发布页（github.com 及 gh-proxy.com 镜像），不上传应用列表、包名、签名、图标或任何用户数据</string>
+    <string name="settings_privacy_1">主动检查更新或打开「支持开发者」页获取公开开发数据时联网（更新只访问 GitHub API 或发布页 github.com 及 gh-proxy.com 镜像，支持开发者页只读拉取公开开发数据），不上传应用列表、包名、签名、图标或任何用户数据</string>
     <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；不修改、卸载或冻结任何应用</string>
     <string name="settings_privacy_3">其余功能（列表、详情、图标提取/高清放大/超分、SVG、导出）全部本地离线完成；更新包只下载到应用缓存目录，安装由系统安装器再次确认</string>
     <string name="settings_version_value">%1$s (build %2$d)</string>
@@ -304,7 +304,35 @@
     <string name="boundary_full">输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="boundary_jpeg">JPEG 不支持透明，透明区域已填充白色</string>
     <string name="boundary_svg">扁平图标效果最佳，复杂照片/渐变效果有限</string>
-    <string name="boundary_offline">除主动检查更新外全程离线处理，不上传任何应用数据或图标</string>
+    <string name="boundary_offline">除主动检查更新或打开「支持开发者」页获取公开开发数据外全程离线处理，不上传任何应用数据或图标</string>
     <string name="help_title">帮助与能力说明</string>
-    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 外不联网；其余计算全部本地完成，不上传任何应用数据或图标。</string>
+    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 或打开「支持开发者」页获取公开开发数据外不联网；其余计算全部本地完成，不上传任何应用数据或图标。</string>
+
+    <!-- 支持开发者（设置 → 关于 → 支持开发者） -->
+    <string name="settings_row_support">支持开发者</string>
+    <string name="settings_sub_support">支持开发者</string>
+    <string name="support_intro">应用洞察从零做起，每一处细节都反复打磨。开发成本高、没有广告，如果这软件帮到了你，欢迎请开发者喝杯咖啡——你的支持是继续维护的最大动力。</string>
+    <string name="support_stats_title">这些数字背后的努力</string>
+    <string name="support_stat_code_lines">行代码</string>
+    <string name="support_stat_test_cases">项测试</string>
+    <string name="support_stat_versions">个版本迭代</string>
+    <string name="support_stat_commits">次代码提交</string>
+    <string name="support_stat_messages">条需求沟通</string>
+    <string name="support_stat_span_hours">小时开发时长</string>
+    <string name="support_data_synced">数据已同步至 %1$s</string>
+    <string name="support_refresh">↻ 刷新数据</string>
+    <string name="support_refreshing">更新中…</string>
+    <string name="support_wechat">微信支付</string>
+    <string name="support_alipay">支付宝</string>
+    <string name="support_qr_tip">点二维码看大图；或存进相册，用「扫一扫 → 相册」选这张图</string>
+    <string name="support_qr_desc">收款二维码</string>
+    <string name="support_save_wechat">保存微信收款码到相册 ›</string>
+    <string name="support_save_alipay">保存支付宝收款码到相册 ›</string>
+    <string name="support_gallery_success">已存到相册「应用洞察」：打开%1$s → 扫一扫 → 右上角相册 → 选这张图</string>
+    <string name="support_gallery_failed">保存失败，可点二维码看大图后截图</string>
+    <string name="support_qr_load_failed">二维码加载失败，请点二维码看大图后截图</string>
+    <string name="support_hide_forever">不再显示这个页面</string>
+    <string name="support_hide_title">不再显示这个页面</string>
+    <string name="support_hide_body">关闭后「支持开发者」入口会从设置中永久隐藏，以后不会再出现。确定关闭吗？</string>
+    <string name="support_hide_cancel">取消</string>
 </resources>

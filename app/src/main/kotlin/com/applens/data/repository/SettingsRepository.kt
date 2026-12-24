@@ -29,6 +29,10 @@ interface SettingsRepository {
     /** R7-A：全局「长文字滚动显示」开关（默认开）。 */
     val marqueeEnabled: Flow<Boolean>
     suspend fun setMarqueeEnabled(enabled: Boolean)
+
+    /** 二次确认后永久隐藏「支持开发者」入口（默认 false；不提供恢复途径）。 */
+    val supportHidden: Flow<Boolean>
+    suspend fun setSupportHidden(hidden: Boolean)
 }
 
 /** 主题模式（-1 跟随系统 / 0 日间 / 1 夜间）、筛选（0 全部 / 1 用户 / 2 系统 / 3 安装包）与排序偏好持久化。 */
@@ -40,6 +44,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val SORT_KEY = intPreferencesKey("sort_key")
         val SORT_ASCENDING = booleanPreferencesKey("sort_ascending")
         val MARQUEE_ENABLED = booleanPreferencesKey("marquee_enabled")
+        val SUPPORT_HIDDEN = booleanPreferencesKey("support_hidden")
     }
 
     override val themeMode: Flow<Int> = context.applensDataStore.data.map { prefs ->
@@ -93,5 +98,13 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
 
     override suspend fun setMarqueeEnabled(enabled: Boolean) {
         context.applensDataStore.edit { it[Keys.MARQUEE_ENABLED] = enabled }
+    }
+
+    override val supportHidden: Flow<Boolean> = context.applensDataStore.data.map { prefs ->
+        prefs[Keys.SUPPORT_HIDDEN] ?: false
+    }
+
+    override suspend fun setSupportHidden(hidden: Boolean) {
+        context.applensDataStore.edit { it[Keys.SUPPORT_HIDDEN] = hidden }
     }
 }

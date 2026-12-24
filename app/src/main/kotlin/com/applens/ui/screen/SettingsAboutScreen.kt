@@ -63,8 +63,8 @@ import com.applens.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 import com.applens.ui.components.SmartisanText
 
-/** 设置页内部页面（R2）：根页 + 4 个二级页，页面内切换 + BackHandler + 顶栏返回。 */
-private enum class SettingsPage { ROOT, THEME, BOUNDARY, PRIVACY, CRASH }
+/** 设置页内部页面：根页 + 5 个二级页，页面内切换 + BackHandler + 顶栏返回。 */
+private enum class SettingsPage { ROOT, THEME, BOUNDARY, PRIVACY, CRASH, SUPPORT }
 
 /** 关于页居中弹窗种类（R7-B）。 */
 private enum class UpdateDialog { VERSION, UP_TO_DATE, AVAILABLE, READY, ERROR }
@@ -80,6 +80,7 @@ fun SettingsAboutScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val marqueeEnabled by viewModel.marqueeEnabled.collectAsStateWithLifecycle()
+    val supportHidden by viewModel.supportHidden.collectAsStateWithLifecycle()
     val crashLog by viewModel.crashLog.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -97,6 +98,7 @@ fun SettingsAboutScreen(
     val updateNotice by updateViewModel.notice.collectAsStateWithLifecycle()
     var updateDialog by remember { mutableStateOf<UpdateDialog?>(null) }
     var linkError by remember { mutableStateOf(false) }
+    var showSupportHideDialog by remember { mutableStateOf(false) }
     LaunchedEffect(updateState, updateNotice) {
         if (!updateNotice) return@LaunchedEffect
         when (updateState) {
@@ -116,6 +118,7 @@ fun SettingsAboutScreen(
         SettingsPage.BOUNDARY -> stringResource(R.string.settings_sub_boundary)
         SettingsPage.PRIVACY -> stringResource(R.string.settings_sub_privacy)
         SettingsPage.CRASH -> stringResource(R.string.settings_sub_crash)
+        SettingsPage.SUPPORT -> stringResource(R.string.settings_sub_support)
     }
 
     Column(
@@ -139,6 +142,7 @@ fun SettingsAboutScreen(
                 themeMode = themeMode,
                 marqueeEnabled = marqueeEnabled,
                 onToggleMarquee = { viewModel.setMarqueeEnabled(!marqueeEnabled) },
+                supportHidden = supportHidden,
                 visible = visible,
                 crashCount = viewModel.crashEntryCount(crashLog),
                 updateStatus = updateStatusText(updateState),
@@ -146,6 +150,7 @@ fun SettingsAboutScreen(
                 onOpenBoundary = { page = SettingsPage.BOUNDARY },
                 onOpenPrivacy = { page = SettingsPage.PRIVACY },
                 onOpenCrash = { page = SettingsPage.CRASH },
+                onOpenSupport = { page = SettingsPage.SUPPORT },
                 onOpenPermission = { PermissionHelper.openAppDetailsSettings(context) },
                 onShowVersion = { updateDialog = UpdateDialog.VERSION },
                 listState = rootListState,
@@ -200,8 +205,33 @@ fun SettingsAboutScreen(
                     }
                 },
             )
+            SettingsPage.SUPPORT -> SupportDeveloperScreen(
+                onRequestHide = { showSupportHideDialog = true },
+            )
         }
         Spacer(Modifier.height(dims.ListBottomPadding))
+    }
+
+    if (showSupportHideDialog) {
+        SmartisanCenterDialog(
+            visible = true,
+            title = stringResource(R.string.support_hide_title),
+            onDismiss = { showSupportHideDialog = false },
+            primaryText = stringResource(R.string.common_ok),
+            onPrimary = {
+                showSupportHideDialog = false
+                page = SettingsPage.ROOT
+                viewModel.setSupportHidden(true)
+            },
+            secondaryText = stringResource(R.string.support_hide_cancel),
+            onSecondary = { showSupportHideDialog = false },
+        ) {
+            SmartisanText(
+                text = stringResource(R.string.support_hide_body),
+                marquee = false,
+                style = dialogBodyStyle(),
+            )
+        }
     }
 
     // R7-B：关于页居中弹窗
@@ -339,6 +369,7 @@ private fun SettingsRoot(
     themeMode: Int,
     marqueeEnabled: Boolean,
     onToggleMarquee: () -> Unit,
+    supportHidden: Boolean,
     visible: Boolean,
     crashCount: Int,
     updateStatus: String,
@@ -347,6 +378,7 @@ private fun SettingsRoot(
     onOpenBoundary: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenCrash: () -> Unit,
+    onOpenSupport: () -> Unit,
     onOpenPermission: () -> Unit,
     onShowVersion: () -> Unit,
     onCheckUpdate: () -> Unit,
@@ -442,6 +474,15 @@ private fun SettingsRoot(
                 position = GroupPosition.MIDDLE,
                 onClick = onOpenPrivacy,
             )
+            if (!supportHidden) {
+                SettingsValueRow(
+                    label = stringResource(R.string.settings_row_support),
+                    value = null,
+                    showChevron = true,
+                    position = GroupPosition.MIDDLE,
+                    onClick = onOpenSupport,
+                )
+            }
             SettingsValueRow(
                 label = stringResource(R.string.settings_row_crash),
                 value = crashText,

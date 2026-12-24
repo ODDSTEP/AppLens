@@ -123,8 +123,7 @@ fun SmartisanTopBar(
                     tooltip = helpTooltip,
                     onClick = onHelp,
                     modifier = Modifier.size(dims.TopBarIconButton),
-                    // R7-A：问号圆环在 24dp 下视觉偏大，缩至 22dp 与月亮/返回等光学大小一致
-                    iconSize = dims.TopBarHelpIconSize,
+                    iconSize = dims.TopBarIconSize,
                 )
             }
         }
