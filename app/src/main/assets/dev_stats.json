@@ -1,29 +1,66 @@
 {
   "project": "应用洞察",
   "repo": "https://github.com/ODDSTEP/AppLens",
-  "generated_at": "2026-12-24 11:57",
+  "generated_at": "2026-12-28 10:13",
   "code": {
     "main": {
-      "files": 76,
-      "lines": 12322
+      "files": 78,
+      "lines": 13717
     },
     "test": {
-      "files": 13,
-      "lines": 1410
+      "files": 15,
+      "lines": 1790
     },
-    "test_cases": 62
+    "test_cases": 80
   },
   "core_lines": 2216,
-  "versions_count": 11,
+  "versions_count": 14,
   "versions": [
     {
-      "version": "1.2.3",
+      "version": "1.2.6",
+      "date": "2026-12-28",
+      "points": [
+        "修复「提取 APK」点了没反应、无提示、找不到文件：点击后立即在根层底部浮窗显示「正在提取 APK…」，完成后替换为成功/失败文案（显示 4 秒，不随列表滚动隐藏），失败以醒目红色浮窗展示完整原因；写盘改为多策略兜底（API 29+ 先 MediaStore Downloads 的 `openOutputStream(uri)` + `IS_PENDING` 1→0，失败回退 `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)/AppLens/` 直写并 MediaScanner；API 26–28 先公共目录直写并 MediaScanner，失败回退应用外部目录），每步记日志，失败清理半成品与 MediaStore pending 条目",
+        "核对安装包详情页 `currentApkPath` 直接复制该 APK；`validateSource` 拒绝 `/data/data/`、`/data/user/0/`、`/data/user_de/0/`，允许 `/data/app/.../base.apk` 与 `/system/app/.../*.apk`，不可读时给出具体原因（如「主 APK 不可读：/xxx/base.apk（exists=true, isFile=true, canRead=false, length=...）」）并展示到浮窗与日志",
+        "「崩溃日志」升级为实时详细运行日志：记录到应用私有 `filesDir/logs/applens-runtime.log`（`yyyy-MM-dd HH:mm:ss.SSS | LEVEL | [thread] | tag | message` + 完整异常堆栈，同步 flush，2MB 滚动为 `.1.log` 最多保留 2 个文件，启动写分隔行与版本/SDK/机型信息）；设置 → 关于「运行日志」二级页提供实时记录开关（key `log_enabled` 默认开启并持久化）、条数/文件大小/最近写入时间、导出 `AppLens-log-<时间戳>.log` 到 Download/AppLens/、复制与清空；崩溃处理链到原 handler 并以 `E/CRASH` 写完整堆栈，下次启动提示改为「上次运行出现异常，完整运行日志已记录」并支持复制/导出完整运行日志；覆盖启动/导航/列表/详情/提取 APK/图标工作台/设置/更新/支持开发者等全链路详细埋点，日志仅存本地、不自动上传，不打印任何令牌",
+        "版本升至 1.2.6（versionCode 16），更新「本版更新」与「建议验收点」、README 与单元测试",
+        "提取成功浮窗一眼区分成品类型与保存位置：单 APK 显示「已提取 APK：<文件名>（已保存到 Download/AppLens/）」，分包 ZIP 显示「已提取压缩包 ZIP（含 N 个分包）：<文件名>（已保存到 Download/AppLens/）」；写盘落到应用专属目录兜底时如实展示实际路径（如「应用专属目录 Android/data/com.applens/files/Download/AppLens/」或 filesDir 兜底路径），不假称公共 Download；`ApkExtractResult` 新增 `savedLocation`（由 `ApkExtractFiles.savedLocationFor` 纯函数按策略与最终 uri 生成），成功日志同步输出 `isZip`、`savedLocation`、`strategy`，并补纯逻辑单测"
+      ],
+      "summary": "修复「提取 APK」点了没反应、无提示、找不到文件：点击后立即在根层底部浮窗显示「正在提取 APK…」，完成后替换为成功/失败文案（显示 4 秒，不随列表滚动隐藏），失败以醒目红色浮窗展示完整原因；写盘改为多策略兜底（API 29+ 先 MediaStore Downloads 的 `openOutputStream(uri)` + `IS_PENDING` 1→0，失败回退 `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)/AppLens/` 直写并 MediaScanner；API 26–28 先公共目录直写并 MediaScanner，失败回退应用外部目录），每步记日志，失败清理半成品与 MediaStore pending 条目"
+    },
+    {
+      "version": "1.2.5",
+      "date": "2026-12-28",
+      "points": [
+        "详情页操作浮层新增「提取 APK」：与「导出 JSON」「导出 TXT」同浮层，新增整行「提取 APK」按钮（点击后关闭浮层），将已安装应用的 APK 流式保存到公共 `Download/AppLens/`（API 29+ 走 MediaStore `Downloads` + `RELATIVE_PATH = \"Download/AppLens/\"` + `IS_PENDING`；API 26–28 写公共 Download/AppLens 并触发 MediaScanner）；安装包详情页直接复制该 `.apk` 到同一目录",
+        "Split APK 支持：有分包时以 ZIP 打包 `base.apk` 与全部 `split-N.apk` 分包并逐条流式写入，无分包时直接复制主 APK 为 `.apk`；文件名优先「应用名-包名-versionName」并过滤非法路径字符、限制长度、重名追加序号；源文件校验或写入失败时清理已创建目标，不留 0 字节或损坏文件，全程 IO 线程，仅读取公开 APK 路径、不联网不上传",
+        "版本升至 1.2.5（versionCode 15），更新「本版更新」与「建议验收点」"
+      ],
+      "summary": "详情页操作浮层新增「提取 APK」：与「导出 JSON」「导出 TXT」同浮层，新增整行「提取 APK」按钮（点击后关闭浮层），将已安装应用的 APK 流式保存到公共 `Download/AppLens/`（API 29+ 走 MediaStore `Downloads` + `RELATIVE_PATH = \"Download/AppLens/\"` + `IS_PENDING`；API 26–28 写公共 Download/AppLens 并触发 MediaScanner）；安装包详情页直接复制该 `.apk` 到同一目录"
+    },
+    {
+      "version": "1.2.4",
       "date": "2026-12-24",
+      "points": [
+        "应用图标换成 T120 规范裁切版：仅裁掉最外圈淡尾，内圈光晕与盘缘衔接完全保持 V0 原样，实心圆盘 90.46%、含光晕 98.78%（较 1.2.3 t50 版 83.2% 更饱满），四角透明、无青色/黑/纯蓝/透明区彩色噪点；同步更新 512 文档图、白/棋盘/黑预览拼图与 5 套密度启动图标 / 自适应前景（前景整幅构图占 66% 居中）",
+        "顶栏「切换应用主题」与「帮助与能力说明」图标统一为 24dp：恢复 Material 官方 24dp 矢量、等比显示无变形，移除问号 22dp 特例",
+        "设置「关于」卡片新增「支持开发者」页：展示 6 项公开开发数据、同步时间与刷新、微信支付 / 支付宝收款码；页底「不再显示这个页面」二次确认后永久隐藏入口（无恢复途径）。仅在主动打开该页时只读获取公开开发数据，不上传任何用户数据",
+        "修复「支持开发者」页公开开发数据全 0：启用 kotlinx.serialization 编译器插件并随 APK 打包 `dev_stats.json` 本地快照，本地与远端解析不再静默回退到全零数据",
+        "修复图标盘缘与光晕衔接处的透色空隙与细亮边：V0 母版衔接带 alpha 凹陷再反弹（放大后 r≈234 处 137.9→151.5）及 R 通道鼓包导致白/黑/透明底透出背景；改为单调平滑过渡，其余半径保持 T120 原样；同步替换 512 文档图与 10 张 mipmap"
+      ],
+      "summary": "应用图标换成 T120 规范裁切版：仅裁掉最外圈淡尾，内圈光晕与盘缘衔接完全保持 V0 原样，实心圆盘 90.46%、含光晕 98.78%（较 1.2.3 t50 版 83.2% 更饱满），四角透明、无青色/黑/纯蓝/透明区彩色噪点；同步更新 512 文档图、白/棋盘/黑预览拼图与 5 套密度启动图标 / 自适应前景（前景整幅构图占 66% 居中）"
+    },
+    {
+      "version": "1.2.3",
+      "date": "2026-12-23",
       "points": [
         "应用图标换成用户确认的 t50 版（V0 柔和光晕版，裁掉最外圈不可见淡尾后整图等比放大，实心圆盘 83.2%、含光晕接近 100%，四角透明；去饱和提亮至近白，无蓝色硬边与彩色噪点）。同步更新 512 文档图、预览拼图与各密度启动图标 / 自适应前景",
         "顶栏「切换应用主题」与「帮助与能力说明」图标统一为 24dp：恢复 Material 官方 24dp 矢量、等比显示无变形，仅移除原先问号 22dp 的特例尺寸",
         "设置「关于」卡片新增「支持开发者」页：展示 6 项公开开发数据、同步时间与刷新、微信支付 / 支付宝收款码；页底「不再显示这个页面」二次确认后永久隐藏入口（无恢复途径）。仅在主动打开该页时只读获取公开开发数据，不上传任何用户数据",
-        "顶栏 / 底栏 14dp 阴影改为锤子音乐 9-patch 实测剖面（贴边 34/255≈13.3%，t=0.2 约 5.5%，t=0.5 约 2.2%，远端 0）：原先按 13.3%→0 线性铺满，中段比参考重约 3 倍，观感「阴影太大」；现在贴边峰值只占极短一段，其余平滑收尾"
+        "顶栏 / 底栏 14dp 阴影改为锤子音乐 9-patch 实测剖面（贴边 34/255≈13.3%，t=0.2 约 5.5%，t=0.5 约 2.2%，远端 0）：原先按 13.3%→0 线性铺满，中段比参考重约 3 倍，观感「阴影太大」；现在贴边峰值只占极短一段，其余平滑收尾",
+        "【2026-12-23 · 首次 1.2.3】修复应用图标透明边缘的彩色噪点（白底 / 棋盘格预览下光晕外圈出现青色杂点）：根因为旧流程在 8-bit 非预乘空间对极低 alpha 做除法反预乘与量化，把 1/255 级舍入噪声放大为纯蓝 / 青色离群像素；现改为浮点预乘流程重出图标（淡出只乘预乘值、低 alpha 区颜色延展并约束在光晕蓝色包络、量化前投影），同步更新 512 文档图与各密度启动图标 / 自适应前景，主体构图与约 99% 占比不变",
+        "【2026-12-23 · 1.2.3 替换】应用图标重制：实心主体占画布 92%，剩余全部为光晕并平滑淡出至画布边缘透明（r≥250 处 alpha ≤3/255、边缘 0，单调不增无台阶）；修复外圈 alpha 陡降与蓝色硬边（外层由饱和蓝改为去饱和提亮至近白，预乘色平滑收敛到 0）；透明区无彩色噪点。同步更新 512 文档图与各密度启动图标 / 自适应前景",
+        "【2026-12-23 · 1.2.3 替换】应用图标重制：实心主体占画布 98%，光晕占剩余 2% 并平滑淡出至画布边缘（含光晕外接 100%，四角透明；外缘 r≥255 处 alpha ≤4/255、r=256 归零，径向单调不增无台阶）；修复外圈 alpha 陡降与蓝色硬边（外层由饱和蓝改为去饱和提亮至近白，预乘色平滑收敛到 0）；透明区无彩色噪点。同步更新 512 文档图与各密度启动图标 / 自适应前景"
       ],
       "summary": "应用图标换成用户确认的 t50 版（V0 柔和光晕版，裁掉最外圈不可见淡尾后整图等比放大，实心圆盘 83.2%、含光晕接近 100%，四角透明；去饱和提亮至近白，无蓝色硬边与彩色噪点）。同步更新 512 文档图、预览拼图与各密度启动图标 / 自适应前景"
     },
@@ -131,11 +168,11 @@
       "summary": "首个可构建版本：应用信息（基本信息 / 数据 / 安装升级 / 签名 / 权限 / 组件）、APK 安装包解析、图标提取与 512×512 高清放大、USM 锐化、PNG/WebP/JPEG/ICO 导出、SVG 四阶段描摹"
     }
   ],
-  "commits": 6,
-  "user_messages": 33,
-  "tool_calls": 698,
-  "dev_days": 2,
+  "commits": 10,
+  "user_messages": 45,
+  "tool_calls": 846,
+  "dev_days": 3,
   "first_at": "2026-12-23 09:28",
-  "last_at": "2026-12-24 11:52",
-  "span_hours": 26.4
+  "last_at": "2026-12-28 10:09",
+  "span_hours": 120.7
 }
