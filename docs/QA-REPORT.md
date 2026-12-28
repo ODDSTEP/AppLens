@@ -10,7 +10,7 @@
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
 > **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests），§18 为 **R10** 记录（v1.2.3 图标二改：主体 92% + 光晕满幅平滑淡出，版本仍 1.2.3 build 13，59+2 tests），§19 为 **R11** 记录（v1.2.3 功能轮：图标换用户确认的 98% 主体 + 含光晕 100%，顶/底栏 14dp 阴影改锤子音乐 9-patch 实测剖面，版本仍 1.2.3 build 13，61 tests）。§17 的结论已被 §18 复检覆盖、§18 的图标几何结论已被 §19 覆盖：**§19「R11 终验」结论（路由 `Engineer`，仅 `CHANGELOG.md:7` 一处过时数值文案；代码/资源/APK 全部通过）已被 §20 覆盖。**
-> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。§25 为 **R16 终验**（v1.2.5 build 15 新增「提取 APK 并保存」，66 tests；最终路由 `NoOne`）：**最新结论以 §25 为准**（§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§26 为 **R16 补验**（O-1 分包数量口径统一，版本仍 1.2.5 build 15，67 tests；最终路由 `NoOne`）：**最新结论以 §26 为准**（§25 的其余功能/工程/文档/图标结论仍有效）。§27 为 **R17 终验**（v1.2.6 build 16：修复「提取 APK」点了没反应/无提示/找不到文件 + 崩溃日志升级为实时详细运行日志与设置二级页开关，79 tests；最终路由 `NoOne`）：**最新结论以 §27 为准**（§26 的分包口径、§25 的写盘/ZIP 口径、§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§28 为 **R17 补验**（§27 O-1/O-2 补丁：MediaStore `IS_PENDING=0` 更新返回 0 即抛异常触发直写兜底、`settings_log_note` 去重，版本仍 1.2.6 build 16，79 tests；最终路由 `NoOne`）：**最新结论以 §28 为准**（§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§29 为 **R17 三次补验**（提取成功浮窗区分 APK / ZIP 并显示真实保存位置：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor` 纯函数、成功文案改「已提取 APK：…（已保存到 …）」/「已提取压缩包 ZIP（含 N 个分包）：…（已保存到 …）」、成功日志补 `isZip`/`savedLocation`/`strategy`，版本仍 1.2.6 build 16，80 tests；最终路由 `NoOne`）：**最新结论以 §29 为准**（§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/文档/图标结论仍有效）。
+> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。§25 为 **R16 终验**（v1.2.5 build 15 新增「提取 APK 并保存」，66 tests；最终路由 `NoOne`）：**最新结论以 §25 为准**（§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§26 为 **R16 补验**（O-1 分包数量口径统一，版本仍 1.2.5 build 15，67 tests；最终路由 `NoOne`）：**最新结论以 §26 为准**（§25 的其余功能/工程/文档/图标结论仍有效）。§27 为 **R17 终验**（v1.2.6 build 16：修复「提取 APK」点了没反应/无提示/找不到文件 + 崩溃日志升级为实时详细运行日志与设置二级页开关，79 tests；最终路由 `NoOne`）：**最新结论以 §27 为准**（§26 的分包口径、§25 的写盘/ZIP 口径、§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§28 为 **R17 补验**（§27 O-1/O-2 补丁：MediaStore `IS_PENDING=0` 更新返回 0 即抛异常触发直写兜底、`settings_log_note` 去重，版本仍 1.2.6 build 16，79 tests；最终路由 `NoOne`）：**最新结论以 §28 为准**（§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§29 为 **R17 三次补验**（提取成功浮窗区分 APK / ZIP 并显示真实保存位置：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor` 纯函数、成功文案改「已提取 APK：…（已保存到 …）」/「已提取压缩包 ZIP（含 N 个分包）：…（已保存到 …）」、成功日志补 `isZip`/`savedLocation`/`strategy`，版本仍 1.2.6 build 16，80 tests；最终路由 `NoOne`）：**最新结论以 §29 为准**（§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§30 为 **R18 同步复核**（v1.2.6 发布后 GitHub Release / 数据站 / 文档同步动作的独立复核，版本仍 1.2.6 build 16；80 项用例实测 **79 通过 1 失败**；最终路由 `Engineer`）：**最新结论以 §31 为准**（§30 遗留的 B-1/B-2/B-3/B-4 四项已全部关闭，其中 B-1 另经 6 轮变异验证断言非空壳；§29 的浮窗文案与 `savedLocationFor` 纯函数口径、§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/图标结论仍有效；§30 新增 **B-1** 兜底数据快照测试失配、**B-2** 发布 tag 与已发布产物不匹配、**B-3**/**B-4** 文档测试数口径陈旧四项待 Engineer 修复，§30 之前的发布/同步动作本身均核对通过）。§31 为 **R19 收尾复核**（v1.2.6 build 16：§30 四项缺陷修复后的独立收尾复核；80/80 单测实测全绿、B-1 另经 6 轮变异验证断言非空壳、tag `v1.2.6` 可逐字节复现已发布 APK、主仓库与数据站两处文档口径已同步、GitHub Pages 线上已核对；最终路由 `NoOne`）。
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -2969,3 +2969,251 @@ V0 等比版在 r=244..254 仍为 161.5→116.3，final 自此平滑单调收敛
 - **O-4（filesDir 兜底展示读感）**：「应用专属目录 /data/user/0/com.applens/files/Download/AppLens/」前缀与绝对路径直接拼接，读感略重，但信息真实（不假称公共下载目录），符合本轮要求，属文案取舍。
 
 **R17 三次补验智能路由：`NoOne`。** ①文案：ZIP / 单 APK 首词即可区分、分包数仍为 `entryCount - 1`（不含 base）、保存位置内嵌同一句，`strings` 占位符与 `AppDetailViewModel.kt:119-131` 实参顺序逐位对齐；②纯函数：`savedLocationFor` 对 MEDIASTORE / PUBLIC_DOWNLOAD 返回 `Download/AppLens/`，对 APP_EXTERNAL 按真实目录返回「应用专属目录 Android/data/…」或 filesDir 绝对路径，不假称公共 Download，4 条断言 + 默认可空兼容覆盖；③日志补 `isZip`/`savedLocation`/`strategy` 与浮窗同源；④文档：`CHANGELOG.md` 相对上一轮 13/0 → **14/0**（+1 行、0 删），`VersionHighlights.version` == `BuildConfig.VERSION_NAME`、验收点 1 已同步，`README.md` 无旧文案故未改；**80/80** 单测（`--rerun-tasks` 强制重跑）、APK 10,196,222 B / `e1eceea9d472460d7c62e77516e28683a700ca163198e1c7f24b62d9f2e01478` 逐字节可复现、badging 1.2.6(16)、v2 签名，工作区无残留。无 Known Issues，无需返工。
+
+## 30. §30 R18 同步复核（v1.2.6 GitHub Release / 数据站 / 文档同步动作独立复核）
+
+> 本轮性质为**同步动作复核**（用户真机验收 1.2.6 后要求「同步 GitHub 和文档」）。全程只读验证 + 追加本节，**未改动产品代码、未 commit、未 push、未写令牌**。
+
+### 30.1 复核范围、环境与令牌纪律
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 复核对象 | 主仓库 `/workspace/AppLens`（`ODDSTEP/AppLens`）+ 数据站 `/workspace/AppLens-dev-stats`（`ODDSTEP/AppLens-dev-stats`）+ GitHub Release `v1.2.6` + 两仓库 `origin/main` + `docs/QA-REPORT.md` 文档口径 | — |
+| 环境 | `GRADLE_USER_HOME=/tmp/applens-gradle`、`ANDROID_HOME=/tmp/android-sdk`（build-tools/35.0.0）、JDK 20；与 §21–§29 同环境 | 与历史轮次一致 |
+| 令牌纪律 | 仅以 `export GH_TOKEN=$(cat /tmp/.ghtok)` 在单条命令的进程内使用；**未打印、未写入任何文件/日志、未提交进仓库**；`git status` 全程无令牌残留 | 通过 |
+| 线上可达性 | `gh api` / `gh release view` / `gh release list` / `git ls-remote` 全部正常返回，无 403、无 secondary rate limit、无超时 | 通过（本轮**无**因网络/限流产生的「未验证项」） |
+
+### 30.2 本地仓库状态与三提交序列
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `git log --oneline -4` | `165a026` CHANGELOG 追加 1.2.6 兜底数据与数据站同步说明（纯追加）→ `554139e` 同步应用内离线兜底开发数据快照至 1.2.6 → `dfae23f` v1.2.6 新增提取 APK 功能、实时运行日志 → `882fcaf` CHANGELOG 补回 1.2.3 历史条目 | 与自述**完全一致**，顺序与内容均符 |
+| `git status --short` | 空（另加 `--untracked-files=all` 复核仍为空） | 仓库**干净**，无残留临时文件 |
+| 分支跟踪 | `main` → `[origin/main]`，HEAD = `165a026` | 一致 |
+| `local.properties` | 不存在（`.gitignore` 已含 `local.properties`） | 通过（无 SDK 路径泄露入库） |
+
+### 30.3 CHANGELOG 纯追加纪律（零删除）
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 累计 `git diff --numstat 882fcaf..HEAD -- CHANGELOG.md` | **16 / 0** | **只有新增、零删除** |
+| 逐提交分解 | `dfae23f` **14 / 0**；`554139e` **未触碰 CHANGELOG**（diff 为空）；`165a026` **2 / 0** | 三个提交全部为纯追加 |
+| 1.2.6 / 1.2.5 旧条目 | 差异块仅在纪律说明之后、`## 1.2.4` 之前**插入** `## 1.2.6 — 2026-12-28`（5 条）与 `## 1.2.5 — 2026-12-28`（3 条）；`## 1.2.4` 及更早全部条目**一字未改** | 通过：1.2.6/1.2.5 旧条目**零删除** |
+
+### 30.4 开发数据站一致性（应用内兜底快照 ↔ 数据站）
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `app/src/main/assets/dev_stats.json` ↔ `AppLens-dev-stats/dev_stats.json` | 双方 sha256 均为 `185f7e84bb0c355795014eaba6b3fea50c91996dde1df6c911d57ca79240cb46`，`cmp` **逐字节一致** | 通过 |
+| 关键字段 | `generated_at` = `2026-12-28 10:13`、`versions_count` = **14**、`code.main.lines` = **13,717**、`code.test_cases` = **80**、`code.test` = 15 文件 / 1,790 行、`commits` = 10、`user_messages` = 45、`tool_calls` = 846、`span_hours` = 120.7、`core_lines` = 2,216、`dev_days` = 3 | 通过（与 CHANGELOG:15「14 个版本 / 80 项测试 / 13717 行代码」逐项吻合） |
+| 实测复核 | `@Test` 注解计数：`:core` **59** + `:app` **21** = **80**；测试 `.kt` 文件 **15** 个、行数 **1,790** 行 | 与 `dev_stats.json` 声称一致 |
+| 数据站工作区 | `git status --short` 空；HEAD = `170c7e7363ac63ef6499567a771196e7612f49b6` == `git ls-remote origin refs/heads/main` | 通过 |
+| `history.json` 长度 | **11** 条（`len(history) == 11`） | 通过 |
+| `history.json` 只累加不覆盖 | 末次提交 `4230209..170c7e7` 的 numstat = **8 / 0**（纯追加）；**最早条目未被改写**：`{"at": "2026-12-23 18:49", "code_lines": 11670, "test_cases": 61, "versions": 7, "user_messages": 14, "tool_calls": 353}` 与首版一致；末条 `{"at": "2026-12-28 10:13", "code_lines": 13717, "test_cases": 80, "versions": 14, …}` | 通过 |
+| 站点图标一致性 | `AppLens-dev-stats/assets/icon.png` 与 `AppLens/docs/icon-512.png` sha256 **均为** `b045eda463de87af02fd2602fc304efefbee486f3b0e659db9917866ee4b1e34`，`cmp` 逐字节一致 | 通过 |
+
+### 30.5 线上核对（GitHub Release / 两仓库远端 / 发布 tag）
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `ODDSTEP/AppLens` 的 `origin/main` | `gh api repos/ODDSTEP/AppLens/commits/main` → `165a026ccb620d04623d138421aef4fd1be2cc34`；`git ls-remote origin refs/heads/main` 同值 == 本地 HEAD | 通过（远端与本地**完全一致**） |
+| `gh release view v1.2.6` 资产 | 资产数 **1**：名称 **`AppLens.apk`**、size **10,199,326 B**、digest `sha256:2587f24ebeace6c6a376c387d28cd7a709f9367e7aa578f4bb78605f92ebf688`、state `uploaded` | 通过（size/digest 与本地产物**逐位一致**） |
+| `AppLens-debug.apk` 是否残留 | 资产列表仅 `AppLens.apk` 一项，先前上传的 `AppLens-debug.apk` **已删除** | 通过 |
+| 资产命名与 v1.2.4 一致 | `gh release view v1.2.4` → 唯一资产名 `AppLens.apk`（10,124,422 B） | 通过（命名口径一致） |
+| `v1.2.5` 应不存在 | `gh release view v1.2.5` → **`release not found`**；`gh release list` 仅 v1.2.6 / v1.2.4 / v1.2.3 / v1.2.2 / v1.2.1 / v1.1.1；`git ls-remote --tags origin` 亦**无** `v1.2.5` tag | 通过：「1.2.5 从未对外发布」**成立** |
+| `ODDSTEP/AppLens-dev-stats` 的 main | `gh api …/commits/main` → `170c7e7`（"同步 1.2.6 开发数据：80 项测试、13717 行代码、14 个版本、45 条需求沟通"），与本地 HEAD 一致 | 通过 |
+| 发布时序 | `dfae23f` 提交 10:11:07 → tag `v1.2.6` 建立 10:11:07 → Release `created_at` 10:11:07 / `published_at` 10:11:48 → `554139e` 10:14:31 → `165a026` 10:14:51 | 已发布产物**晚于** tag 所在提交 2 个提交 → 见 **B-2** |
+
+### 30.6 构建、产物与签名复现
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `clean :core:test :app:testDebugUnitTest assembleDebug` | **BUILD SUCCESSFUL in 10s，49 tasks**（22 executed、27 from cache）；但 `:app:testDebugUnitTest` 为 **`FROM-CACHE`**（未真实执行） | 构建通过；**测试计数不可采信**，见 B-1 |
+| `--rerun-tasks` 强制重跑 | **BUILD FAILED in 26s**：`Execution failed for task ':app:testDebugUnitTest'` → `There were failing tests` | **失败**，见 B-1 |
+| 强制重跑后 XML 汇总 | 14 个测试类合计 **80 tests / 1 failure / 0 errors / 0 skipped** → 实测 **79 通过 1 失败**（`:core` 59 全绿；`:app` 21 中 1 失败） | **"80/80 通过" 不成立** |
+| 产物可复现性 | 独立 `clean` 重建的 `app/build/outputs/apk/debug/app-debug.apk` = **10,199,326 B**、sha256 `2587f24ebeace6c6a376c387d28cd7a709f9367e7aa578f4bb78605f92ebf688`，与已发布资产**逐字节一致**（`cmp` 无差异）；根目录 `AppLens-debug.apk` 同值 | 通过（**已发布二进制可由已提交源码逐字节复现**） |
+| badging | `aapt2 dump badging`：`package: name='com.applens' versionCode='16' versionName='1.2.6'`，minSdk 26 / targetSdk 35 | 通过 |
+| 签名 | `apksigner verify --verbose`：**Verifies**，**v2 = true**（v1/v3/v3.1/v4 = false），1 signer，CN=Android Debug | 通过 |
+| APK 内兜底数据 | `unzip -p AppLens-debug.apk assets/dev_stats.json` → sha256 `185f7e84…`，`generated_at 2026-12-28 10:13` / `test_cases 80` / `versions 14` | 通过（APK 内为**新**数据，与数据站一致） |
+
+### 30.7 缺陷清单（需 Engineer 修复）
+
+| 编号 | 严重度 | 现象 | 证据 | 建议修复 |
+|---|---|---|---|---|
+| **B-1** | **高（阻塞 CI）** | `DevStatsRepositoryParseTest.bundledAssetDeserializesToRealStats` **失败**。该用例把 1.2.4 期的开发数据**硬编码**为期望值；`554139e` 刷新了 `app/src/main/assets/dev_stats.json` 却**未同步此用例** | 失败信息 `ComparisonFailure: expected:<2026-12-2[4 11:57]> but was:<2026-12-2[8 10:13]>`；该用例 7 条断言全部失配：`generated_at` `2026-12-24 11:57`→`2026-12-28 10:13`、`code.main.lines` 12322→13717、`code.test_cases` 62→80、`versions_count` 11→14、`commits` 6→10、`user_messages` 33→45、`span_hours` 26.4→120.7；`git log -- app/src/test/…/DevStatsRepositoryParseTest.kt` 最后一次改动在 **7030165（v1.2.4）**；`git diff --numstat 554139e^..554139e -- app/src/test/` **为空**（未随数据刷新同步） | ①把 7 条期望值更新为 1.2.6 快照；②更稳妥：改为断言「非零 + 结构不变式（`versions_count`/`code.test_cases` > 0、字段齐全）」，或与资产同源生成期望，消除每次同步开发数据即失配的脆性（见 O-3） |
+| **B-2** | **高（发布可追溯性）** | GitHub 发布 tag `v1.2.6` → `dfae23f`，但**已发布 APK 内含的兜底数据只在 tag 之后 2 个提交才存在**，导致「按 tag 复现不出已发布产物」 | `gh api repos/ODDSTEP/AppLens/git/ref/tags/v1.2.6` → `dfae23fc792f378bc1b3b1b86f5ad20a7eeb1b6f`（type=commit，轻量 tag）；`git show dfae23f:app/src/main/assets/dev_stats.json` → sha256 `20d04da5e72dc29a5c98e7007d64b6b5b01461b5cb87546a827ffba82b3ade65`（`generated_at 2026-12-24 11:57` / `test_cases 62` / `versions 11`）；而已发布 APK 内为 `185f7e84…`（`2026-12-28 10:13` / `80` / `14`），即 `554139e`/`165a026` 的内容；`git log --oneline dfae23f..HEAD` → `165a026`、`554139e` | 将 `v1.2.6` tag **移到 `165a026`**（与已发布资产对应的提交），或另切 `v1.2.7` 重新发布；使「tag ⇒ 可复现已发布 APK」的不变量（v1.2.1–v1.2.4 均满足）恢复 |
+| **B-3** | 中（文档口径） | 主仓库 `README.md:106` 构建章节仍写「`:core` 59 项 … + `:app` **3** 项（版本说明契约测试 2 项、开发数据快照解析回归 1 项），共 **62** 项」，与仓库现状不符 | `README.md:106` 原文 vs 实测 `:core` **59**（对）+ `:app` **21**（`ApkExtractRepositoryTest` 10、`AppLoggerTest` 8、`VersionHighlightsContractTest` 2、`DevStatsRepositoryParseTest` 1）、共 **80** | 改为「`:core` 59 项 + `:app` **21** 项（…），共 **80** 项」，并把 `:app` 3 项拆解补齐 |
+| **B-4** | 低（数据站口径） | 数据站 `README.md:16` 统计卡「口径」列仍写「`:core` 59 + `:app` **2**（`@Test` 计数）」，与同行数值 80 项**自相矛盾**（59+2=61≠80）；该样板自数据站首版起即写 `:app` 2，历次同步只改数值未改口径 | `git log -p -- README.md` 显示该行从「62 项 \| `:core` 59 + `:app` 2」到「80 项 \| `:core` 59 + `:app` 2」只替换了数值；`index.html:79` 另显示「**80** 项 / 单元测试全部通过」 | 口径列改为「`:core` 59 + `:app` 21」；同时因 B-1，`index.html` 的「单元测试**全部通过**」表述亦需待 B-1 关闭后再成立 |
+
+### 30.8 观察项与最终判定
+
+**观察项（P3，非阻塞，不单独判 Engineer）**
+- **O-1（Release 正文归因不准）**：Release 正文「单元测试由 **79** 项增至 **80** 项（新增 `ApkExtractRepositoryTest` 与 `AppLoggerTest`）」——括号归因有误：两个测试文件早在 §27（R17 终验，67→79）阶段即已引入，**79→80** 实为 §29 补验新增的那 **1** 条 `savedLocation` 断言（`ApkExtractRepositoryTest` 9→10）。建议改为「单元测试由 67 项增至 80 项（本轮新增 `ApkExtractRepositoryTest` 9 项、`AppLoggerTest` 8 项，另补 `savedLocation` 断言 1 项）」；且该句沿用了尚未真实验证的 80/80 口径（见 B-1）。
+- **O-2（数据站卡片表述）**：`index.html:79` 卡片「**80** 项 / 单元测试**全部通过**」——总数 80 与站点数据正确，但「全部通过」在 B-1 关闭前与实测 79/80 不符（属 B-1/B-4 的连带表述）。
+- **O-3（测试写法脆弱，根因同 B-1）**：`DevStatsRepositoryParseTest` 逐字段硬编码完整快照，任何一次开发数据同步都会使其失配（本次即然）。建议改为「非零 + 结构不变式」断言，或由资产文件反向生成期望值，从机制上消除 B-1 的复发路径。
+- **O-4（环境缺陷，非本仓库问题，但直接导致了 B-1 被误判为绿灯）**：`/root/.gradle/init.gradle` 存在**语法错误**（`maven { url https://… }` 未加引号、`mavelCentral()` 拼写错误），任何以该 `GRADLE_USER_HOME` 发起的 Gradle 命令都会在初始化阶段直接失败（实测 `BUILD FAILED`）；必须使用 `GRADLE_USER_HOME=/tmp/applens-gradle`（该 home 的 init.gradle 正常）。**更关键**：`clean` **不会**清除 Gradle build cache——实测 `./gradlew :app:testDebugUnitTest` 返回 `FROM-CACHE` → **BUILD SUCCESSFUL（陈旧绿灯）**，加 `--rerun-tasks` 才真实执行并 FAILED。这正是「80/80 单测通过」被误报的机制；后续所有轮次**必须**以 `--rerun-tasks` 的 XML 汇总为准。
+- **O-5（无真机）**：本轮仍无真机/模拟器，浮窗 4 秒时序、真实换行与视觉留白未实测（沿用 §21–§29 同口径），与本轮同步复核范围无关、不阻塞。
+- **O-6（未验证项，如实标注）**：①已发布资产**在 GitHub CDN 上实际下载的字节**未做下载级逐字节比对（仅核对 API 报告的 size/digest，与本地 sha256 一致）；②数据站**线上页面渲染**未访问（仅核对了仓库内容与 `origin/main`）；③无真机安装验证。以上三项因本轮不涉及/无环境而**未验证**，非失败。
+
+**R18 同步复核智能路由：`Engineer`。**
+
+**逐项结论**：本地仓库状态与三提交序列 ✅ · CHANGELOG 纯追加（16/0，逐提交 14/0 · 0 · 2/0）✅ · `dev_stats.json` 应用内 ↔ 数据站逐字节一致（`185f7e84…`，14 版本 / 80 测试 / 13,717 行）✅ · 数据站工作区干净、`history.json` 长度 11 且末次提交 8/0 纯追加、最早条目未被改写 ✅ · 站点图标 ↔ `docs/icon-512.png` 同哈希 ✅ · `origin/main` == 本地 HEAD `165a026` ✅ · Release `v1.2.6` 唯一资产 `AppLens.apk` 10,199,326 B / `2587f24e…` 与本地产物一致、`AppLens-debug.apk` 已删、命名与 v1.2.4 一致 ✅ · `v1.2.5` Release 与 tag 均不存在（"从未对外发布"成立）✅ · 数据站 `main` == `170c7e7` ✅ · 产物独立 clean 重建**逐字节可复现**、badging 1.2.6(16)、apksigner v2=true、`local.properties` 已删 ✅ · 文档版本口径一致（`VersionHighlights.version` == `BuildConfig.VERSION_NAME` == 1.2.6(16)；Release「相较 v1.2.4（含尚未对外发布的 1.2.5 与 1.2.6 全部改动）」与 CHANGELOG 1.2.5/1.2.6 两节一致；「约 18 个文件、140+ 处」埋点 ↔ 实测 18 文件 / 148 处）✅
+
+**失败项**：**B-1**（`DevStatsRepositoryParseTest` 因 `554139e` 刷新兜底数据而未同步 → 强制重跑实测 **79/80**，1 失败，「80/80 通过」不成立；`clean` 不清 build cache 导致 `FROM-CACHE` 陈旧绿灯，是误报机制）· **B-2**（发布 tag `v1.2.6` → `dfae23f`，其内置资产为旧快照 `20d04da5…`，而已发布 APK 内为 `185f7e84…`，tag **不可复现已发布产物**，差 2 个提交）· **B-3**（`README.md:106` 仍写 `:app` 3 项 / 共 62 项，实为 21 项 / 80 项）· **B-4**（数据站 `README.md:16` 口径列仍写 `:app` 2，59+2≠80）
+
+**已知遗留（不在本轮修复范围，Engineer 修复后需回归）**：B-1 修复后需重跑 `--rerun-tasks` 确认恢复 80/80；B-2 修复（tag 移位）后需重新核对 tag ↔ 资产 ↔ `origin/main` 三者一致；B-3/B-4 属纯文档数值，须按「只追加不覆盖」纪律改写而非删改历史条目。
+
+**同步动作本身的评价**：主理人执行的 4 组同步动作（提交推送、Release 单资产、数据站推送、兜底数据重建）中，**除 B-2 的 tag 位置与 B-3/B-4 两处陈旧数值外，其余全部核对通过**——尤其是「CHANGELOG 严格纯追加」「`dev_stats.json` 双端逐字节一致」「`history.json` 只累加不覆盖且最早条目未被改写」「Release 仅保留 `AppLens.apk` 一个资产且与本地产物逐字节一致」「`v1.2.5` 确未对外发布」五项纪律性要求均实测达标。**已发布的 APK 本身无缺陷**（可由已提交源码逐字节复现、版本号与签名正确、内置兜底数据为新值）；缺陷集中于**仓库测试快照未随数据刷新同步**、**发布 tag 未指向实际发布产物**、**两处文档测试数口径陈旧**。本轮未改动产品代码与仓库任何其他文件、未 commit、未 push。
+
+## 31. §31 R19 收尾复核（v1.2.6：§30 的 B-1 / B-2 / B-3 / B-4 修复后独立复核）
+
+> 本轮性质为**修复后收尾复核**：不采信「已修复」自述，逐项独立取证。全程只读验证 + 临时变异验证（改完即还原），**最终仅追加本节并更新顶部版本指针**，未改产品代码、未 commit、未 push、未动 tag 与 Release。
+
+### 31.1 复核范围、环境与令牌纪律
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 复核对象 | 主仓库 `/workspace/AppLens`（`ODDSTEP/AppLens`，HEAD `69434b1`）+ 数据站 `/workspace/AppLens-dev-stats`（`ODDSTEP/AppLens-dev-stats`，HEAD `b24be13`）+ 远端 `origin/main` × 2 + tag `v1.2.6` + Release `v1.2.6` + GitHub Pages 线上站点 + `docs/QA-REPORT.md` | — |
+| 环境 | `GRADLE_USER_HOME=/tmp/applens-gradle`、`ANDROID_HOME=/tmp/android-sdk`（build-tools/35.0.0）、JDK 20（Zulu 20.28） | 与 §30 同环境；**未使用** `/root/.gradle`（§30 O-4 记录的 `init.gradle` 语法错误仍在，该 home 不可用） |
+| 令牌纪律 | 仅以 `export GH_TOKEN=$(cat /tmp/.ghtok)` 在单条命令的进程内使用；**未打印、未写入任何文件、未提交进仓库**；`git status --porcelain --untracked-files=all` 全程无令牌残留 | 通过 |
+| 本轮改动范围 | 仅 `docs/QA-REPORT.md`（追加 §31 + 顶部版本指针一行）；变异验证临时改坏 `app/src/main/assets/dev_stats.json`，**6 轮全部还原**并核对 sha256 与工作区 | 通过（见 31.3 还原确认） |
+| 线上可达性 | `gh api` / `gh release view` / `git ls-remote` / `curl`（Release CDN + GitHub Pages）全部正常返回，无 403、无 secondary rate limit、无超时 | 通过（本轮**无**因限流/网络产生的未验证项） |
+
+### 31.2 本地仓库状态与工作区
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `git log --oneline -3` | `69434b1` 修复开发数据快照解析测试硬编码快照问题，并同步 README 与数据站统计口径 → `165a026` CHANGELOG 追加 → `554139e` 同步应用内离线兜底开发数据快照 | 与自述**完全一致** |
+| 分支跟踪 | `main`，HEAD = `origin/main` = `69434b1384490e011a7fec27d992c8659972ac91` | 一致 |
+| `git status --short` | 仅 ` M docs/QA-REPORT.md`（即本报告自身的追加）；加 `--untracked-files=all` 复核**仍只有这一项** | 仓库除本报告外**干净**，无残留临时文件 |
+| `local.properties` | 不存在（`.gitignore` 已含） | 通过（无 SDK 路径泄露入库） |
+| 根目录 `AppLens-debug.apk` | 存在，10,199,430 B，但被 `.gitignore:6 *.apk` 忽略 | 非脏文件（构建产物），不计入 `git status` |
+| CHANGELOG 累计 | `git diff --numstat 882fcaf..HEAD -- CHANGELOG.md` = **16 / 0** | **只有新增、零删除**（与 §30 同值，`69434b1` 未触碰 CHANGELOG） |
+| CHANGELOG 逐提交 | `dfae23f` 14/0；`554139e` 未触碰；`165a026` 2/0；`69434b1` 未触碰 | 四个提交全为**纯追加**，旧条目零删除 |
+| 数据站工作区 | `git status --short` 空；HEAD = `origin/main` = `b24be13bb4333bfd0bbd1552dde11a607464a277` | 通过 |
+| `history.json` 长度 | **12** 条 | 通过（11 → 12） |
+| `history.json` 只追加不改写 | `git diff --numstat 170c7e7..HEAD -- history.json` = **8 / 0**；**最早条目逐字未改**：`{"at": "2026-12-23 18:49", "code_lines": 11670, "test_cases": 61, "versions": 7, "user_messages": 14, "tool_calls": 353}`；末条 `{"at": "2026-12-28 10:29", "code_lines": 13717, "test_cases": 80, "versions": 14, "user_messages": 45, "tool_calls": 864}` | 通过 |
+| `dev_stats.json` 双端 | 主仓库 `app/src/main/assets/dev_stats.json` 与数据站 `dev_stats.json` sha256 **同为** `b1808d3782a2b4bd0838befb2c95ced6e24b2acfd2600368eb83b5e6fcab4eaf`（17,855 B / 179 行），`cmp` **逐字节一致** | 通过 |
+| 快照关键字段 | `generated_at` = `2026-12-28 10:29`、`versions_count` = **14**（数组实长 14）、`code.main.lines` = **13,717** / files = 78、`code.test_cases` = **80**、`commits` = 13、`user_messages` = 45、`tool_calls` = 864、`span_hours` = 120.7、`dev_days` = 3 | 通过 |
+| 独立实测复核 | `@Test` 注解计数：`:core` **59** + `:app` **21** = **80**（`ApkExtractRepositoryTest` 10 + `AppLoggerTest` 8 + `VersionHighlightsContractTest` 2 + `DevStatsRepositoryParseTest` 1）；`app/src/main` + `core/src/main` 下 `.kt` 文件 **78** 个 / **13,717** 行 | 与 `dev_stats.json`、两处 README **逐项吻合** |
+
+### 31.3 B-1 复核：断言改造审查 + 强制重跑 + 变异验证（重点）
+
+**改造后的断言结构（`app/src/test/kotlin/com/applens/data/repository/DevStatsRepositoryParseTest.kt`，用例 `bundledAssetDeserializesToConsistentRealStats`）**
+
+| 断言组 | 内容 | 守住的回归点 |
+|---|---|---|
+| 1 结构 | 5 个字符串字段 + 5 个整数字段 + `span_hours` 数值 + `code` 对象 + `versions` 数组的**类型**逐一校验 | 资产结构漂移 / 字段丢失 |
+| 2 **非零** | `generated_at` 非空；`code.main.lines` / `code.main.files` / `code.test_cases` / `versions_count` / `commits` / `user_messages` **> 0**；`span_hours` **> 0 且非 NaN** | **正是「`@Serializable` 插件缺失 → `loadLocal/fetchRemote` 静默回退全零 `DevStats()`」的核心守卫** |
+| 3 自洽 | 8 个字段「反序列化结果 == 资源文件原始 JSON」逐条相等 | 解析器静默丢字段 / 错位 |
+| 4 版本列表 | `versions.size == versions_count`；逐条校验 `version` 非空、`date` 匹配 `yyyy-MM-dd`、`summary` 非空、`points` 非空且元素为非空字符串、**版本号唯一** | 快照自相矛盾 / 结构残缺 |
+| 5 **契约** | `versions[0].version == BuildConfig.VERSION_NAME`（`1.2.6`） | 发版后忘记刷新快照 |
+| 6 展示 | `DevStatsRepository.formatHours(span_hours)` 输出回转 `toDouble()` 与 `span_hours` 误差 ≤ 0.05 | 展示层与数据层脱节 |
+
+**非空壳判定**
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 是否残留历史数值硬编码 | 全文件 grep `20\d\d-\d\d-\d\d` / `13717` / `1\.2\.[0-9]` / `== ?\d{2,}` → **零命中**；1.2.4 期的 7 条期望值（`2026-12-24 11:57`、12322、62、11、6、33、26.4）**已全部移除** | 通过（不是把硬编码换成另一组硬编码） |
+| 期望值来源 | 全部来自**被测资产自身**或 `BuildConfig.VERSION_NAME`（随构建产物变化），**无任何外部冻结常量** | 通过（恒真？否） |
+| 资产定位 | `locateAsset()` 自 Gradle 工作目录逐级上溯，兼容 `:app` 模块目录与仓库根目录两种 cwd | 通过 |
+
+**强制重跑实测**（`GRADLE_USER_HOME=/tmp/applens-gradle`，`ANDROID_HOME=/tmp/android-sdk`）
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `clean :core:test :app:testDebugUnitTest assembleDebug --rerun-tasks --no-daemon` | **BUILD SUCCESSFUL in 26s，49 actionable tasks / 49 executed**（无 `FROM-CACHE`、无 `UP-TO-DATE`；变异验证后**再次独立 clean 重跑**仍 BUILD SUCCESSFUL in 25s / 49 executed） | 构建与执行均真实发生 |
+| XML 汇总（`:core`） | 10 个测试类，**59 tests / 0 failures / 0 errors / 0 skipped** | 全绿 |
+| XML 汇总（`:app`） | 4 个测试类，**21 tests / 0 failures / 0 errors / 0 skipped** | 全绿 |
+| 合计 | **80 / 80 通过，0 失败、0 错误、0 跳过** | **B-1 关闭**：§30 的 79/80 已恢复为真实 80/80 |
+
+**变异验证（6 轮，临时改坏快照 → 确认测试失败 → 立即还原）**
+
+| # | 变异内容 | 命中断言（实测失败信息） | 结果 |
+|---|---|---|---|
+| A | `code.main.lines` → `0` | `AssertionError: code.main.lines 应大于 0，实际 0` | ✅ 被拦截 |
+| B | **全字段归零**（`lines`/`files`/`test_cases`/`versions_count`/`commits`/`user_messages`/`tool_calls`/`span_hours`/`dev_days` 全 0 —— **模拟「`@Serializable` 插件缺失 → 全零回退」**） | `AssertionError: code.main.lines 应大于 0，实际 0` | ✅ **核心回归点被守住** |
+| C | `versions[0].version` → `1.2.5`（与既有条目重复） | `AssertionError: 版本号重复：1.2.5` | ✅ 被拦截 |
+| D | `versions_count` → 15（数组实长 14） | `AssertionError: versions_count 应与 versions 数组长度一致 expected:<14> but was:<15>` | ✅ 被拦截 |
+| E | `versions[0].points` → `[]` | `AssertionError: versions[0].points 不应为空` | ✅ 被拦截 |
+| F | `versions[0].version` → `1.2.9`（唯一且 ≠ `1.2.6`，隔离版本契约断言） | `ComparisonFailure: 快照最新版本应与当前应用版本一致 expected:<1.2.6> but was:<1.2.9>` | ✅ **版本契约断言单独被验证** |
+
+> **还原确认**：6 轮变异后 `app/src/main/assets/dev_stats.json` sha256 恢复为 `b1808d3782a2b4bd0838befb2c95ced6e24b2acfd2600368eb83b5e6fcab4eaf`（与 `HEAD` 版本逐字节相同），`git status --porcelain --untracked-files=all` 仅剩 ` M docs/QA-REPORT.md`；临时脚本与备份已删除于 `/tmp`，**仓库内无任何残留**。
+
+**结论**：B-1 **已关闭**。断言**非空壳**——6 类变异全部被对应断言精确捕获（变异 B 即「全零回退」场景，**未被放过**），且**不含任何历史数值硬编码**，从机制上消除了 §30 O-3 的复发路径。
+
+### 31.4 B-2 复核：tag ↔ 已发布产物 ↔ `origin/main` 三者一致
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| tag 类型与指向 | `git ls-remote --tags origin 'v1.2.6*'` → `937c6e15c16c9632e19aa94a04d500c756287697  refs/tags/v1.2.6` 与 `69434b1384490e011a7fec27d992c8659972ac91  refs/tags/v1.2.6^{}`；`gh api …/git/ref/tags/v1.2.6` → `object.type = tag`、`sha = 937c6e1`；`git cat-file -p v1.2.6` → `object 69434b1384490e011a7fec27d992c8659972ac91` / `type commit` | **annotated tag `937c6e1` 正确解引用到 `69434b1`**（§30 时指向 `dfae23f`） |
+| tag 所在树的资产 | `git show 69434b1:app/src/main/assets/dev_stats.json` → sha256 `b1808d3782a2b4bd0838befb2c95ced6e24b2acfd2600368eb83b5e6fcab4eaf` | 与当前工作区、APK 内资产、数据站、Pages 线上**五方同哈希** |
+| tag 所在树的测试 | `git show 69434b1:…/DevStatsRepositoryParseTest.kt` → 断言调用 **39** 处 | 断言改造**已包含在 tag 指向的提交内**（tag 内涵盖修复，非修复前的旧测试） |
+| **tag ⇒ 可复现已发布产物** | 由 `69434b1` 源码 `clean` + `--rerun-tasks` 独立重建 → `app/build/outputs/apk/debug/app-debug.apk` = **10,199,430 B**、sha256 `f01cd6c4a806b30b19550c9cb9a3a15e1b1cb10964eba2b9148ed259e7388207` | 与 Release 资产 digest **逐位一致** |
+| **下载级逐字节比对**（关闭 §30 O-6①） | 以令牌 `curl` 从 Release CDN 下载 `AppLens.apk` 至 `/tmp`（**未写入仓库**）→ 10,199,430 B、sha256 `f01cd6c4…`，与本地重建产物 `cmp` **无差异** | **通过**：线上真实下载字节 == 本地由 tag 重建字节 |
+
+**结论**：B-2 **已关闭**。「tag ⇒ 可复现已发布 APK」的不变量恢复，且首次做到**下载级**（而非仅 API 报告级）验证。
+
+### 31.5 B-3 / B-4 复核：两处文档口径
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| **B-3** 主仓库 `README.md:106` | 现文：「测试：`:core` **59** 项（…）+ `:app` **21** 项（APK 提取与文件名清理 **10** 项、运行日志 **8** 项、版本说明契约测试 **2** 项、开发数据快照解析回归 **1** 项），共 **80** 项。当前版本 **1.2.6**（versionCode **16**），主代码 **13,717** 行（`app/src/main` + `core/src/main` 下 Kotlin 源文件），版本迭代 **14** 个。」 | **已修复**：59 + 21 = 80 自洽；拆解 10/8/2/1 与实测**逐类**吻合；版本/行数/版本数同时补齐 |
+| **B-4** 数据站 `README.md:16` | 现文：「\| 测试用例 \| **80** 项 \| `:core` **59** + `:app` **21**（`@Test` 计数）\|」 | **已修复**：59 + 21 = 80，与同行数值**自洽**（原为 59 + 2 ≠ 80） |
+| 数据站 README diff | `git diff 170c7e7..HEAD -- README.md` = 3/3，**仅**落在 `<!-- STATS -->` 统计卡块内（`:app` 2→21、工具调用 846→864、同步时间 10:13→10:29）；**版本时间线表与其余正文零改动** | 通过：统计卡为脚本重生成区（数值本应刷新），**历史内容未被删改** |
+| 生成脚本机制修复 | `scripts/gen_stats.py` 新增 `count_test_cases_by_module(repo)`，README 口径由 `test_split = f"`:core` {core} + `:app` {app}"` **按真实分项动态渲染**；并加入硬断言 `if sum(test_by_module.values()) != code["test_cases"]: raise SystemExit(...)` | **已修复**：口径不再是写死字符串，且分项与总数不符时**构建即失败**（从机制上杜绝复发） |
+| 线上 Pages 数据站 | `gh api repos/ODDSTEP/AppLens-dev-stats/pages` → `status: built`、`html_url: https://oddstep.github.io/AppLens-dev-stats/`；实测抓取线上 `README.md` → 第 16 行「`:core` 59 + `:app` 21（`@Test` 计数）」；线上 `index.html` 卡片 13,717 / 80 / 14 / 45 / 864 / 120.7；线上 `dev_stats.json` sha256 `b1808d3782a2b4bd0838befb2c95ced6e24b2acfd2600368eb83b5e6fcab4eaf` | **通过**：线上已生效，且与仓库、应用内资产**三方同哈希**（关闭 §30 O-6②） |
+
+### 31.6 线上核对汇总
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `ODDSTEP/AppLens` 的 `origin/main` | `git ls-remote origin refs/heads/main` = `69434b1384490e011a7fec27d992c8659972ac91`；`gh api repos/ODDSTEP/AppLens/commits/main` 同值 == 本地 HEAD | 通过（远端与本地**完全一致**） |
+| `gh release view v1.2.6` 资产 | 资产数 **1**：名称 **`AppLens.apk`**、size **10,199,430 B**、digest `sha256:f01cd6c4a806b30b19550c9cb9a3a15e1b1cb10964eba2b9148ed259e7388207`、state `uploaded`、type `application/vnd.android.package-archive` | 通过（size/digest 与本地产物**逐位一致**） |
+| Release 资产命名 | 仅 `AppLens.apk` 一项，无 `AppLens-debug.apk` 残留；与 `v1.2.4` 命名口径一致 | 通过 |
+| tag `v1.2.6` 解引用 | `937c6e1`（annotated tag）→ `69434b1`（commit） | 通过 |
+| `ODDSTEP/AppLens-dev-stats` 的 main | `git ls-remote` 与 `gh api …/commits/main` 均为 `b24be13bb4333bfd0bbd1552dde11a607464a277` == 本地 HEAD | 通过 |
+| Release 正文版本口径 | 正文标题「## 应用洞察 **1.2.6 (build 16)**」、正文「单元测试由 79 项增至 **80** 项」 | 版本号/测试数与实测一致（归因措辞见 31.9 O-1） |
+
+### 31.7 构建、产物与签名复现
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| `clean :core:test :app:testDebugUnitTest assembleDebug --rerun-tasks --no-daemon` | **BUILD SUCCESSFUL**，**49 actionable tasks / 49 executed**（变异前后各一次，均为真实执行） | 通过 |
+| 产物一致性 | `cmp app/build/outputs/apk/debug/app-debug.apk AppLens-debug.apk` → **逐字节一致**；两者 sha256 均 `f01cd6c4a806b30b19550c9cb9a3a15e1b1cb10964eba2b9148ed259e7388207`、均 **10,199,430 B** | 通过（与 Release 资产同值） |
+| badging | `aapt2 dump badging` → `package: name='com.applens' versionCode='16' versionName='1.2.6'`，minSdk 26 / targetSdk 35 | 通过（1.2.6(16)） |
+| 签名 | `apksigner verify --verbose` → **Verified using v2 scheme: true**（v1 / v3 / v3.1 = false），1 signer（CN=Android Debug） | 通过 |
+| APK 内兜底数据 | `unzip -p app-debug.apk assets/dev_stats.json` → sha256 `b1808d3782a2b4bd0838befb2c95ced6e24b2acfd2600368eb83b5e6fcab4eaf` | 通过（APK 内为**新**快照，与双端仓库同哈希） |
+| 版本契约 | `VersionHighlights.version` = `1.2.6` == `BuildConfig.VERSION_NAME` = `1.2.6`；`versionCode` = 16 | 通过 |
+
+### 31.8 文档口径五方交叉核对（版本号 / 测试数 / 行数 / 版本数）
+
+| 口径 | 主仓库 README | 数据站 README | `dev_stats.json`（双端 + APK 内 + 线上） | Release 说明 | CHANGELOG 1.2.6 | 独立实测 | 结论 |
+|---|---|---|---|---|---|---|---|
+| 版本 | 1.2.6（16） | 1.2.6（14 个版本） | `versions[0].version` = 1.2.6 / `versions_count` = 14 | 1.2.6 (build 16) | 「版本升至 1.2.6（versionCode 16）」 | `versionName` 1.2.6 / `versionCode` 16 / 14 条版本 | 一致 |
+| 测试数 | `:core` 59 + `:app` 21 = **80** | `:core` 59 + `:app` 21 = **80** | `code.test_cases` = **80** | **80** 项 | **80** 项测试 | `@Test` 计数 59 + 21 = **80**；XML 80/80 | 一致 |
+| 代码行数 | **13,717** 行 | **13,717** 行 | `code.main.lines` = **13717** / files 78 | 未涉及 | **13717** 行代码 | `app/src/main` + `core/src/main` `.kt` = **13,717** 行 / 78 文件 | 一致 |
+| 版本数 | **14** 个 | **14** 个 | `versions_count` = **14**（实长 14） | 未涉及 | **14** 个版本 | CHANGELOG 版本条目 14 | 一致 |
+
+### 31.9 遗留观察项（P3，非阻塞）
+
+| 编号 | 状态 | 内容 |
+|---|---|---|
+| **O-1（§30 延续，仍未关闭）** | **保留** | Release `v1.2.6` 正文仍写「单元测试由 **79** 项增至 **80** 项（新增 `ApkExtractRepositoryTest` 与 `AppLoggerTest`）」——**归因仍不准**：实测 `git log --diff-filter=A` 确认 `ApkExtractRepositoryTest.kt` 与 `AppLoggerTest.kt` **均在 `dfae23f` 引入**（对应 §27 的 67→79 步），79→80 实为 `ApkExtractRepositoryTest` 9→10 的 1 条 `savedLocation` 断言。**「80 项」这一数字本身现已实测成立**，仅括号归因失准。修复需改 Release 正文，而本轮明确禁止改动 Release，故**如实保留为遗留观察**。 |
+| **O-2（§30）** | **关闭** | 数据站 `index.html` 卡片「**80** 项 / 单元测试**全部通过**」—— §30 时因 B-1 实为 79/80 而与实测不符；本轮 `--rerun-tasks` 实测 **80/80、0 failures**，「全部通过」现已**真实成立**（仓库版与 Pages 线上版均核对）。 |
+| **O-3（§30）** | **关闭** | 「测试写法脆弱」根因已消除：断言改为「结构 / 非零 / 自洽 / 版本契约」不变式，期望值随被测资产动态取值，不再因每次开发数据同步而失配。 |
+| **O-4（§30，环境缺陷）** | **保留** | `/root/.gradle/init.gradle` 的语法错误**未修复**（非本仓库问题）：任何以该 `GRADLE_USER_HOME` 发起的 Gradle 命令仍在初始化阶段失败；且 `clean` **不清 build cache**（`FROM-CACHE` 陈旧绿灯）这一误报机制依然存在。**本轮全程使用 `GRADLE_USER_HOME=/tmp/applens-gradle` 且强制 `--rerun-tasks`**，未受影响。 |
+| **O-5（§30，无真机）** | **保留** | 本轮仍无真机/模拟器；浮窗 4 秒时序、真实换行与视觉留白未实测。与本轮复核范围（测试/产物/发布/文档一致性）无关，不阻塞。 |
+| **O-6（§30 未验证项）** | **①② 关闭，③ 保留** | ①Release 资产**下载级逐字节比对**——已实测通过（见 31.4）；②数据站**线上页面渲染**——已访问 GitHub Pages 并核对 README / index.html / dev_stats.json（见 31.5）；③真机安装验证——环境不具备，仍未验证（非失败）。 |
+
+### 31.10 最终判定与路由
+
+**R19 收尾复核智能路由：`NoOne`。**
+
+**逐项结论**：本地仓库状态与提交序列（`69434b1` / `165a026` / `554139e`）✅ · 工作区除本报告外干净、无 `local.properties` ✅ · CHANGELOG 纯追加（累计 **16/0**，逐提交 14/0 · 未触碰 · 2/0 · 未触碰，旧条目零删除）✅ · 数据站工作区干净、HEAD == `origin/main` == `b24be13` ✅ · `history.json` 长度 **12**、diff **8/0** 纯追加、最早条目逐字未改写 ✅ · `dev_stats.json` **双端 + APK 内 + Pages 线上四方同哈希** `b1808d37…`（17,855 B / 179 行，14 版本 / 80 测试 / 13,717 行 / 78 文件）✅ · 独立实测 `@Test` 59 + 21 = 80、`.kt` 78 文件 / 13,717 行与快照吻合 ✅ · `--rerun-tasks` 强制重跑 **BUILD SUCCESSFUL / 49 tasks 全部 executed**，XML 汇总 **core 59 + app 21 = 80 tests、0 failures、0 errors、0 skipped** ✅ · 产物 10,199,430 B / `f01cd6c4a806b30b19550c9cb9a3a15e1b1cb10964eba2b9148ed259e7388207`，`cmp` 与根目录副本及 Release 资产、CDN 下载件**四方逐字节一致** ✅ · badging 1.2.6(16)、apksigner v2=true ✅ · `origin/main` == `69434b1` ✅ · Release `v1.2.6` 唯一资产 `AppLens.apk` size/digest 与本地产物一致 ✅ · tag `v1.2.6`（annotated `937c6e1`）正确解引用到 `69434b1` ✅ · 数据站 main == `b24be13` ✅ · GitHub Pages `built` 且线上口径已生效 ✅ · 文档口径**五方交叉核对全部一致** ✅
+
+**B-1 ~ B-4 关闭状态**：**B-1 已关闭**（断言改造为结构 / 非零 / 自洽 / 版本契约四类不变式，零历史数值硬编码；**6 轮变异全部被对应断言精确拦截**，含「全字段归零」这一「`@Serializable` 插件缺失 → 全零回退」场景；实测 80/80）· **B-2 已关闭**（tag 由 `dfae23f` 移至 `69434b1`，源码可**逐字节**复现已发布 APK，并首次完成 CDN 下载级比对）· **B-3 已关闭**（主仓库 README 改为 `:core` 59 + `:app` 21 = 80 并补齐 1.2.6 / 13,717 行 / 14 个版本，拆解 10/8/2/1 与实测逐类吻合）· **B-4 已关闭**（数据站 README 口径列改为 `:core` 59 + `:app` 21，且 `gen_stats.py` 改为按真实分项动态渲染并对「分项和 = 总数」加硬断言，线上 Pages 亦已生效）
+
+**遗留观察**：O-1（Release 正文「79→80」括号归因失准 —— 数字已成立，仅措辞；因禁止改 Release 而保留）· O-4（`/root/.gradle/init.gradle` 语法错误与 `FROM-CACHE` 陈旧绿灯机制，非本仓库问题）· O-5（无真机）· O-6③（无真机安装验证）
+
+**本轮改动**：仅 `docs/QA-REPORT.md` 追加 §31 并更新顶部版本指针一行；变异验证用的临时改动**全部还原**并经 sha256 + `git status --porcelain --untracked-files=all` 双重确认；未改产品代码、未 commit、未 push、未动 tag 与 Release、未写入令牌。
