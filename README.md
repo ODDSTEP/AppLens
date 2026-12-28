@@ -103,7 +103,7 @@ cp local.properties.example local.properties   # 写入 sdk.dir=/path/to/android
 
 产物位于 `app/build/outputs/apk/debug/app-debug.apk`。
 
-测试：`:core` 59 项（重采样、锐化、格式编码、签名解析、SVG 描摹、排序、权限词典、版本比较等）+ `:app` 3 项（版本说明契约测试 2 项、开发数据快照解析回归 1 项），共 62 项。
+测试：`:core` 59 项（重采样、锐化、格式编码、签名解析、SVG 描摹、排序、权限词典、版本比较等）+ `:app` 21 项（APK 提取与文件名清理 10 项、运行日志 8 项、版本说明契约测试 2 项、开发数据快照解析回归 1 项），共 80 项。当前版本 1.2.6（versionCode 16），主代码 13,717 行（`app/src/main` + `core/src/main` 下 Kotlin 源文件），版本迭代 14 个。
 
 ## 文档
 
