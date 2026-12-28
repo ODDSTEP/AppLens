@@ -16,6 +16,7 @@ import com.applens.core.model.ExportRequest
 import com.applens.core.model.ExportResult
 import com.applens.core.model.ExportTarget
 import com.applens.core.model.OutputFormat
+import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -37,11 +38,16 @@ class AndroidExportRepository(private val context: Context) : ExportRepository {
     }
 
     override suspend fun save(request: ExportRequest): ExportResult = withContext(Dispatchers.IO) {
-        when (request.target) {
-            ExportTarget.SAF -> saveToSaf(request)
-            ExportTarget.GALLERY, ExportTarget.DOWNLOADS -> saveToPublic(request)
-            ExportTarget.SHARE -> writeToCache(request)
-        }
+        AppLogger.i("EXPORT", "保存请求 fileName=${request.fileName} target=${request.target} format=${request.format} bytes=${request.bytes.size}")
+        runCatching {
+            when (request.target) {
+                ExportTarget.SAF -> saveToSaf(request)
+                ExportTarget.GALLERY, ExportTarget.DOWNLOADS -> saveToPublic(request)
+                ExportTarget.SHARE -> writeToCache(request)
+            }
+        }.onSuccess { AppLogger.i("EXPORT", "保存成功 fileName=${it.displayName} uri=${it.uri} bytes=${it.byteCount}") }
+            .onFailure { AppLogger.e("EXPORT", "保存失败 fileName=${request.fileName}", it) }
+            .getOrThrow()
     }
 
     override suspend fun share(request: ExportRequest): Result<Unit> = withContext(Dispatchers.IO) {
@@ -69,11 +75,14 @@ class AndroidExportRepository(private val context: Context) : ExportRepository {
         withContext(Dispatchers.IO) {
             val bytes = content.toByteArray(Charsets.UTF_8)
             val request = ExportRequest(fileName, OutputFormat.TXT, bytes, ExportTarget.DOWNLOADS)
+            AppLogger.i("EXPORT", "导出文本 fileName=$fileName mime=$mime bytes=${bytes.size}")
             saveToPublic(request, mime)
         }
 
     private fun saveToPublic(request: ExportRequest, mimeOverride: String? = null): ExportResult {
         val mime = mimeOverride ?: request.format.mime
+        val strategy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) "MediaStore" else "应用外部目录"
+        AppLogger.d("EXPORT", "公共目录策略=$strategy sdk=${Build.VERSION.SDK_INT} mime=$mime")
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             saveViaMediaStore(request, mime)
         } else {

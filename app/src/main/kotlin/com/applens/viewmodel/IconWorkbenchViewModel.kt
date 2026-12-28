@@ -17,6 +17,7 @@ import com.applens.core.model.SvgTraceParams
 import com.applens.core.model.SvgTraceResult
 import com.applens.core.model.valueOrNull
 import com.applens.data.repository.IconWorkbenchRepository
+import com.applens.util.AppLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,6 +60,7 @@ class IconWorkbenchViewModel(
     private var traceJob: Job? = null
 
     fun selectApp(packageName: String, appName: String? = null, apkPath: String? = null) {
+        AppLogger.i("WORKBENCH", "提取图标开始 packageName=$packageName apkPath=$apkPath")
         traceJob?.cancel()
         _uiState.value = WorkbenchUiState(
             packageName = packageName,
@@ -69,13 +71,20 @@ class IconWorkbenchViewModel(
         viewModelScope.launch {
             val image = runCatching {
                 withContext(Dispatchers.IO) { repository.extract(packageName, apkPath) }
-            }.getOrElse { FieldValue.Unavailable(FieldReasons.ICON_EXTRACT_FAILED) }
+            }.onFailure { AppLogger.e("WORKBENCH", "图标提取异常 packageName=$packageName", it) }
+                .getOrElse { FieldValue.Unavailable(FieldReasons.ICON_EXTRACT_FAILED) }
             val meta = runCatching {
                 withContext(Dispatchers.IO) { repository.extractMeta(packageName, apkPath) }
             }.getOrNull()?.valueOrNull()
+            val result = image.valueOrNull()
+            AppLogger.i(
+                "WORKBENCH",
+                "提取图标结束 packageName=$packageName success=${result != null} " +
+                    "width=${result?.width} height=${result?.height} meta=$meta",
+            )
             _uiState.update {
                 it.copy(
-                    original = image.valueOrNull(),
+                    original = result,
                     meta = meta ?: it.meta,
                     isExtracting = false,
                     error = if (image is FieldValue.Unavailable) AppError.ImageDecode(image.reason) else null,
@@ -111,6 +120,7 @@ class IconWorkbenchViewModel(
     fun generate() {
         val state = _uiState.value
         val original = state.original ?: return
+        AppLogger.i("WORKBENCH", "生成 512 开始 params=${state.params}")
         traceJob?.cancel()
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true, error = null, warning = null) }
@@ -134,6 +144,10 @@ class IconWorkbenchViewModel(
             }.fold(
                 onSuccess = { result: IconProcessingResult ->
                     val warning = result.warning.valueOrNull()
+                    AppLogger.i(
+                        "WORKBENCH",
+                        "生成 512 完成 durationMs=${result.durationMs} warning=$warning",
+                    )
                     _uiState.update {
                         it.copy(
                             scaled = result.scaled,
@@ -153,6 +167,7 @@ class IconWorkbenchViewModel(
                     } else {
                         AppError.ImageDecode(throwable.message ?: "图标处理失败")
                     }
+                    AppLogger.e("WORKBENCH", "生成 512 失败 error=$error", throwable)
                     _uiState.update { it.copy(isProcessing = false, error = error) }
                 },
             )
@@ -187,6 +202,7 @@ class IconWorkbenchViewModel(
     fun traceSvg(): Job? {
         val state = _uiState.value
         val image = state.enhanced ?: state.original ?: return null
+        AppLogger.i("WORKBENCH", "SVG 描摹开始 params=${state.svgParams}")
         traceJob?.cancel()
         traceJob = viewModelScope.launch(Dispatchers.Default) {
             _uiState.update { it.copy(isTracing = true, error = null) }
@@ -195,6 +211,10 @@ class IconWorkbenchViewModel(
                     val activeJob = coroutineContext[Job] ?: traceJob
                     repository.traceSvg(image, state.svgParams) { activeJob?.isActive != false }
                 }
+                AppLogger.i(
+                    "WORKBENCH",
+                    "SVG 描摹完成 paths=${result.pathCount} colors=${result.colorCount}",
+                )
                 _uiState.update {
                     it.copy(
                         isTracing = false,
@@ -204,14 +224,18 @@ class IconWorkbenchViewModel(
                     )
                 }
             } catch (e: TimeoutCancellationException) {
+                AppLogger.e("WORKBENCH", "SVG 描摹超时 params=${state.svgParams}", e)
                 _uiState.update {
                     it.copy(isTracing = false, error = AppError.EncodeFailed(AppError.SVG_TIMEOUT_MESSAGE))
                 }
             } catch (e: CancellationException) {
+                AppLogger.d("WORKBENCH", "SVG 描摹已取消")
                 _uiState.update { it.copy(isTracing = false) }
             } catch (e: AppError) {
+                AppLogger.e("WORKBENCH", "SVG 描摹失败 error=$e", e)
                 _uiState.update { it.copy(isTracing = false, error = e) }
             } catch (e: Exception) {
+                AppLogger.e("WORKBENCH", "SVG 转换失败", e)
                 _uiState.update { it.copy(isTracing = false, error = AppError.EncodeFailed("SVG 转换失败")) }
             }
         }
@@ -246,7 +270,9 @@ class IconWorkbenchViewModel(
                 throw throwable as? AppError ?: AppError.EncodeFailed(throwable.message ?: "编码失败")
             }
         }
-        return ExportRequest("$baseName.${format.ext}", format, bytes, target)
+        val request = ExportRequest("$baseName.${format.ext}", format, bytes, target)
+        AppLogger.i("WORKBENCH", "准备导出图标 format=$format target=$target bytes=${bytes.size} fileName=${request.fileName}")
+        return request
     }
 
     fun clearError() {

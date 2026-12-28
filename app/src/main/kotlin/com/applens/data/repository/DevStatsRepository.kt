@@ -1,6 +1,7 @@
 package com.applens.data.repository
 
 import android.content.Context
+import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -46,7 +47,9 @@ object DevStatsRepository {
             context.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { reader ->
                 json.decodeFromString<DevStats>(reader.readText())
             }
-        }.getOrDefault(DevStats())
+        }.onSuccess { AppLogger.i("SUPPORT", "加载本地公开开发数据成功 generatedAt=${it.generated_at} lines=${it.code.main.lines}") }
+            .onFailure { AppLogger.e("SUPPORT", "加载本地公开开发数据失败", it) }
+            .getOrDefault(DevStats())
     }
 
     /** 只读拉取远端最新公开数据；网络异常 / 超时 / 解析失败一律返回 null，由调用方保留本地数据。 */
@@ -60,7 +63,10 @@ object DevStatsRepository {
                 useCaches = false
                 setRequestProperty("Accept", "application/json")
             }
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                AppLogger.w("SUPPORT", "拉取远端公开开发数据 HTTP ${connection.responseCode}")
+                return@withContext null
+            }
             val text = connection.inputStream.use { stream ->
                 // 先累积原始字节再一次性按 UTF-8 解码，避免多字节中文字符跨 8KB 分片边界被截断
                 val buffer = java.io.ByteArrayOutputStream()
@@ -75,8 +81,12 @@ object DevStatsRepository {
                 }
                 buffer.toString(Charsets.UTF_8.name())
             }
-            runCatching { json.decodeFromString<DevStats>(text) }.getOrNull()
-        } catch (_: Exception) {
+            runCatching { json.decodeFromString<DevStats>(text) }
+                .onSuccess { AppLogger.i("SUPPORT", "拉取远端公开开发数据成功 generatedAt=${it.generated_at}") }
+                .onFailure { AppLogger.e("SUPPORT", "解析远端公开开发数据失败", it) }
+                .getOrNull()
+        } catch (e: Exception) {
+            AppLogger.e("SUPPORT", "拉取远端公开开发数据失败", e)
             null
         } finally {
             connection?.disconnect()

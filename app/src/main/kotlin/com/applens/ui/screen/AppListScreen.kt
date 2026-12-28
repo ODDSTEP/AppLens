@@ -84,6 +84,7 @@ import com.applens.ui.components.rememberCopyText
 import com.applens.ui.components.verticalStripeBackground
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
+import com.applens.util.AppLogger
 import com.applens.util.PermissionHelper
 import com.applens.viewmodel.AppListUiState
 import com.applens.viewmodel.AppListViewModel
@@ -117,6 +118,7 @@ fun AppListScreen(
     }
 
     fun requestArchiveAccess() {
+        AppLogger.i("APP_LIST_UI", "请求安装包扫描权限 sdk=${Build.VERSION.SDK_INT}")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             focusManager.clearFocus()
             PermissionHelper.openAllFilesAccessSettings(context)
@@ -412,7 +414,10 @@ private fun LazyListScope.installedLazySection(
                 app = app,
                 sortKey = state.sortKey,
                 position = groupPositionOf(index, apps.size),
-                onClick = { onOpenDetail(app.packageName, null) },
+                onClick = {
+                    AppLogger.i("APP_LIST_UI", "点击已安装应用打开详情 packageName=${app.packageName}")
+                    onOpenDetail(app.packageName, null)
+                },
                 // R7-A：应用洞察只做查看信息，长按仅复制包名（不再有跳工作台入口）
                 onLongClick = { onCopyText(app.packageName) },
             )
@@ -587,7 +592,10 @@ private fun LazyListScope.archiveLazySection(
             sortKey = state.sortKey,
             position = groupPositionOf(index, archives.size),
             viewModel = viewModel,
-            onClick = { onOpenDetail(item.packageName, item.apkPath) },
+            onClick = {
+                AppLogger.i("APP_LIST_UI", "点击安装包打开详情 packageName=${item.packageName} apkPath=${item.apkPath}")
+                onOpenDetail(item.packageName, item.apkPath)
+            },
             onLongClick = { onCopyText(item.apkPath) },
         )
     }

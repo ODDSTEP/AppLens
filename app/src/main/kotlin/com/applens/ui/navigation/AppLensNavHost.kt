@@ -45,8 +45,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.applens.R
+import com.applens.data.repository.AndroidApkExtractRepository
 import com.applens.data.repository.AndroidAppInfoRepository
 import com.applens.data.repository.AndroidExportRepository
+import com.applens.data.repository.ApkExtractRepository
 import com.applens.data.repository.AndroidIconWorkbenchRepository
 import com.applens.data.repository.DataStoreSettingsRepository
 import com.applens.data.repository.ExportRepository
@@ -84,8 +86,10 @@ import com.applens.ui.theme.SmartisanTheme
 import com.applens.update.UpdateViewModel
 import com.applens.viewmodel.AppDetailViewModel
 import com.applens.viewmodel.AppListViewModel
+import com.applens.viewmodel.CrashExportResult
 import com.applens.viewmodel.IconWorkbenchViewModel
 import com.applens.viewmodel.SettingsViewModel
+import com.applens.util.AppLogger
 import kotlinx.coroutines.launch
 import com.applens.ui.components.SmartisanText
 
@@ -101,6 +105,7 @@ private class AppRepositories(application: Application) {
     )
     val workbench = AndroidIconWorkbenchRepository(iconExtractor)
     val export: ExportRepository = AndroidExportRepository(application)
+    val apkExtract: ApkExtractRepository = AndroidApkExtractRepository(application)
     val settings: SettingsRepository = DataStoreSettingsRepository(application)
 }
 
@@ -124,7 +129,9 @@ fun AppLensRoot() {
         factory = factoryOf { AppListViewModel(repositories.appInfo, repositories.settings, application) }
     )
     val detailVm = viewModel<AppDetailViewModel>(
-        factory = factoryOf { AppDetailViewModel(repositories.appInfo, repositories.export) }
+        factory = factoryOf {
+            AppDetailViewModel(repositories.appInfo, repositories.export, repositories.apkExtract)
+        }
     )
     val workbenchVm = viewModel<IconWorkbenchViewModel>(
         factory = factoryOf { IconWorkbenchViewModel(repositories.workbench) }
@@ -191,6 +198,7 @@ private fun AppLensNavHost(
     // 路由变化（切 tab / 进详情）时收起可能残留的长按气泡
     // R8：离开工作台 Tab（切到应用洞察/设置）时清空工作台已选应用，再切回显示选择器
     LaunchedEffect(route) {
+        AppLogger.i("NAV", "路由变化 route=$route")
         hintController?.hide()
         if (route != "workbench") workbenchViewModel.onLeaveTab()
     }
@@ -213,10 +221,12 @@ private fun AppLensNavHost(
         } else {
             "detail/$packageName?apk=${Uri.encode(apkPath)}"
         }
+        AppLogger.i("NAV", "打开详情页 packageName=$packageName apkPath=$apkPath")
         navController.navigate(route)
     }
 
     fun switchTab(target: String) {
+        AppLogger.i("NAV", "切换底部 Tab target=$target current=$route")
         hintController?.hide()
         val safeTarget = when (target) {
             "workbench" -> "workbench"
@@ -259,7 +269,10 @@ private fun AppLensNavHost(
                     viewModel = listViewModel,
                     onOpenDetail = { pkg, apkPath -> openDetail(pkg, apkPath) },
                     onToggleTheme = settingsViewModel::toggleTheme,
-                    onHelp = { showHelp = true },
+                    onHelp = {
+                        AppLogger.i("NAV", "打开帮助弹窗")
+                        showHelp = true
+                    },
                     isDark = isDark,
                 )
             }
@@ -357,7 +370,10 @@ private fun AppLensNavHost(
     }
     }
 
-    SmartisanAnimatedSheet(visible = showHelp, onDismiss = { showHelp = false }) {
+    SmartisanAnimatedSheet(visible = showHelp, onDismiss = {
+        AppLogger.d("NAV", "关闭帮助弹窗")
+        showHelp = false
+    }) {
         SmartisanText(
             text = stringResource(R.string.help_title),
             style = TextStyle(fontSize = 17.sp, color = tokens.textEmphasis),
@@ -402,7 +418,19 @@ private fun AppLensNavHost(
                 copyToast?.show(context.getString(R.string.copy_toast_format, context.getString(R.string.crash_copy)))
             }
         },
-        onExport = { scope.launch { settingsViewModel.exportCrashLog() } },
+        onExport = {
+            AppLogger.i("CRASH_UI", "点击崩溃提示弹窗导出运行日志")
+            scope.launch {
+                when (val result = settingsViewModel.exportCrashLog()) {
+                    is CrashExportResult.Success ->
+                        copyToast?.show(context.getString(R.string.log_export_success, result.fileName))
+                    is CrashExportResult.Failed ->
+                        copyToast?.show(context.getString(R.string.log_export_failed, result.reason))
+                    CrashExportResult.NoLog ->
+                        copyToast?.show(context.getString(R.string.log_no_content))
+                }
+            }
+        },
         onEnter = { settingsViewModel.dismissCrashLog() },
     )
 }

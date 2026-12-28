@@ -13,6 +13,7 @@ import com.applens.core.model.valueOrNull
 import com.applens.data.repository.AppInfoRepository
 import com.applens.data.repository.SettingsRepository
 import com.applens.data.source.ArchiveSummary
+import com.applens.util.AppLogger
 import com.applens.util.PermissionHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,8 +113,10 @@ class AppListViewModel(
     private var scanJob: Job? = null
 
     init {
+        val hasAllFiles = PermissionHelper.hasAllFilesAccess(appContext)
+        AppLogger.i("APP_LIST", "init hasAllFilesAccess=$hasAllFiles")
         _uiState.value = AppListUiState(
-            archivePermissionGranted = PermissionHelper.hasAllFilesAccess(appContext)
+            archivePermissionGranted = hasAllFiles
         )
         viewModelScope.launch {
             val restoredFilter = runCatching { settingsRepository.appFilter.first() }.getOrDefault(AppFilter.ALL)
@@ -130,11 +133,19 @@ class AppListViewModel(
     fun load() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+            val started = System.currentTimeMillis()
             runCatching {
                 withContext(Dispatchers.IO) { repository.getInstalledApps().first() }
             }.fold(
-                onSuccess = { apps -> _uiState.update { it.copy(installedApps = apps) } },
+                onSuccess = { apps ->
+                    AppLogger.i(
+                        "APP_LIST",
+                        "加载已安装应用完成 count=${apps.size} durationMs=${System.currentTimeMillis() - started}",
+                    )
+                    _uiState.update { it.copy(installedApps = apps) }
+                },
                 onFailure = { error ->
+                    AppLogger.e("APP_LIST", "加载已安装应用失败 durationMs=${System.currentTimeMillis() - started}", error)
                     _uiState.update { it.copy(error = AppError.DataRead(error.message ?: "应用列表加载失败")) }
                 },
             )
@@ -147,12 +158,14 @@ class AppListViewModel(
     }
 
     fun setFilter(value: AppFilter) {
+        AppLogger.i("APP_LIST", "切换筛选 filter=$value")
         _uiState.update { it.copy(filter = value, sortOpen = false, importNotice = null) }
         viewModelScope.launch { runCatching { settingsRepository.setAppFilter(value) } }
     }
 
     fun toggleSortOpen() {
         _uiState.update { it.copy(sortOpen = !it.sortOpen) }
+        AppLogger.d("APP_LIST", "切换排序浮层 open=${_uiState.value.sortOpen}")
     }
 
     fun dismissSort() {
@@ -167,6 +180,7 @@ class AppListViewModel(
         } else {
             AppSorting.defaultAscending(safeKey)
         }
+        AppLogger.i("APP_LIST", "更改排序 sortKey=$safeKey ascending=$nextAscending")
         _uiState.update { it.copy(sortKey = safeKey, sortAscending = nextAscending) }
         viewModelScope.launch {
             runCatching {
@@ -179,6 +193,7 @@ class AppListViewModel(
     /** 进入「安装包」页或从系统权限页返回：重新判权限并触发扫描。 */
     fun onArchiveTabEntered() {
         val granted = PermissionHelper.hasAllFilesAccess(appContext)
+        AppLogger.i("APP_LIST", "进入安装包页/从权限页返回 hasAllFilesAccess=$granted")
         _uiState.update { it.copy(archivePermissionGranted = granted) }
         scanArchives(includeExternal = granted)
     }
@@ -204,15 +219,23 @@ class AppListViewModel(
 
     private fun scanArchives(includeExternal: Boolean) {
         if (scanJob?.isActive == true) return
+        val started = System.currentTimeMillis()
+        AppLogger.i("APP_LIST", "安装包扫描开始 includeExternal=$includeExternal")
         scanJob = viewModelScope.launch {
             _uiState.update { it.copy(archiveScanning = true, archiveMessage = null) }
             val result = runCatching {
                 withContext(Dispatchers.IO) { repository.scanArchives(includeExternal) }
-            }.getOrNull()
+            }.onFailure { AppLogger.e("APP_LIST", "安装包扫描异常", it) }.getOrNull()
             _uiState.update { state ->
                 if (result == null) {
+                    AppLogger.w("APP_LIST", "安装包扫描无结果 durationMs=${System.currentTimeMillis() - started}")
                     state.copy(archiveScanning = false, archiveScanned = true)
                 } else {
+                    AppLogger.i(
+                        "APP_LIST",
+                        "安装包扫描结束 hits=${result.items.size} skipped=${result.skippedFiles} " +
+                            "truncated=${result.truncated} durationMs=${System.currentTimeMillis() - started}",
+                    )
                     val notice = if (result.skippedFiles > 0 || result.truncated) {
                         ArchiveNotice(skippedCount = result.skippedFiles, truncated = result.truncated)
                     } else {
@@ -240,6 +263,7 @@ class AppListViewModel(
             val imported = results.count { it?.imported == true }
             val skipped = results.size - imported
             val granted = PermissionHelper.hasAllFilesAccess(appContext)
+            AppLogger.i("APP_LIST", "手动导入安装包 uris=${uris.size} imported=$imported skipped=$skipped")
             _uiState.update {
                 it.copy(
                     isImporting = false,

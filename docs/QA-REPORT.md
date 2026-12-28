@@ -10,7 +10,7 @@
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
 > **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests），§18 为 **R10** 记录（v1.2.3 图标二改：主体 92% + 光晕满幅平滑淡出，版本仍 1.2.3 build 13，59+2 tests），§19 为 **R11** 记录（v1.2.3 功能轮：图标换用户确认的 98% 主体 + 含光晕 100%，顶/底栏 14dp 阴影改锤子音乐 9-patch 实测剖面，版本仍 1.2.3 build 13，61 tests）。§17 的结论已被 §18 复检覆盖、§18 的图标几何结论已被 §19 覆盖：**§19「R11 终验」结论（路由 `Engineer`，仅 `CHANGELOG.md:7` 一处过时数值文案；代码/资源/APK 全部通过）已被 §20 覆盖。**
-> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。
+> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。§25 为 **R16 终验**（v1.2.5 build 15 新增「提取 APK 并保存」，66 tests；最终路由 `NoOne`）：**最新结论以 §25 为准**（§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§26 为 **R16 补验**（O-1 分包数量口径统一，版本仍 1.2.5 build 15，67 tests；最终路由 `NoOne`）：**最新结论以 §26 为准**（§25 的其余功能/工程/文档/图标结论仍有效）。§27 为 **R17 终验**（v1.2.6 build 16：修复「提取 APK」点了没反应/无提示/找不到文件 + 崩溃日志升级为实时详细运行日志与设置二级页开关，79 tests；最终路由 `NoOne`）：**最新结论以 §27 为准**（§26 的分包口径、§25 的写盘/ZIP 口径、§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§28 为 **R17 补验**（§27 O-1/O-2 补丁：MediaStore `IS_PENDING=0` 更新返回 0 即抛异常触发直写兜底、`settings_log_note` 去重，版本仍 1.2.6 build 16，79 tests；最终路由 `NoOne`）：**最新结论以 §28 为准**（§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§29 为 **R17 三次补验**（提取成功浮窗区分 APK / ZIP 并显示真实保存位置：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor` 纯函数、成功文案改「已提取 APK：…（已保存到 …）」/「已提取压缩包 ZIP（含 N 个分包）：…（已保存到 …）」、成功日志补 `isZip`/`savedLocation`/`strategy`，版本仍 1.2.6 build 16，80 tests；最终路由 `NoOne`）：**最新结论以 §29 为准**（§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/文档/图标结论仍有效）。
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -2715,3 +2715,257 @@ V0 等比版在 r=244..254 仍为 161.5→116.3，final 自此平滑单调收敛
 - **O-3**：真机/模拟器不可用，运行时桌面图标实际渲染未实测（同 §21–§23，非阻塞）。
 
 **R15 终验智能路由：`NoOne`。** 衔接带 r=228..252 alpha 严格单调不增（0 处反冲、旧版 138.700→150.674 凹陷已消失）、直通色 R 鼓包由 +14.65/255 降至 0、带外 r≤228 / r≥259 逐像素 0/255 差异、白/黑/棋盘格 6× 放大无空隙/细亮边/硬边/环线、四角四边 α=0 与四类异常像素全 0、512/2048 与 10 张 mipmap/APK 逐字节一致、62/62 单测与 APK 10,124,422 B / `ae6402c4…2a7ad` 可复现、v2 签名有效、1.2.4(14) 不升版、文档追加不删旧内容均通过；无需返工，无 Known Issues。
+
+---
+
+## 25. §25 R16 终验（v1.2.5 新增「提取 APK 并保存」）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 「应用洞察」**1.2.5（versionCode 15）** 新增「提取 APK 并保存」：新增 `ApkExtractRepository.kt`（接口 + Android 实现 + 纯 JVM `ApkExtractFiles`）与 `ApkExtractRepositoryTest.kt`（4 项），修改 `AppDetailViewModel.kt`、`AppDetailScreen.kt`、`AppLensNavHost.kt`、`strings.xml`、`app/build.gradle.kts`、`VersionHighlights.kt`、`CHANGELOG.md`、`README.md`；工程师自述 66/66 单测、APK 10,142,974 B / `de4a6cac…6c54`、badging 1.2.5(15) |
+| 轮次 | 独立终验 1 轮；逐项代码审查 + 全量 `--rerun-tasks` 重建 + 产物/文档/图标逐字节实测，不采信工程师表格 |
+| 约束 | 未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties`（仅 `sdk.dir=/tmp/android-sdk`）已删；本轮仅追加本报告与顶部版本指针 |
+| **最终路由** | **`NoOne`** — 需求逐项代码审查、UI/DI/消息链路、66/66 单测、APK 字节一致性与签名、文档只追加、图标未回归全部通过；3 项非阻塞观察（O-1/O-2/O-3） |
+
+### 25.1 代码审查（`ApkExtractRepository.kt` 逐项核对）
+
+| 核对点 | 实测证据 | 结论 |
+|---|---|---|
+| API≥29 MediaStore | `ApkExtractRepository.kt:234-269`：`Build.VERSION.SDK_INT >= Q` → `writeViaMediaStore`；`ContentValues` 写 `DISPLAY_NAME`、`MIME_TYPE`、`RELATIVE_PATH="${Environment.DIRECTORY_DOWNLOADS}/AppLens/"`（即 `Download/AppLens/`）、`IS_PENDING=1`，`MediaStore.Downloads.EXTERNAL_CONTENT_URI`；写入成功后 `values.clear()` + `IS_PENDING=0` + `contentResolver.update` | 通过 |
+| API 26–28 公共目录 + MediaScanner | `ApkExtractRepository.kt:271-309`：`Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)/AppLens`，`uniqueFile` 避重名；写完 `MediaScannerConnection.scanFile`；公共目录不可写时回退 `getExternalFilesDir(DIRECTORY_DOWNLOADS)/AppLens` 并同样扫描 | 通过 |
+| 流式复制 / ZIP 打包 | `ApkExtractRepository.kt:41,94-105,182-198`：`BUFFER_SIZE = 64 * 1024`，`copyStream` 循环读写 64KB 缓冲；无分包 `FileInputStream(...).use` → `copyStream(input, output)` 直接写 `.apk`；有分包 `ZipOutputStream` 逐条 `putNextEntry(ZipEntry(source.entryName))` 写 `base.apk`、`split-1.apk`… 并 `closeEntry()`/`finish()`，无整包读入内存；`CountingOutputStream` 精确统计写入字节 | 通过 |
+| 源文件校验与失败清理 | `ApkExtractRepository.kt:141-173,209-227`：先校验全部源 `isFile && canRead() && length() > 0` 且路径非私有目录、以 `.apk` 结尾，**全部通过后才创建目标**；MediaStore 异常 `finally` 中 `completed=false` → `contentResolver.delete(uri)`；legacy 异常 `finally` 中 `file.delete()`；不留 0 字节/半成品 | 通过 |
+| 文件名清洗 / 重名 | `ApkExtractRepository.kt:43-92`：`ILLEGAL_CHARS` 过滤 `/\?%*:|"<>` 与控制字符为 `_`，折叠下划线、去首尾 `_`/`.`/空白，分段限长 40/96/24 且基础名 ≤120，空则回落 `APK`；`uniqueFile` 同名追加 `-1`/`-2`；MediaStore 侧由系统自动避重名 | 通过 |
+| 公开路径 / 私有目录 / IO 线程 | `ApkExtractRepository.kt:138-139,208-227`：`withContext(Dispatchers.IO)`；`validateSource` 拒绝 `/data/data/`、`/data/user/0/`、`/data/user_de/0/` 与非 `.apk`，仅读 `PackageManager` 的 `sourceDir`/`splitSourceDirs` 或安装包路径；`AppDetailViewModel.kt:79` 亦显式 `Dispatchers.IO`；无网络权限/调用 | 通过 |
+| 安装包详情页分支 | `ApkExtractRepository.kt:143-153`：`apkPath` 非空时直接 `validateSource(archivePath)` 并复制该 `.apk`，**不调用 `pm.getApplicationInfo`**；`AppDetailViewModel.kt:48,85` 由 `load(packageName, apkPath)` 记录 `currentApkPath` 传入 | 通过 |
+
+### 25.2 UI、状态与 DI 装配
+
+| 项 | 实测证据 | 结论 |
+|---|---|---|
+| 操作浮层入口与位置 | `AppDetailScreen.kt:111,195-243`：顶栏 `onAction` 打开 `SmartisanAnimatedSheet`；JSON/TXT 一行下方有 Split 提示（`223-231`，取 `info.data.splits.size`，与 `PackageDataSource.kt:144` 的 `splitSourceDirs` 一致）、8dp 间距后整宽 `SECONDARY`「提取 APK」按钮（`233-241`），点击 `viewModel.exportApk(context)` 且 `showExportSheet = false` | 通过 |
+| 成功 / 失败提示 | `AppDetailScreen.kt:89-94,127-134`：`state.message` 显示 2500ms 后 `consumeMessage()`；`AppDetailViewModel.kt:74-105` 成功按 `isZip` 选 `detail_apk_extract_success`（`strings.xml:139`，含文件名与条目数）或 `detail_apk_extract_success_single`（`:140`），失败用 `detail_apk_extract_failed`（`:141`，带异常原因，不吞错）；`strings.xml:138,142` 按钮与 Split 提示文案齐备 | 通过 |
+| DI 装配 | `AppLensNavHost.kt:106,129-132`：`AppRepositories.apkExtract = AndroidApkExtractRepository(application)` 注入 `AppDetailViewModel(appInfo, export, apkExtract)` | 通过 |
+
+### 25.3 单测质量与工程回归
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks`（结束删 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 单测质量 | `ApkExtractRepositoryTest.kt:18-88` 4 项均实打实断言：`sanitizeSegment` 过滤全 10 类非法字符+控制字符且限长/空值；`baseName` 三段拼接与非法应用名回落；`splitEntryNames` 唯一且含 `base.apk`；`uniqueFile` 重名 `-1` + `copyStream` 写 `2*64KB+17` 字节并以 `ZipFile` 逐条目回读校验字节完全相同（非空壳） | 通过 |
+| 构建 / 单测 | **BUILD SUCCESSFUL in 40s，49 tasks executed**（全量 `--rerun-tasks`）；XML 汇总 **66/66 通过，0 failures / 0 errors / 0 skipped**（`:core` 59 + `:app` 7，新增 `ApkExtractRepositoryTest` 4/4、`VersionHighlightsContractTest` 2/2、`DevStatsRepositoryParseTest` 1/1）；2 条既有非阻塞警告 | 通过 |
+| APK 与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,142,974 B**、SHA-256 **`de4a6cac56ce128198cf7c2d37c9f757b3b05174ac20fd09ac1ecd3371f56c54`**，`cmp` 逐字节一致，与工程师自述完全一致且独立 clean 重建可复现 | 通过 |
+| badging / 签名 / 压缩包 | `aapt2 dump badging`：`com.applens` **versionCode='15' versionName='1.2.5'**（minSdk 26 / targetSdk 35）；`apksigner verify --verbose`：**Verifies，v2=true**（v1/v3/v3.1/v4=false，1 signer）；`unzip -t` **153 条目**（含 `res/mipmap-anydpi-v26/ic_launcher.xml`）无错 | 通过 |
+| 图标未回归 | `docs/icon-512.png` = 264,688 B / SHA-256 **`b045eda463de87af02fd2602fc304efefbee486f3b0e659db9917866ee4b1e34`**（仍为 §24 衔接修复版 `b045eda4…e34`）；仓库 10 张 mipmap 与 APK `res/mipmap-<density>-v4/*.png` **10/10 逐字节一致** | 通过 |
+
+### 25.4 文档与只追加纪律
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| CHANGELOG 严格只追加 | `git show HEAD:CHANGELOG.md` 与当前文件比对：`git diff -- CHANGELOG.md` 仅 **+6 行 / −0 行**，在纪律说明之后、`## 1.2.4` 之前仅插入新 `## 1.2.5 — 2026-12-28` 节（3 条），1.2.4 及历史补录旧条目一字未改 | 通过 |
+| README 纯追加 | `git diff -- README.md` 仅 **+9 行 / −0 行**：功能列表新增 1 行 + 文末追加「## 1.2.5 新增：提取 APK 并保存」节 | 通过 |
+| 版本一致性 | `VersionHighlights.kt:9` `version = "1.2.5"`（与 `app/build.gradle.kts` `versionName = "1.2.5"` / `BuildConfig.VERSION_NAME` 一致，`VersionHighlightsContractTest.versionMatchesBuildConfig` 通过）；`buildDate = "2026-12-28"`，`changes`/`acceptance` 已同步本版 | 通过 |
+| QA-REPORT 与范围 | 本轮前 `docs/QA-REPORT.md` 未提前改动；构建后 `git status --short` 为 8 M + 2 ??（本轮交付范围 + 本报告自追加），`local.properties` 已删，0 临时文件；未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌 | 通过 |
+
+### 25.5 观察项与最终判定
+
+**观察项（P3，非阻塞，不判 Engineer）**
+- **O-1（提示文案口径）**：`AppDetailViewModel.kt:92` 将 `result.entryCount`（`ApkExtractRepository.kt:203` 为 `namedSources.size` = `base.apk` + 分包数）填入 `strings.xml:139` 的「含 %2$d 个分包」。若应用有 2 个 Split，浮层提示「检测到 2 个 Split APK」（`AppDetailScreen.kt:227`），成功提示却为「含 3 个分包」，即把 `base.apk` 计入了「分包」。ZIP 内容与条目数本身正确，仅文案可将 `entryCount` 改为 `entryCount - 1`（或文案改为「含 N 个 APK 文件」）。
+- **O-2（单测覆盖边界）**：4 项 JVM 单测未覆盖 `validateSource`（`ApkExtractRepository.kt:209-227`）的私有目录/非 `.apk`/不可读拒绝分支，也未直接跑 Android 实现的 MediaStore 与 legacy 写盘路径（需 Robolectric 或真机）；上述逻辑已逐行静态核对符合需求，属测试覆盖缺口而非实现缺陷。
+- **O-3**：无真机/模拟器，运行时 MediaStore 落盘、文件管理器可见性、Split 应用 ZIP 解压安装与浮层视觉未实测（同 §21–§24，非阻塞）。
+
+**R16 终验智能路由：`NoOne`。** `ApkExtractRepository.kt` 的 MediaStore/legacy 双路径、64KB 流式复制与 ZIP 打包、源文件先校验与异常清理、文件名清洗/避重名、公开 APK 路径限制与 IO 调度、安装包详情页免 PackageManager 分支全部符合需求；UI/DI/消息链路、4 项真实单测与 66/66 全量复跑、APK 10,142,974 B / `de4a6cac…6c54` 逐字节可复现与 v2 签名、badging 1.2.5(15)、CHANGELOG/README 零删除纯追加、`VersionHighlights.version` 一致、`docs/icon-512.png` `b045eda4…e34` 与 10 张 mipmap 未回归均通过；无需返工，无 Known Issues。
+
+---
+
+## 26. §26 R16 补验（O-1 分包数量口径统一）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | §25 O-1（P3 提示文案口径）修复：版本仍 **1.2.5（versionCode 15）**，仅 3 处改动 |
+| 轮次 | 轻量复核 1 轮（改动范围 + 单测/构建/APK 复现 + 文档零删除），不重复 §25 已通过的图标与资源检查 |
+| 约束 | 未改产品代码/资源、未 commit/push、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties` 已删；本轮仅追加本报告与顶部版本指针 |
+| **最终路由** | **`NoOne`** — O-1 已关闭，67/67 单测、APK 字节与哈希、badging、v2 签名、CHANGELOG 旧条目零改均通过 |
+
+### 26.1 改动范围与口径核对
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 仅 3 处改动 | ① `ApkExtractRepository.kt:30-40`：`ApkExtractResult` 新增派生属性 `val splitCount: Int get() = (entryCount - 1).coerceAtLeast(0)`；② `AppDetailViewModel.kt:92`：`detail_apk_extract_success` 实参由 `result.entryCount` 改为 `result.splitCount`；③ `ApkExtractRepositoryTest.kt:50-54`：新增 `splitCountExcludesBaseApk`（`entryCount=1→0`、`3→2`）。其余 §25 已验文件无新增改动 | 通过 |
+| 文案同口径 | `strings.xml:139`「已提取：%1$s（含 %2$d 个分包）」现填真实分包数，与 `strings.xml:142`「检测到 %1$d 个 Split APK」（`AppDetailScreen.kt:223-231` 取 `info.data.splits.size`）及 ZIP 内 `base.apk` + `split-1.apk`… 结构一致（2 个 Split → 提示「含 2 个分包」）；`coerceAtLeast(0)` 防止异常 `entryCount` 出现负数 | 通过 |
+
+### 26.2 构建、产物与文档复现
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon`（结束删 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 / 单测 | **BUILD SUCCESSFUL in 9s，49 tasks executed**；XML 汇总 **67/67 通过，0 failures / 0 errors / 0 skipped**（`:core` 59 + `:app` 8，`ApkExtractRepositoryTest` 5/5） | 通过 |
+| APK 与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,142,974 B**、SHA-256 **`1e94c89b0ea71d9b9b39f5c008500e3d72349a2f4a82c45cb5a49b24126bed94`**，`cmp` 逐字节一致，与工程师自述完全一致 | 通过 |
+| badging / 签名 | `aapt2 dump badging`：`com.applens` **versionCode='15' versionName='1.2.5'**；`apksigner verify --verbose`：**Verifies，v2=true**（1 signer） | 通过 |
+| CHANGELOG / 范围 | `git diff -- CHANGELOG.md` 相对 HEAD 仍 **+6 / −0**（旧条目零改）；`git status --short` 为 8 M + 2 ??（本轮交付 + 本报告自追加），0 临时文件，未 commit/push | 通过 |
+
+### 26.3 结论
+
+§25 O-1 已关闭，§25 剩余 O-2（JVM 单测未覆盖 `validateSource`/Android 写盘分支）与 O-3（无真机运行时实测）仍为非阻塞观察。**R16 补验智能路由：`NoOne`**，无 Known Issues。
+
+---
+
+## 27. §27 R17 终验（v1.2.6：APK 提取修复 + 实时运行日志）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 「应用洞察」**1.2.6（versionCode 16）**：①修复「提取 APK」点了没反应/无提示/找不到文件；②崩溃日志升级为实时详细运行日志 + 设置二级页开关（默认开启）。新增 `AppLogger.kt`、`ApkExtractRepository.kt`（1.2.5 引入，本版补多策略/校验）、`AppLoggerTest.kt`（8 项）、`ApkExtractRepositoryTest.kt`（扩至 9 项），改动 20 个既有源文件与资源；工程师自述 79/79 单测、APK 10,196,218 B / `2416393788668cd068a0752180f88ff6e988fc775bf970c3099a9e3896e8f11a`、badging 1.2.6(16)、CHANGELOG 纯追加 13 行 0 删除 |
+| 轮次 | 独立终验 1 轮；逐项代码审查（UI/VM/Repository/Logger/DI/埋点）+ 非空壳单审 + 全量 `--rerun-tasks` 重建与产物/文档/图标实测，不采信工程师表格 |
+| 约束 | 未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties`（仅 `sdk.dir=/tmp/android-sdk`）已删；本轮仅追加本报告与顶部版本指针 |
+| **最终路由** | **`NoOne`** — 两项需求逐项代码审查、79/79 单测、APK 字节与哈希可复现、badging/v2 签名、文档纯追加与图标未回归全部通过；3 项非阻塞观察（O-1/O-2/O-3） |
+
+### 27.1 APK 提取修复实测表
+
+| 核对点 | 实测证据 | 结论 |
+|---|---|---|
+| 根层浮窗与 4s 自动消失 | `AppDetailScreen.kt:107` 在 `Column` 之前套 `Box(Modifier.fillMaxSize())`，`:186` 于同一根层 Box 末尾调用 `DetailMessageOverlay`（`:275-305`：`Box(fillMaxSize, BottomCenter)` + 180ms alpha 动画 + `CopyToastBottomInset`，无 `pointerInput`/不参与 LazyColumn），故不受 `:138` 的 `LazyColumn` 滚动影响、不拦截触摸；`:97-101` `LaunchedEffect(state.message)` `delay(4000L)` → `viewModel.consumeMessage()`（`:142-144` 清 message 与 `messageIsError`） | 通过 |
+| 点击即显示进行中 / 成功失败文案 | `AppDetailViewModel.kt:98-112` `exportApk` 同步先置 `message = R.string.detail_apk_extracting`（`strings.xml:138`「正在提取 APK…」，`messageIsError=false`）再 `viewModelScope.launch`；`:117-137` 成功按 `result.isZip` 选 `detail_apk_extract_success`（`:139`，用 `result.splitCount` 保持 §26 分包口径）或 `_success_single`（`:140`），失败 `detail_apk_extract_failed`（`:141`「提取 APK 失败：%1$s」）+ `messageIsError=true`（浮窗红底 `Color(0xFFE6B32626)` 粗体、`maxLines=10`、`TextOverflow.Visible` 展示完整原因） | 通过 |
+| 写盘策略顺序与 `openOutputStream` | `ApkExtractRepository.kt:60,67-71,263` `writeStrategyOrder`：API≥29 `[MEDIASTORE, PUBLIC_DOWNLOAD, APP_EXTERNAL]`，API 26–28 `[PUBLIC_DOWNLOAD, APP_EXTERNAL]`；`:316-347` 按序逐策略 try/catch 并记录每步 `AppLogger.i` 与失败堆栈 `AppLogger.e`，全部失败抛带「已尝试 …」+ `lastError.message` 的 `IllegalStateException`；`:395` `context.contentResolver.openOutputStream(uri)` **不带 `"w"`**（注释 :394 说明国产 ROM 兼容），`:383-405` `IS_PENDING=1` → 写流 → `IS_PENDING=0` + `update` | 通过 |
+| MediaScanner / 公共目录 / 兜底 | `ApkExtractRepository.kt:416-432` `hasPublicDownloadWriteAccess`（API≥R `Environment.isExternalStorageManager()`，API 26–28 查 `WRITE_EXTERNAL_STORAGE`）、`publicDownloadDir()`=`Download/AppLens`、`appExternalDownloadDir()`=`getExternalFilesDir(DIRECTORY_DOWNLOADS)/AppLens`（为空回落 `filesDir/Download/AppLens`）；`:485` 直写成功后 `MediaScannerConnection.scanFile(context, ..., arrayOf(mime), null)`；`AndroidManifest.xml:10-12` 补 `WRITE_EXTERNAL_STORAGE` `maxSdkVersion=28` | 通过 |
+| 文件名冲突与失败清理 | `ApkExtractRepository.kt:105-115` `uniqueDisplayName`（MediaStore 侧按已有 `DISPLAY_NAME` 避重名，`:350-372`）、`:153-164` `uniqueFile`（同名追加 `-1/-2`）；`:392,406-411` MediaStore `finally` 中 `!completed` → `contentResolver.delete(uri)` 清 pending；`:480,488-493` 目录写 `finally` 中 `!completed` → `file.delete()` 清半成品；`:336` 0 字节判失败；`:221` 先校验全部源再创建目标 | 通过 |
+| 源校验具体原因 / 不静默吞错 / 安装包透传 | `ApkExtractRepository.kt:80-102` `validateSource` 分别报「路径为空」「位于应用私有目录」「不是 .apk 文件」「不可读：…（exists=…, isFile=…, canRead=…, length=…）」，拒绝 `/data/data/`、`/data/user/0/`、`/data/user_de/0/`（`:62-64,74-77`），放行 `/data/app/.../base.apk` 与 `/system/app/...`；`:309-312` catch 写 `AppLogger.e(TAG, ..., error)` 含完整堆栈后 `throw error`；`AppDetailViewModel.kt:47,50-51,105` `currentApkPath` 在 `load` 记录并透传 `ApkExtractRequest.apkPath`，`:132` 失败再写 `AppLogger.e("DETAIL", ...)` 且浮窗显示原因；`AppLensNavHost.kt:289-295` 路由 `apk` 参数解码后传入 `AppDetailScreen`，`:108,131-134` 注入 `AndroidApkExtractRepository` | 通过 |
+
+### 27.2 实时详细运行日志实测表
+
+| 核对点 | 实测证据 | 结论 |
+|---|---|---|
+| 路径 / 格式 / flush / 滚动 | `AppLogger.kt:24-29` `LOG_DIR="logs"`、`LOG_FILE_NAME="applens-runtime.log"`、`MAX_FILE_BYTES=2MB`、`MAX_FILES=2`、`TAG_CRASH="CRASH"`；`:154-174` `formatEntry` 输出 `yyyy-MM-dd HH:mm:ss.SSS \| LEVEL \| [thread] \| tag \| message`（消息内换行归一）+ `\n` + `throwable.stackTraceToString()`；`:207-221` `FileOutputStream(main, true).use { write; flush() }` 同步立即落盘；`:224-238` 超限删 `.1.log` 并把主文件改名 `.1.log`（最多 2 文件），`:240-250` `readAll` 按 `.1.log` → 主文件时间序拼接；`:36-55` 启动时写分隔行与版本/构建/SDK/机型/`logEnabled` | 通过 |
+| 开关默认 true / 持久化 / 关后停写 | `SettingsRepository.kt:37-39,52,55-58,121-137` `log_enabled`（DataStore 默认 `true`），`setLogEnabled` 写 DataStore 并镜像到 `applens_runtime` SharedPreferences，`readLogEnabledSync` 默认 `true`；`AppLensApplication.kt:28-44` 启动同步读镜像初始化 `AppLogger.initialize`，再 `collect { AppLogger.setEnabled(it) }` 与 DataStore 实时同步；`SettingsViewModel.kt:48-50,72-79` `logEnabled` 默认 `true`，切换先 `AppLogger.setEnabled` 再异步持久化；`AppLogStore.append` `:201` `if (!enabled) return false`、`writeStartupHeader` `:179` 同约束（单测已证） | 通过 |
+| 崩溃 handler 链原 handler 与 E/CRASH | `AppLensApplication.kt:48-62` 保存 `Thread.getDefaultUncaughtExceptionHandler()`，新 handler 内 `AppLogger.e(AppLogger.TAG_CRASH, ..., throwable)` + `writeCrashLog(this, thread, throwable)`（`:86-102` 写 `filesDir/crash/crash-<时间戳>.log` 与下次启动提示路径），最后 `previous?.uncaughtException(thread, throwable)` 不吞崩溃；`SettingsViewModel.kt:52-70,119-132` 合并崩溃摘要与 `AppLogger.readTail(6000)` 供下次启动提示复制 | 通过 |
+| 设置二级页（运行日志）与导出/复制/清空 | `SettingsAboutScreen.kt:68` `SettingsPage.LOG` 替换 `CRASH`，`:97-102` 统计 `entryCount/sizeBytes/lastWriteMillis` 由 `logStatsVersion` 驱动刷新；`:212-256` 传 `onToggleEnabled/onExport/onCopy/onClear`；`:695-763` `LogSubPage` 含 `SettingsSwitchRow`（「实时记录日志」）、统计行（`N 条 · 大小 · 最近写入`）、导出/复制/清空三行与 `settings_log_note` 本地隐私文案；`SettingsViewModel.kt:81-96,138-147` + `AppLogger.kt:102-116`：`exportToDownload` 用 `ExportRepository.exportInfoText` 经 `ExportRepository.kt:93-120` 写入 `Download/AppLens/AppLens-log-<yyyyMMdd-HHmmss>.log`（`text/plain`），复制走 `ClipboardHelper.copy`，清空 `AppLogger.clear()` 删主/滚动文件；`AppLensNavHost.kt:421-431` 崩溃提示弹窗导出按三态 `Success/Failed/NoLog` 显示浮窗；`strings.xml:280-289,296-310` 隐私/帮助/崩溃提示措辞均改为「完整运行日志已记录、仅存本地不自动上传、仅主动导出/复制时离开本应用」 | 通过 |
+| 全链路埋点抽查 | 18 个源文件共 143 处 `AppLogger.` 调用：`ApkExtractRepository.kt` 17 处覆盖请求开始/源校验/每步策略/写盘字节/成功与失败堆栈；`AppListViewModel.kt` 12 处覆盖初始化/已安装加载/筛选排序/安装包扫描与手动导入；`AppDetailViewModel.kt` 10 处 + `AppDetailScreen.kt` 9 处覆盖详情加载、字段不可用统计、JSON/TXT/APK 导出与弹窗/复制；`ExportRepository.kt` 5 处、`SettingsViewModel.kt` 20 处、`SettingsAboutScreen.kt` 11 处、`SupportDeveloperScreen.kt` 3 处、`UpdateChecker.kt` 5 处 + `UpdateViewModel.kt` 7 处 + `UpdateDownloader.kt` 6 处、`IconWorkbenchViewModel.kt` 13 处、`AppLensApplication.kt` 8 处、`AppLensNavHost.kt` 6 处、`DevStatsRepository.kt` 6 处、`CopyToast.kt` 1 处；无令牌打印 | 通过 |
+
+### 27.3 单测质量、构建与产物实测
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon --rerun-tasks`（结束删 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 新增单测非空壳 | `AppLoggerTest.kt:23-168` 8 项真实断言：格式含毫秒/级别/线程/tag/堆栈且消息换行归一、同步写与统计、小阈值 300B 触发滚动保留 2 文件且时间序 7 条完整、开关关闭停写与重开、尾部 UTF-8 修整与清空、启动头受开关约束、异常堆栈不计为多条、非法 maxBytes 返回空；`ApkExtractRepositoryTest.kt:18-172` 9 项覆盖非法字符/长度、baseName、ZIP 条目与 splitCount、64KB 缓冲流式复制 ZIP 回读、SDK 26/28/29/35 策略顺序、私有目录判定、`validateSource` 空/私有/非 .apk/不存在的具体原因与合法 APK 放行、MediaStore 重名避让（较 §26 新增 4 项） | 通过 |
+| 构建 / 单测 | **BUILD SUCCESSFUL in 40s，49 tasks executed**（全量 `--rerun-tasks`）；XML 汇总 **79/79 通过，0 failures / 0 errors / 0 skipped**（`:core` 59 + `:app` 20；新增 `AppLoggerTest` 8/8、`ApkExtractRepositoryTest` 9/9）；2 条既有非阻塞警告（`:app:compileDebugKotlin` `SupportDeveloperScreen.kt:395` 弃用 API、`AppDetailViewModel.kt:87` 冗余 Json 实例） | 通过 |
+| APK 与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,196,218 B**、SHA-256 **`2416393788668cd068a0752180f88ff6e988fc775bf970c3099a9e3896e8f11a`**，`cmp` 逐字节一致，与工程师自述完全一致且独立 clean 重建可复现 | 通过 |
+| badging / 签名 / 压缩包 | `aapt2 dump badging`：`com.applens` **versionCode='16' versionName='1.2.6'**（minSdk 26 / targetSdk 35；含 `WRITE_EXTERNAL_STORAGE maxSdkVersion='28'`）；`apksigner verify --verbose`：**Verifies，v2=true**（v1/v3/v3.1/v4=false，1 signer）；`unzip -t` 无错 | 通过 |
+| 图标未回归 | `docs/icon-512.png` = 264,688 B / SHA-256 **`b045eda463de87af02fd2602fc304efefbee486f3b0e659db9917866ee4b1e34`**（仍为 §24 衔接修复版 `b045eda4…e34`）；仓库 10 张 mipmap PNG 与 APK `res/mipmap-<density>-v4/*.png` **10/10 逐字节一致** | 通过 |
+
+### 27.4 文档与只追加纪律
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| CHANGELOG 严格只追加 | `git diff --numstat -- CHANGELOG.md` = **13 / 0**：仅在纪律说明之后、`## 1.2.5` 之前插入 `## 1.2.6 — 2026-12-28` 节（4 条），1.2.5/1.2.4 及历史补录旧条目一字未改 | 通过 |
+| README 纯追加 | `git diff --numstat -- README.md` = **16 / 0**：功能列表新增「提取 APK」1 行 + 文末追加「## 1.2.6 新增：提取 APK 修复 + 实时详细运行日志」节（4 条），旧内容未删 | 通过 |
+| 版本一致性 | `VersionHighlights.kt:9` `version = "1.2.6"`（与 `app/build.gradle.kts` `versionName="1.2.6"` / `BuildConfig.VERSION_NAME` 一致；`VersionHighlightsContractTest.versionMatchesBuildConfig` 通过），`buildDate = "2026-12-28"`，`changes`/`acceptance` 已同步本版两项改动与验收点 | 通过 |
+| QA-REPORT 与范围 | 本轮前 `docs/QA-REPORT.md` 相对 HEAD 已有 §25/§26 追加（95/1：仅顶部版本指针 1 行改写 + 新增 §25/§26），未提前写入 §27；本轮仅追加 §27 与顶部版本指针，旧章节零删；`git status --short` 为 23 M + 4 ??（本轮交付范围 + 本报告自追加），0 临时文件；未 commit/push、未改产品代码/资源、未碰 `/workspace/AppLens-dev-stats`、未写令牌 | 通过 |
+
+### 27.5 观察项与最终判定
+
+**观察项（P3，非阻塞，不判 Engineer）**
+- **O-1（文案重复）**：`strings.xml:289` `settings_log_note` 与 `:285` `settings_privacy_3` 内「运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用」语义各重复出现一次，且 `settings_log_note` 前句已含「仅供排查问题，不上传」，仅为文案冗余，不影响功能与隐私口径。
+- **O-2（关闭瞬间日志与 MediaStore 返回值边界）**：`SettingsViewModel.kt:73-74` 先 `AppLogger.setEnabled(false)` 再打「设置实时记录日志 enabled=false」，按「关闭后停写」设计该条被抑制；`ApkExtractRepository.kt:403` 对 `contentResolver.update` 仅判 `< 0` 抛错，正常插入的 URI 返回 1，理论 0 行不会触发清理。均为边界设计取舍，非缺陷。
+- **O-3**：无真机/模拟器，国产 ROM 上 MediaStore→公共目录→应用外部目录逐级回退、文件管理器可见性与根层浮窗视觉未实测（同 §21–§26，非阻塞）。
+
+**R17 终验智能路由：`NoOne`。** ①APK 提取：根层浮窗 4s 与进行中/成功/失败完整原因、多策略写盘顺序与 `openOutputStream(uri)` 无 `"w"`、MediaScanner、冲突避让、源校验与异常清理、`currentApkPath` 透传及不静默吞错均通过；②实时日志：格式/flush/2MB 滚动、`log_enabled` 默认 true 且持久化与关后停写、崩溃 handler 链原 handler 与 `E/CRASH`、设置二级页统计/导出/复制/清空/隐私文案与全链路埋点均通过；79/79 单测、APK 10,196,218 B / `2416393788668cd068a0752180f88ff6e988fc775bf970c3099a9e3896e8f11a` 逐字节可复现与 v2 签名、badging 1.2.6(16)、CHANGELOG/README 零删除纯追加、`VersionHighlights.version` 一致、`docs/icon-512.png` `b045eda4…e34` 与 10 张 mipmap 未回归全部通过；无需返工，无 Known Issues。
+
+---
+
+## 28. §28 R17 补验（MediaStore IS_PENDING 零返回触发直写兜底）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | §27 观察项 O-2（MediaStore 返回值边界）与 O-1（文案冗余）补丁；版本仍 **1.2.6（versionCode 16）**，仅 2 处改动 |
+| 轮次 | 轻量复核 1 轮（改动范围核对 + 全量 `clean` 构建/单测/APK 与签名复现 + 文档零删除），不重复 §27 已通过的逐项代码与图标审查 |
+| 约束 | 未改产品代码/资源、未 commit/push、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties` 已删；本轮仅追加本报告与顶部版本指针 |
+| **最终路由** | **`NoOne`** — 改动仅 2 处且符合预期，79/79 单测、APK 10,196,158 B / `7e68b396…7e03b` 一致、badging 1.2.6(16)、v2 签名与 CHANGELOG 旧条目零改均通过 |
+
+### 28.1 改动范围与口径核对
+
+| 项 | 实测证据 | 结论 |
+|---|---|---|
+| 仅 2 处改动 | `find app/src/main -newermt "2026-12-28 09:30:00"` 仅命中 `app/src/main/kotlin/com/applens/data/repository/ApkExtractRepository.kt` 与 `app/src/main/res/values/strings.xml`；其余 §27 已验文件未变 | 通过 |
+| MediaStore `IS_PENDING` 判定 | `ApkExtractRepository.kt:403` 由 `if (updated < 0)` 改为 `if (updated <= 0) throw IllegalStateException("MediaStore 更新 IS_PENDING=0 未生效（updated=$updated），改用直写兜底 uri=$uri")`：返回 0 即抛异常 → `finally`（`:406-411`）在 `!completed` 时 `contentResolver.delete(uri)` 清理 pending → `writeToDownload`（`:338-341`）捕获并记 `E` 堆栈 → 按 `writeStrategyOrder` 回退公共 `Download/AppLens/` 直写 + MediaScanner（或应用外部目录），避免 pending 文件在文件管理器不可见 | 通过 |
+| 隐私文案去重 | `strings.xml:291` `settings_log_note` 改为「记录应用运行关键操作与错误，仅供排查问题；仅存本地，不自动上传，仅在用户主动导出时离开本应用。」，去除 §27 O-1 所指与 `settings_privacy_3`（`:285`）的整句语义重复；`strings.xml` 相对 HEAD 仍 28/15（该行本就是 1.2.6 新增行，改内容不改增删行数） | 通过 |
+
+### 28.2 构建、产物与文档复现
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon`（结束删 `local.properties`）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 / 单测 | **BUILD SUCCESSFUL in 10s，49 tasks**（22 executed, 27 from cache）；XML 汇总 **79/79 通过，0 failures / 0 errors / 0 skipped** | 通过 |
+| APK 与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,196,158 B**、SHA-256 **`7e68b396cad9242a42e3d81a70e2336d9b97781077a7c6b1837e73a002d7e03b`**，`cmp` 逐字节一致，与工程师自述完全一致 | 通过 |
+| badging / 签名 | `aapt2 dump badging`：**versionCode='16' versionName='1.2.6'**（minSdk 26 / targetSdk 35）；`apksigner verify --verbose`：**Verifies，v2=true**（1 signer） | 通过 |
+| 文档与范围 | `git diff --numstat -- CHANGELOG.md` 仍 **13 / 0**（旧条目零改）；`git status --short` 无 `local.properties` 或临时文件；未 commit/push，未改产品代码/资源 | 通过 |
+
+### 28.3 结论
+
+§27 O-1 的文案重复与 O-2 的 MediaStore 零返回边界均已关闭；§27 O-2 中 `SettingsViewModel.kt:73-74`「关闭开关瞬间日志按停写设计被抑制」与 §27 O-3「无真机回退/视觉实测」仍为非阻塞观察。**R17 补验智能路由：`NoOne`**，无 Known Issues。
+
+---
+
+## 29. §29 R17 三次补验（提取成功浮窗区分 APK / ZIP 并显示真实保存位置）
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 用户反馈「1.2.6 提取 APK 成功了，但必须告诉用户提取出的是 APK 还是压缩包」的小修（同版本替换，不升版）：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor`、`strings.xml` 两条成功文案、`AppDetailViewModel.exportApk` 格式化与日志、`VersionHighlights` 验收点 1、`CHANGELOG.md` 追加 1 条、`ApkExtractRepositoryTest` 新增 1 项 |
+| 轮次 | 轻量复核 1 轮（改动范围与口径审查 + 全量 `--rerun-tasks` 单测 + `clean` 构建/APK/签名复现 + 文档零删除），不重复 §27/§28 已通过的其余审查 |
+| 约束 | 未改产品代码/资源/`VersionHighlights`/`CHANGELOG`、未 commit/push、未碰 `/workspace/AppLens-dev-stats`、未写令牌；临时 `local.properties` 已删；本轮仅追加本报告 §29 与顶部版本指针 |
+| **最终路由** | **`NoOne`** — 改动范围与工程师自述一致，文案/纯函数/参数顺序/日志/文档口径全部通过；**80/80** 单测、APK 10,196,222 B / `e1eceea9…e01478` 一致、badging 1.2.6(16)、v2 签名、CHANGELOG 相对上一轮严格 +1 行零删除 |
+
+### 29.1 改动范围核对（不采信自述，按 mtime 反查）
+
+| 项 | 实测证据 | 结论 |
+|---|---|---|
+| 本轮仅 6 个文件变动 | `find app core CHANGELOG.md README.md docs -newermt "2026-12-28 09:40:00" -not -path "*/build/*"` 命中 `ApkExtractRepository.kt`、`VersionHighlights.kt`、`AppDetailViewModel.kt`、`strings.xml`、`ApkExtractRepositoryTest.kt`、`CHANGELOG.md`（均 09:59）；`AppDetailScreen.kt`/`README.md` 为 09:24–09:26 未被触碰 | 通过 |
+| `DetailMessageOverlay` 未改 | `AppDetailScreen.kt:275-306` 仍是 `SmartisanText(maxLines = 10, overflow = TextOverflow.Visible, marquee = false)`，文件 mtime 09:26 早于本轮改动 | 通过 |
+| `splitCount` 仍不含 base | `ApkExtractRepository.kt:48` `(entryCount - 1).coerceAtLeast(0)`；`ApkExtractRepositoryTest.kt:48-51` 断言 `entryCount=1 → 0`、`entryCount=3 → 2`（base.apk + split-1 + split-2） | 通过 |
+
+### 29.2 文案与纯函数口径审查
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 一眼区分 APK / ZIP | `strings.xml:140` `已提取压缩包 ZIP（含 %1$d 个分包）：%2$s（已保存到 %3$s）`、`:141` `已提取 APK：%1$s（已保存到 %2$s）`：成品类型、括号内分包数、文件名、保存位置四项齐全，ZIP 与 APK 首词即可区分，不再出现仅有「已提取：…」的含糊表述 | 通过 |
+| 参数顺序一致 | ZIP 分支 `getString(detail_apk_extract_success, splitCount(Int), displayName(String), savedLocation(String))` ↔ `%1$d / %2$s / %3$s`；单 APK 分支 `getString(detail_apk_extract_success_single, displayName, savedLocation)` ↔ `%1$s / %2$s`；两处调用仅在 `AppDetailViewModel.kt:119-131`，无他处复用 | 通过 |
+| MediaStore / PUBLIC_DOWNLOAD | `savedLocationFor` 对 `MEDIASTORE.label`、`PUBLIC_DOWNLOAD.label` 直接返回常量 `Download/AppLens/`，与 `writeViaMediaStore` 的 `RELATIVE_PATH = "Download/AppLens/"`、`publicDownloadDir() = …/DIRECTORY_DOWNLOADS/AppLens` 实际落盘目录一致（`RELATIVE_PATH` 写入 `:417`、`publicDownloadDir` `:456-457`），对 `content://` uri 不误判为路径 | 通过 |
+| APP_EXTERNAL 外部专属目录 | `file:///storage/emulated/0/Android/data/com.applens/files/Download/AppLens/demo-1.2.6.zip` → `应用专属目录 Android/data/com.applens/files/Download/AppLens/`：按 `/Android/data/` 标记裁掉 `/storage/emulated/0/`（多用户 `emulated/10` 同样成立），与 `appExternalDownloadDir()` 真实路径相符（`:460-463`） | 通过 |
+| APP_EXTERNAL filesDir 兜底 | `file:///data/user/0/com.applens/files/Download/AppLens/demo.apk` → `应用专属目录 /data/user/0/com.applens/files/Download/AppLens/`（无 `Android/data` 标记时原样展示绝对路径，不假称公共 Download）；两分支均不返回 `Download/AppLens/` 常量 | 通过 |
+| 不假称公共 Download | 公共常量仅在 `isPublic` 命中时才出现；`APP_EXTERNAL` 两条路径均带「应用专属目录」前缀，用户不会被引导去容器的公共 Download 找文件 | 通过 |
+| 新增单测非空壳 | `ApkExtractRepositoryTest.kt:57-92` `savedLocationReflectsActualStrategyAndDirectory`：4 条 `savedLocationFor` 断言（MediaStore / PUBLIC_DOWNLOAD / APP_EXTERNAL 外部目录 / APP_EXTERNAL filesDir）+ `savedLocation` 默认可空兼容旧构造 + ZIP 侧 `splitCount=3` 与 `savedLocation` 透传 | 通过 |
+| 浮窗容纳长文案（静态推算） | 浮窗 `fillMaxWidth + 20dp 边距 + 14dp 内边距`，13sp 正文、`softWrap` 默认 `true`（`SmartisanText.kt:31`）、`maxLines = 10`；最长用例（ZIP + 应用专属路径，约 100 字符）在 360dp 宽屏约 5 行，留有余量，不触发截断 | 通过（静态，未真机） |
+| 日志记全 | 仓库成功日志 `:336-337` 含 `displayName/uri/bytes/isZip/strategy/savedLocation/entries`；ViewModel 成功日志 `:132-137` 含 `displayName/bytes/isZip/strategy/savedLocation/message`，与浮窗文案同源，排查时可直接对照 | 通过 |
+
+### 29.3 构建、单测与产物复现
+
+命令：`printf 'sdk.dir=/tmp/android-sdk\n' > local.properties && ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --no-daemon`（结束 `rm -f local.properties`），另加一轮 `./gradlew :core:test :app:testDebugUnitTest --rerun-tasks --no-daemon` 强制重跑（首轮测试任务为 `FROM-CACHE`，不采信缓存计数）。
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| 构建 / 单测 | **BUILD SUCCESSFUL in 10s，49 tasks**（22 executed, 27 from cache）；`--rerun-tasks` **BUILD SUCCESSFUL in 33s，28 tasks 全 executed**；XML 汇总 **80/80 通过，0 failures / 0 errors / 0 skipped**（`:core` 59 + `:app` 21：`ApkExtractRepositoryTest` **10**（较 §27/§28 的 9 增 1）、`AppLoggerTest` 8、`VersionHighlightsContractTest` 2、`DevStatsRepositoryParseTest` 1） | 通过 |
+| APK 与哈希 | 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` 均 **10,196,222 B**、SHA-256 **`e1eceea9d472460d7c62e77516e28683a700ca163198e1c7f24b62d9f2e01478`**，`cmp` 逐字节一致，与工程师自述完全一致且独立 `clean` 重建可复现 | 通过 |
+| badging / 签名 | `aapt2 dump badging`：`com.applens` **versionCode='16' versionName='1.2.6'**（minSdk 26 / targetSdk 35）；`apksigner verify --verbose`：**Verifies，v2=true**（v1/v3/v3.1/v4=false，1 signer） | 通过 |
+| 工作区残留 | `git status --short` 为 24 M + 4 ??（与改动前完全一致，无新增临时文件），`local.properties` 已删除；未 commit/push、未碰 `/workspace/AppLens-dev-stats`、未写令牌 | 通过 |
+
+### 29.4 文档口径核对
+
+| 项 | 实测 | 结论 |
+|---|---|---|
+| CHANGELOG 严格纯追加 | `git diff --numstat -- CHANGELOG.md` = **14 / 0**（§27/§28 记录为 13 / 0）→ 本轮相对工程师改动前**恰 +1 行、0 删除**；新增行为 `## 1.2.6` 节**末条**（插在 `## 1.2.5` 之前），内容即「提取成功浮窗一眼区分成品类型与保存位置…」，1.2.6 其余 4 条与 1.2.5 及更早条目一字未改 | 通过 |
+| 版本一致性 | `VersionHighlights.kt:9` `version = "1.2.6"` == `app/build.gradle.kts:17` `versionName = "1.2.6"`（`VersionHighlightsContractTest` 通过）；`buildDate = "2026-12-28"` 未变；`acceptance[0]` 已改为新口径「…替换为「已提取 APK：xxx.apk（已保存到 Download/AppLens/）」或「已提取压缩包 ZIP（含 N 个分包）：xxx.zip（已保存到 Download/AppLens/）」（应用专属目录兜底时如实显示实际路径）」，与 `strings.xml:140-141` 与浮窗实际输出逐字一致 | 通过 |
+| `changes` 无过期描述 | `VersionHighlights.changes` 仍为 2 条（提取修复 + 运行日志），未引用旧成功文案，旧表述无残留；首条「找不到文件」已覆盖本次改动语义 | 通过 |
+| README 确实无需改 | `README.md` mtime 09:24（本轮未触碰）；全文 `grep 成功` 仅 `:140`「成功/失败文案显示 4 秒」，无任何旧成功文案引用，无需修改 | 通过 |
+| QA-REPORT 只追加 | 本轮前 `docs/QA-REPORT.md` 相对 HEAD 为 191 / 1（顶部指针 1 行改写 + §25–§28 追加）；本轮仅追加 §29、并把指针末句续写 §29 结论，旧章节零删 | 通过 |
+
+### 29.5 观察项与最终判定
+
+**观察项（P3，非阻塞，不判 Engineer）**
+- **O-1（无真机，视觉未实测）**：无真机/模拟器，根层浮窗长文案的真实换行行数、居中留白与 4 秒时序仅经 `maxLines = 10 / softWrap = true` 静态推算，未实测（同 §21–§28）。
+- **O-2（历史章节引用旧文案）**：§26 表格内引用的 `strings.xml:139`「已提取：%1$s（含 %2$d 个分包）」已随本轮改为新文案；按「只追加不删除」纪律不改历史章节，后续查阅请以 §29 为准。
+- **O-3（`savedLocationFor` 兜底分支不可达）**：若 `APP_EXTERNAL` 的 uri 无目录段（`substringBeforeLast('/')` 为空），会回落为「应用专属目录 Download/AppLens/」，理论上会误称公共路径；实际 uri 一律来自 `Uri.fromFile(File(dir, name))`，父目录必存在，调用路径不可达，且不影响现有 4 条断言。
+- **O-4（filesDir 兜底展示读感）**：「应用专属目录 /data/user/0/com.applens/files/Download/AppLens/」前缀与绝对路径直接拼接，读感略重，但信息真实（不假称公共下载目录），符合本轮要求，属文案取舍。
+
+**R17 三次补验智能路由：`NoOne`。** ①文案：ZIP / 单 APK 首词即可区分、分包数仍为 `entryCount - 1`（不含 base）、保存位置内嵌同一句，`strings` 占位符与 `AppDetailViewModel.kt:119-131` 实参顺序逐位对齐；②纯函数：`savedLocationFor` 对 MEDIASTORE / PUBLIC_DOWNLOAD 返回 `Download/AppLens/`，对 APP_EXTERNAL 按真实目录返回「应用专属目录 Android/data/…」或 filesDir 绝对路径，不假称公共 Download，4 条断言 + 默认可空兼容覆盖；③日志补 `isZip`/`savedLocation`/`strategy` 与浮窗同源；④文档：`CHANGELOG.md` 相对上一轮 13/0 → **14/0**（+1 行、0 删），`VersionHighlights.version` == `BuildConfig.VERSION_NAME`、验收点 1 已同步，`README.md` 无旧文案故未改；**80/80** 单测（`--rerun-tasks` 强制重跑）、APK 10,196,222 B / `e1eceea9d472460d7c62e77516e28683a700ca163198e1c7f24b62d9f2e01478` 逐字节可复现、badging 1.2.6(16)、v2 签名，工作区无残留。无 Known Issues，无需返工。

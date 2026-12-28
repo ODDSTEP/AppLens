@@ -4,6 +4,20 @@
 
 > 记录纪律：自 2026-12-24 起，同版本替换旧包时更新日志**只追加、不覆盖、不删除**已有条目；下方「历史补录」为恢复此前同版本替换时被覆盖的原文。
 
+## 1.2.6 — 2026-12-28
+
+- 修复「提取 APK」点了没反应、无提示、找不到文件：点击后立即在根层底部浮窗显示「正在提取 APK…」，完成后替换为成功/失败文案（显示 4 秒，不随列表滚动隐藏），失败以醒目红色浮窗展示完整原因；写盘改为多策略兜底（API 29+ 先 MediaStore Downloads 的 `openOutputStream(uri)` + `IS_PENDING` 1→0，失败回退 `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)/AppLens/` 直写并 MediaScanner；API 26–28 先公共目录直写并 MediaScanner，失败回退应用外部目录），每步记日志，失败清理半成品与 MediaStore pending 条目
+- 核对安装包详情页 `currentApkPath` 直接复制该 APK；`validateSource` 拒绝 `/data/data/`、`/data/user/0/`、`/data/user_de/0/`，允许 `/data/app/.../base.apk` 与 `/system/app/.../*.apk`，不可读时给出具体原因（如「主 APK 不可读：/xxx/base.apk（exists=true, isFile=true, canRead=false, length=...）」）并展示到浮窗与日志
+- 「崩溃日志」升级为实时详细运行日志：记录到应用私有 `filesDir/logs/applens-runtime.log`（`yyyy-MM-dd HH:mm:ss.SSS | LEVEL | [thread] | tag | message` + 完整异常堆栈，同步 flush，2MB 滚动为 `.1.log` 最多保留 2 个文件，启动写分隔行与版本/SDK/机型信息）；设置 → 关于「运行日志」二级页提供实时记录开关（key `log_enabled` 默认开启并持久化）、条数/文件大小/最近写入时间、导出 `AppLens-log-<时间戳>.log` 到 Download/AppLens/、复制与清空；崩溃处理链到原 handler 并以 `E/CRASH` 写完整堆栈，下次启动提示改为「上次运行出现异常，完整运行日志已记录」并支持复制/导出完整运行日志；覆盖启动/导航/列表/详情/提取 APK/图标工作台/设置/更新/支持开发者等全链路详细埋点，日志仅存本地、不自动上传，不打印任何令牌
+- 版本升至 1.2.6（versionCode 16），更新「本版更新」与「建议验收点」、README 与单元测试
+- 提取成功浮窗一眼区分成品类型与保存位置：单 APK 显示「已提取 APK：<文件名>（已保存到 Download/AppLens/）」，分包 ZIP 显示「已提取压缩包 ZIP（含 N 个分包）：<文件名>（已保存到 Download/AppLens/）」；写盘落到应用专属目录兜底时如实展示实际路径（如「应用专属目录 Android/data/com.applens/files/Download/AppLens/」或 filesDir 兜底路径），不假称公共 Download；`ApkExtractResult` 新增 `savedLocation`（由 `ApkExtractFiles.savedLocationFor` 纯函数按策略与最终 uri 生成），成功日志同步输出 `isZip`、`savedLocation`、`strategy`，并补纯逻辑单测
+
+## 1.2.5 — 2026-12-28
+
+- 详情页操作浮层新增「提取 APK」：与「导出 JSON」「导出 TXT」同浮层，新增整行「提取 APK」按钮（点击后关闭浮层），将已安装应用的 APK 流式保存到公共 `Download/AppLens/`（API 29+ 走 MediaStore `Downloads` + `RELATIVE_PATH = "Download/AppLens/"` + `IS_PENDING`；API 26–28 写公共 Download/AppLens 并触发 MediaScanner）；安装包详情页直接复制该 `.apk` 到同一目录
+- Split APK 支持：有分包时以 ZIP 打包 `base.apk` 与全部 `split-N.apk` 分包并逐条流式写入，无分包时直接复制主 APK 为 `.apk`；文件名优先「应用名-包名-versionName」并过滤非法路径字符、限制长度、重名追加序号；源文件校验或写入失败时清理已创建目标，不留 0 字节或损坏文件，全程 IO 线程，仅读取公开 APK 路径、不联网不上传
+- 版本升至 1.2.5（versionCode 15），更新「本版更新」与「建议验收点」
+
 ## 1.2.4 — 2026-12-24
 
 - 应用图标换成 T120 规范裁切版：仅裁掉最外圈淡尾，内圈光晕与盘缘衔接完全保持 V0 原样，实心圆盘 90.46%、含光晕 98.78%（较 1.2.3 t50 版 83.2% 更饱满），四角透明、无青色/黑/纯蓝/透明区彩色噪点；同步更新 512 文档图、白/棋盘/黑预览拼图与 5 套密度启动图标 / 自适应前景（前景整幅构图占 66% 居中）

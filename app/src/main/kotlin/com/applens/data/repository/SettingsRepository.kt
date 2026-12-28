@@ -33,6 +33,10 @@ interface SettingsRepository {
     /** 二次确认后永久隐藏「支持开发者」入口（默认 false；不提供恢复途径）。 */
     val supportHidden: Flow<Boolean>
     suspend fun setSupportHidden(hidden: Boolean)
+
+    /** 1.2.6：实时运行日志开关，key=log_enabled，默认开启。 */
+    val logEnabled: Flow<Boolean>
+    suspend fun setLogEnabled(enabled: Boolean)
 }
 
 /** 主题模式（-1 跟随系统 / 0 日间 / 1 夜间）、筛选（0 全部 / 1 用户 / 2 系统 / 3 安装包）与排序偏好持久化。 */
@@ -45,6 +49,12 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val SORT_ASCENDING = booleanPreferencesKey("sort_ascending")
         val MARQUEE_ENABLED = booleanPreferencesKey("marquee_enabled")
         val SUPPORT_HIDDEN = booleanPreferencesKey("support_hidden")
+        val LOG_ENABLED = booleanPreferencesKey("log_enabled")
+    }
+
+    private object LogMirror {
+        const val PREFS_NAME = "applens_runtime"
+        const val KEY_LOG_ENABLED = "log_enabled"
     }
 
     override val themeMode: Flow<Int> = context.applensDataStore.data.map { prefs ->
@@ -106,5 +116,23 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
 
     override suspend fun setSupportHidden(hidden: Boolean) {
         context.applensDataStore.edit { it[Keys.SUPPORT_HIDDEN] = hidden }
+    }
+
+    override val logEnabled: Flow<Boolean> = context.applensDataStore.data.map { prefs ->
+        prefs[Keys.LOG_ENABLED] ?: true
+    }
+
+    override suspend fun setLogEnabled(enabled: Boolean) {
+        context.applensDataStore.edit { it[Keys.LOG_ENABLED] = enabled }
+        // 同步镜像，供 Application 启动时同步读取（DataStore 为异步读取）
+        context.getSharedPreferences(LogMirror.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(LogMirror.KEY_LOG_ENABLED, enabled).apply()
+    }
+
+    companion object {
+        /** 启动时同步读取日志开关镜像，默认 true。 */
+        fun readLogEnabledSync(context: Context): Boolean =
+            context.getSharedPreferences(LogMirror.PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(LogMirror.KEY_LOG_ENABLED, true)
     }
 }

@@ -26,6 +26,7 @@
 - **诚实降级**：受限字段统一显示「不可用（原因）」，不伪造 0 或空值
 - **长按复制**：任意信息项、权限名、组件名、包名均可长按复制，复制后显示文字提示（不再叠加长按气泡）
 - **导出**：详情页可导出 JSON / TXT（写入公共 `Download/AppLens/`）
+- **提取 APK**（1.2.5）：详情页操作浮层可提取已安装应用 APK 到公共 `Download/AppLens/`；Split APK 打包为 ZIP（含 `base.apk` 与全部分包），无分包直接保存 `.apk`；安装包详情页直接复制该安装包
 
 ### 图标工作台
 
@@ -125,3 +126,18 @@ cp local.properties.example local.properties   # 写入 sdk.dir=/path/to/android
 ## 许可
 
 [MIT](LICENSE)
+
+## 1.2.5 新增：提取 APK 并保存（2026-12-28）
+
+- 入口：应用详情 → 顶栏「导出信息」操作浮层 → 「提取 APK」（与「导出 JSON」「导出 TXT」同浮层，整行宽度，点击后关闭浮层）。
+- 保存位置：公共 `Download/AppLens/`；API 29+ 使用 MediaStore `MediaStore.Downloads`（`RELATIVE_PATH = "Download/AppLens/"` + `IS_PENDING`），API 26–28 写公共 Download/AppLens 并 MediaScanner 扫描（无写权限时回退到应用外部 Download/AppLens 并扫描）。
+- Split APK：存在分包时以 ZIP 打包 `base.apk` 与 `split-1.apk`、`split-2.apk` … 全部分包；无分包时直接流式复制主 APK 为 `.apk`。安装包详情页直接复制该 `.apk`，不查询 PackageManager。
+- 命名与安全：`<应用名>-<包名>-<versionName>`，过滤 `/\?%*:|"<>` 等非法路径字符并限制长度，同名自动追加序号；仅读取 PackageManager 提供的公开 APK 路径，不访问应用私有数据目录，64KB 缓冲区流式复制，源文件不可读或写入异常时清理已创建目标，不留 0 字节或损坏文件；全程 `Dispatchers.IO`，不联网、不上传任何数据。
+- 版本：1.2.5（versionCode 15）。新增 4 项 JVM 单测覆盖文件名清理、ZIP 条目命名、冲突文件名与流式复制，测试总数由 62 项增至 66 项。
+
+## 1.2.6 新增：提取 APK 修复 + 实时详细运行日志（2026-12-28）
+
+- 提取 APK 修复：点击后立即在根层底部浮窗显示「正在提取 APK…」，成功/失败文案显示 4 秒（不随列表滚动隐藏），失败以醒目红色浮窗展示完整原因；写盘改为多策略兜底（API 29+ 先 MediaStore `openOutputStream(uri)` + `IS_PENDING`，失败回退 `Download/AppLens/` 公共目录直写 + MediaScanner；API 26–28 先公共目录直写 + MediaScanner，失败回退应用外部目录），每步记日志，失败清理半成品与 pending 条目；`validateSource` 拒绝应用私有目录并给出具体不可读原因，安装包详情页 `currentApkPath` 直接复制该 APK。
+- 实时详细运行日志：`AppLogger` 同步追加写入 `filesDir/logs/applens-runtime.log`，格式 `yyyy-MM-dd HH:mm:ss.SSS | LEVEL | [thread] | tag | message` + 完整异常堆栈，每次 flush；单文件 2MB 滚动为 `.1.log`（最多 2 个文件），启动写分隔行与版本/SDK/机型信息；全局未捕获异常链到原 handler 并以 `E/CRASH` 写堆栈，下次启动提示「上次运行出现异常，完整运行日志已记录」。
+- 设置 → 关于 →「运行日志」：开关「实时记录日志」（`log_enabled` 默认开启并持久化）、显示条数/文件大小/最近写入时间、导出 `AppLens-log-<时间戳>.log` 到 `Download/AppLens/`、复制日志、清空日志；覆盖启动、导航、列表与安装包扫描、详情与字段不可用统计、复制、弹窗、JSON/TXT/APK 导出、图标工作台、设置与检查更新、支持开发者等全链路埋点。
+- 隐私：运行日志仅存应用私有目录，不自动上传；仅在用户主动复制或导出时离开本应用，日志中不打印任何令牌。版本 1.2.6（versionCode 16）。

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.applens.R
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
+import com.applens.util.AppLogger
 import com.applens.util.ClipboardHelper
 import kotlinx.coroutines.delay
 
@@ -56,6 +57,7 @@ fun rememberCopyText(): (String) -> Unit {
     val controller = LocalCopyToastController.current
     return { text ->
         ClipboardHelper.copy(context, text)
+        AppLogger.i("COPY", "复制文本 length=${text.length} preview=${text.take(48)}")
         val preview = if (text.length > 24) text.take(24) + "…" else text
         controller?.show(context.getString(R.string.copy_toast_format, preview))
     }

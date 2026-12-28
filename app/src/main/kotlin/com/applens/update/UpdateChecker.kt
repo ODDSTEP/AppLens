@@ -1,6 +1,7 @@
 package com.applens.update
 
 import com.applens.core.model.UpdateVersion
+import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -32,6 +33,7 @@ object UpdateChecker {
 
     suspend fun check(current: UpdateVersion, currentIsPre: Boolean = false): CheckResult =
         withContext(Dispatchers.IO) {
+            AppLogger.i("UPDATE", "检查更新开始 current=$current currentIsPre=$currentIsPre")
             var connection: HttpURLConnection? = null
             try {
                 connection = (URL(API_URL).openConnection() as HttpURLConnection).apply {
@@ -44,13 +46,18 @@ object UpdateChecker {
                 }
                 val code = connection.responseCode
                 if (code != HttpURLConnection.HTTP_OK) {
+                    AppLogger.w("UPDATE", "检查更新 HTTP 异常 code=$code")
                     return@withContext CheckResult.Error("HTTP $code")
                 }
                 val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                parseResponse(body, current, currentIsPre)
+                val result = parseResponse(body, current, currentIsPre)
+                AppLogger.i("UPDATE", "检查更新结束 result=$result")
+                result
             } catch (e: IOException) {
+                AppLogger.e("UPDATE", "检查更新网络不可用", e)
                 CheckResult.Error("网络不可用")
             } catch (e: Exception) {
+                AppLogger.e("UPDATE", "检查更新响应解析失败", e)
                 CheckResult.Error("响应解析失败")
             } finally {
                 runCatching { connection?.disconnect() }

@@ -1,6 +1,8 @@
 package com.applens.ui.screen
 
 import android.content.Context
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,8 +32,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +66,7 @@ import com.applens.ui.components.groupPositionOf
 import com.applens.ui.components.verticalStripeBackground
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
+import com.applens.util.AppLogger
 import com.applens.util.TimeFormatter
 import com.applens.viewmodel.AppDetailViewModel
 import kotlinx.coroutines.delay
@@ -86,9 +93,10 @@ fun AppDetailScreen(
     var componentDialog by remember { mutableStateOf<Pair<ComponentEntry, String>?>(null) }
 
     LaunchedEffect(packageName, apkPath) { viewModel.load(packageName, apkPath) }
+    // 1.2.6：根层底部浮窗提示显示 4 秒（无论列表多长、滚动到何处均可见）
     LaunchedEffect(state.message) {
         if (state.message != null) {
-            delay(2500)
+            delay(4000L)
             viewModel.consumeMessage()
         }
     }
@@ -96,6 +104,7 @@ fun AppDetailScreen(
     val info = state.appInfo
     val title = info?.basic?.valueOrNull()?.appName?.valueOrNull() ?: packageName
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -108,7 +117,10 @@ fun AppDetailScreen(
             onHelp = onHelp,
             onBack = onBack,
             isDark = isDark,
-            onAction = { showExportSheet = true },
+            onAction = {
+                AppLogger.i("DETAIL_UI", "打开操作浮层 packageName=$packageName apkPath=$apkPath")
+                showExportSheet = true
+            },
             actionIcon = SmartisanIconKind.EXPORT,
             actionTooltip = stringResource(R.string.tooltip_export),
             backTooltip = stringResource(R.string.tooltip_back),
@@ -124,14 +136,6 @@ fun AppDetailScreen(
         } else {
             LazyColumn(state = detailListState, modifier = Modifier.fillMaxSize()) {
                 item {
-                    if (state.message != null) {
-                        SmartisanText(
-                            text = state.message.orEmpty(),
-                            // 底部不留 padding：下一行组标题自带 top=7dp，避免叠加
-                            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 8.dp),
-                            style = TextStyle(fontSize = 13.sp, color = tokens.accent),
-                        )
-                    }
                     SmartisanSectionTitle(stringResource(R.string.detail_section_basic))
                     DetailGroup(basicRows(info), copyText)
 
@@ -148,7 +152,10 @@ fun AppDetailScreen(
                     DetailGroup(
                         permissionRows(
                             info = info,
-                            onShowPermission = { permissionDialog = it },
+                            onShowPermission = {
+                                AppLogger.i("DETAIL_UI", "打开权限说明弹窗 name=${it.name}")
+                                permissionDialog = it
+                            },
                             onCopyName = copyText,
                         ),
                         copyText,
@@ -159,6 +166,7 @@ fun AppDetailScreen(
                         componentRows(
                             info = info,
                             onShowComponent = { component, typeTitle ->
+                                AppLogger.i("DETAIL_UI", "打开组件说明弹窗 name=${component.name} type=$typeTitle")
                                 componentDialog = component to typeTitle
                             },
                             onCopy = copyText,
@@ -174,27 +182,45 @@ fun AppDetailScreen(
             }
         }
     }
+    // 根层底部浮窗提示：覆盖在详情页之上，不参与滚动、不拦截触摸、不获取焦点
+    DetailMessageOverlay(message = state.message, isError = state.messageIsError)
+    }
 
     // R7-A：权限 / 组件说明弹窗（居中，照锤子音乐 NewEngineRiskDialog）
     permissionDialog?.let { entry ->
         PermissionInfoDialog(
             entry = entry,
-            onCopy = { copyText(entry.name) },
-            onDismiss = { permissionDialog = null },
+            onCopy = {
+                AppLogger.i("DETAIL_UI", "复制权限名=${entry.name}")
+                copyText(entry.name)
+            },
+            onDismiss = {
+                AppLogger.d("DETAIL_UI", "关闭权限说明弹窗 name=${entry.name}")
+                permissionDialog = null
+            },
         )
     }
     componentDialog?.let { (component, typeTitle) ->
         ComponentInfoDialog(
             component = component,
             typeTitle = typeTitle,
-            onCopy = { copyText(component.name) },
-            onDismiss = { componentDialog = null },
+            onCopy = {
+                AppLogger.i("DETAIL_UI", "复制组件名=${component.name}")
+                copyText(component.name)
+            },
+            onDismiss = {
+                AppLogger.d("DETAIL_UI", "关闭组件说明弹窗 name=${component.name}")
+                componentDialog = null
+            },
         )
     }
 
     SmartisanAnimatedSheet(
         visible = showExportSheet,
-        onDismiss = { showExportSheet = false },
+        onDismiss = {
+            AppLogger.d("DETAIL_UI", "关闭操作浮层 packageName=$packageName")
+            showExportSheet = false
+        },
     ) {
         SmartisanText(
             text = stringResource(R.string.detail_section_actions),
@@ -220,7 +246,61 @@ fun AppDetailScreen(
                 modifier = Modifier.weight(1f),
             )
         }
+        val splitCount = if (apkPath == null) info?.data?.valueOrNull()?.splits?.size ?: 0 else 0
+        if (splitCount > 0) {
+            Spacer(Modifier.height(6.dp))
+            SmartisanText(
+                text = stringResource(R.string.detail_apk_extract_splits_hint, splitCount),
+                marquee = false,
+                style = TextStyle(fontSize = 12.sp, color = tokens.textSecondary),
+            )
+        }
         Spacer(Modifier.height(8.dp))
+        SmartisanButton(
+            text = stringResource(R.string.detail_extract_apk),
+            style = SmartisanButtonStyle.SECONDARY,
+            onClick = {
+                AppLogger.i("DETAIL_UI", "点击提取 APK packageName=$packageName apkPath=$apkPath")
+                viewModel.exportApk(context)
+                showExportSheet = false
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** 1.2.6 根层底部浮窗：仿 CopyToastHost 无焦点悬浮样式，显示 4 秒，失败展示完整原因。 */
+@Composable
+private fun DetailMessageOverlay(message: String?, isError: Boolean) {
+    val message = message ?: return
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    val alpha = remember(message) { Animatable(0f) }
+    LaunchedEffect(message) { alpha.animateTo(1f, tween(180)) }
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, bottom = dims.CopyToastBottomInset)
+                .graphicsLayer { this.alpha = alpha.value }
+                .clip(RoundedCornerShape(dims.CopyToastCorner))
+                .background(if (isError) Color(0xFFE6B32626) else tokens.copyToastBg)
+                .padding(horizontal = dims.CopyToastPaddingH, vertical = dims.CopyToastPaddingV),
+        ) {
+            SmartisanText(
+                text = message,
+                marquee = false,
+                maxLines = 10,
+                overflow = TextOverflow.Visible,
+                style = TextStyle(
+                    fontSize = dims.CopyToastTextSize,
+                    fontWeight = if (isError) FontWeight.Bold else FontWeight.Medium,
+                    color = Color.White,
+                    lineHeight = 19.sp,
+                ),
+            )
+        }
     }
 }
 

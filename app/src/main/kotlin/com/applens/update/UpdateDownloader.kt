@@ -1,6 +1,7 @@
 package com.applens.update
 
 import android.content.Context
+import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -41,8 +42,10 @@ object UpdateDownloader {
         onProgress: (Int) -> Unit,
     ): Outcome = withContext(Dispatchers.IO) {
         val candidates = listOf(url, PROXY_PREFIX + url)
+        AppLogger.i("UPDATE", "开始下载更新包 dest=${dest.absolutePath} expectedSize=$expectedSize candidates=${candidates.size}")
         var lastError = "下载失败"
         for (candidate in candidates) {
+            AppLogger.d("UPDATE", "尝试下载地址直连=${candidate == url}")
             runCatching { if (dest.exists()) dest.delete() }
             var connection: HttpURLConnection? = null
             try {
@@ -104,17 +107,21 @@ object UpdateDownloader {
                     false
                 }
                 onProgress(100)
+                AppLogger.i("UPDATE", "下载更新包成功 bytes=$downloaded sha256Verified=$verified")
                 return@withContext Outcome.Success(dest, verified)
             } catch (e: IOException) {
                 runCatching { dest.delete() }
                 lastError = "网络不可用"
+                AppLogger.e("UPDATE", "下载更新包网络异常", e)
             } catch (e: Exception) {
                 runCatching { dest.delete() }
                 lastError = e.message ?: "下载失败"
+                AppLogger.e("UPDATE", "下载更新包失败", e)
             } finally {
                 runCatching { connection?.disconnect() }
             }
         }
+        AppLogger.w("UPDATE", "下载更新包最终失败 reason=$lastError")
         Outcome.Failure(lastError)
     }
 

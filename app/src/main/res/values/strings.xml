@@ -135,6 +135,12 @@
     <string name="detail_export_txt">导出 TXT</string>
     <string name="detail_export_success">已导出：%1$s</string>
     <string name="detail_export_failed">导出失败：%1$s</string>
+    <string name="detail_extract_apk">提取 APK</string>
+    <string name="detail_apk_extracting">正在提取 APK…</string>
+    <string name="detail_apk_extract_success">已提取压缩包 ZIP（含 %1$d 个分包）：%2$s（已保存到 %3$s）</string>
+    <string name="detail_apk_extract_success_single">已提取 APK：%1$s（已保存到 %2$s）</string>
+    <string name="detail_apk_extract_failed">提取 APK 失败：%1$s</string>
+    <string name="detail_apk_extract_splits_hint">检测到 %1$d 个 Split APK，将打包为 ZIP 保存</string>
     <string name="detail_scheme_v1">v1 (JAR)</string>
     <string name="detail_scheme_v2">v2 (APK Signature Scheme v2)</string>
     <string name="detail_scheme_v3">v3 (APK Signature Scheme v3)</string>
@@ -271,32 +277,39 @@
     <string name="settings_permission_value_denied">受限</string>
     <string name="settings_row_boundary">放大能力与文案边界</string>
     <string name="settings_row_privacy">隐私与离线</string>
-    <string name="settings_row_crash">崩溃日志</string>
+    <string name="settings_row_log">运行日志</string>
     <string name="settings_sub_theme">主题模式</string>
     <string name="settings_sub_boundary">放大能力与文案边界</string>
     <string name="settings_sub_privacy">隐私与离线</string>
-    <string name="settings_sub_crash">崩溃日志</string>
-    <string name="settings_crash_state_label">日志状态</string>
-    <string name="settings_crash_state_none">无记录</string>
-    <string name="settings_crash_state_count">有 %1$d 条</string>
-    <string name="settings_crash_export">导出到下载</string>
+    <string name="settings_sub_log">运行日志</string>
+    <string name="settings_log_enabled">实时记录日志</string>
+    <string name="settings_log_state_label">日志状态</string>
+    <string name="settings_log_state_on">已开启 · %1$d 条</string>
+    <string name="settings_log_state_off">已关闭</string>
+    <string name="settings_log_stats">%1$d 条 · %2$s · 最近写入 %3$s</string>
+    <string name="settings_log_export">导出日志到 Download/AppLens/</string>
+    <string name="settings_log_note">记录应用运行关键操作与错误，仅供排查问题；仅存本地，不自动上传，仅在用户主动导出时离开本应用。</string>
     <string name="settings_boundary_1">高清放大 / 智能超分增强：输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="settings_boundary_2">非正方形图标按长边适配 512 px 并居中透明补齐，不裁切、不拉伸</string>
     <string name="settings_privacy_1">主动检查更新或打开「支持开发者」页获取公开开发数据时联网（更新只访问 GitHub API 或发布页 github.com 及 gh-proxy.com 镜像，支持开发者页只读拉取公开开发数据），不上传应用列表、包名、签名、图标或任何用户数据</string>
-    <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；不修改、卸载或冻结任何应用</string>
-    <string name="settings_privacy_3">其余功能（列表、详情、图标提取/高清放大/超分、SVG、导出）全部本地离线完成；更新包只下载到应用缓存目录，安装由系统安装器再次确认</string>
+    <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；不修改、卸载或冻结任何应用；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用</string>
+    <string name="settings_privacy_3">其余功能（列表、详情、图标提取/高清放大/超分、SVG、导出、提取 APK、运行日志）全部本地离线完成；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用；更新包只下载到应用缓存目录，安装由系统安装器再次确认</string>
     <string name="settings_version_value">%1$s (build %2$d)</string>
     <string name="settings_marquee">长文字滚动显示</string>
 
-    <!-- 崩溃日志 -->
+    <!-- 运行日志与崩溃后下次启动提示 -->
     <string name="crash_title">上次运行出现异常</string>
-    <string name="crash_message">可复制或导出崩溃日志帮助定位问题，也可直接进入应用。</string>
+    <string name="crash_message">上次运行出现异常，完整运行日志已记录。可复制或导出运行日志帮助定位问题，也可直接进入应用。</string>
     <string name="crash_copy">复制日志</string>
     <string name="crash_export">导出到 Download/AppLens/</string>
     <string name="crash_enter">直接进入</string>
-    <string name="crash_export_success">日志已导出：%1$s</string>
-    <string name="crash_export_failed">日志导出失败：%1$s</string>
-    <string name="crash_no_log">没有可用的崩溃日志</string>
+    <string name="log_copy">复制日志</string>
+    <string name="log_clear">清空日志</string>
+    <string name="log_copy_success">日志已复制到剪贴板</string>
+    <string name="log_clear_success">日志已清空</string>
+    <string name="log_export_success">日志已导出：%1$s</string>
+    <string name="log_export_failed">日志导出失败：%1$s</string>
+    <string name="log_no_content">没有可用的运行日志</string>
 
     <!-- 诚实文案与帮助（工作台 / 导出弹层 / 关于页共享） -->
     <string name="boundary_scale">高清放大 / 智能超分增强</string>
@@ -304,9 +317,9 @@
     <string name="boundary_full">输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="boundary_jpeg">JPEG 不支持透明，透明区域已填充白色</string>
     <string name="boundary_svg">扁平图标效果最佳，复杂照片/渐变效果有限</string>
-    <string name="boundary_offline">除主动检查更新或打开「支持开发者」页获取公开开发数据外全程离线处理，不上传任何应用数据或图标</string>
+    <string name="boundary_offline">除主动检查更新或打开「支持开发者」页获取公开开发数据外全程离线处理，不上传任何应用数据或图标；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用</string>
     <string name="help_title">帮助与能力说明</string>
-    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 或打开「支持开发者」页获取公开开发数据外不联网；其余计算全部本地完成，不上传任何应用数据或图标。</string>
+    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因，并可将 APK 提取到 Download/AppLens/。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 或打开「支持开发者」页获取公开开发数据外不联网；其余计算全部本地完成，不上传任何应用数据或图标。\n4. 运行日志实时记录关键操作与错误，仅存本地、不自动上传；仅在用户主动导出或复制时离开本应用，可在设置 → 关于 → 运行日志中开关或导出。</string>
 
     <!-- 支持开发者（设置 → 关于 → 支持开发者） -->
     <string name="settings_row_support">支持开发者</string>

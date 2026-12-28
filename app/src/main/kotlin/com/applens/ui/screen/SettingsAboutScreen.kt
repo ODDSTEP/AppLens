@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,14 +58,16 @@ import com.applens.update.UpdateChecker
 import com.applens.update.UpdateState
 import com.applens.update.UpdateViewModel
 import com.applens.update.VersionHighlights
+import com.applens.util.AppLogger
 import com.applens.util.PermissionHelper
+import com.applens.util.TimeFormatter
 import com.applens.viewmodel.CrashExportResult
 import com.applens.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 import com.applens.ui.components.SmartisanText
 
 /** 设置页内部页面：根页 + 5 个二级页，页面内切换 + BackHandler + 顶栏返回。 */
-private enum class SettingsPage { ROOT, THEME, BOUNDARY, PRIVACY, CRASH, SUPPORT }
+private enum class SettingsPage { ROOT, THEME, BOUNDARY, PRIVACY, LOG, SUPPORT }
 
 /** 关于页居中弹窗种类（R7-B）。 */
 private enum class UpdateDialog { VERSION, UP_TO_DATE, AVAILABLE, READY, ERROR }
@@ -81,6 +84,7 @@ fun SettingsAboutScreen(
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val marqueeEnabled by viewModel.marqueeEnabled.collectAsStateWithLifecycle()
     val supportHidden by viewModel.supportHidden.collectAsStateWithLifecycle()
+    val logEnabled by viewModel.logEnabled.collectAsStateWithLifecycle()
     val crashLog by viewModel.crashLog.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -91,7 +95,12 @@ fun SettingsAboutScreen(
     val rootListState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf(SettingsPage.ROOT) }
-    var crashExportStatus by remember { mutableStateOf<String?>(null) }
+    var logStatus by remember { mutableStateOf<String?>(null) }
+    // 导出 / 清空 / 开关变更后刷新统计显示
+    var logStatsVersion by remember { mutableIntStateOf(0) }
+    val entryCount = remember(logStatsVersion) { viewModel.logEntryCount() }
+    val logSizeBytes = remember(logStatsVersion) { viewModel.logSizeBytes() }
+    val lastWriteMillis = remember(logStatsVersion) { viewModel.logLastWriteTimeMillis() }
     // R7-B：更新状态机 → 弹窗驱动
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     // D-R7-2：只有「尚未展示的一次性结果」(notice=true) 才自动弹窗；关闭后消费，重进页面不再反复弹
@@ -110,14 +119,17 @@ fun SettingsAboutScreen(
         }
     }
 
-    BackHandler(enabled = page != SettingsPage.ROOT) { page = SettingsPage.ROOT }
+    BackHandler(enabled = page != SettingsPage.ROOT) {
+        AppLogger.d("SETTINGS_UI", "返回设置根页 from=$page")
+        page = SettingsPage.ROOT
+    }
 
     val title = when (page) {
         SettingsPage.ROOT -> stringResource(R.string.settings_title)
         SettingsPage.THEME -> stringResource(R.string.settings_sub_theme)
         SettingsPage.BOUNDARY -> stringResource(R.string.settings_sub_boundary)
         SettingsPage.PRIVACY -> stringResource(R.string.settings_sub_privacy)
-        SettingsPage.CRASH -> stringResource(R.string.settings_sub_crash)
+        SettingsPage.LOG -> stringResource(R.string.settings_sub_log)
         SettingsPage.SUPPORT -> stringResource(R.string.settings_sub_support)
     }
 
@@ -144,17 +156,28 @@ fun SettingsAboutScreen(
                 onToggleMarquee = { viewModel.setMarqueeEnabled(!marqueeEnabled) },
                 supportHidden = supportHidden,
                 visible = visible,
-                crashCount = viewModel.crashEntryCount(crashLog),
+                logEnabled = logEnabled,
+                logEntryCount = entryCount,
                 updateStatus = updateStatusText(updateState),
                 onOpenTheme = { page = SettingsPage.THEME },
                 onOpenBoundary = { page = SettingsPage.BOUNDARY },
                 onOpenPrivacy = { page = SettingsPage.PRIVACY },
-                onOpenCrash = { page = SettingsPage.CRASH },
-                onOpenSupport = { page = SettingsPage.SUPPORT },
+                onOpenLog = {
+                    AppLogger.i("SETTINGS_UI", "打开运行日志二级页")
+                    page = SettingsPage.LOG
+                },
+                onOpenSupport = {
+                    AppLogger.i("SETTINGS_UI", "打开支持开发者页")
+                    page = SettingsPage.SUPPORT
+                },
                 onOpenPermission = { PermissionHelper.openAppDetailsSettings(context) },
-                onShowVersion = { updateDialog = UpdateDialog.VERSION },
+                onShowVersion = {
+                    AppLogger.i("SETTINGS_UI", "打开当前版本弹窗 ${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE})")
+                    updateDialog = UpdateDialog.VERSION
+                },
                 listState = rootListState,
                 onCheckUpdate = {
+                    AppLogger.i("SETTINGS_UI", "点击检查更新 state=$updateState")
                     when (val s = updateState) {
                         is UpdateState.Checking, is UpdateState.Downloading, is UpdateState.Installing -> Unit
                         is UpdateState.Available -> updateDialog = UpdateDialog.AVAILABLE
@@ -165,11 +188,15 @@ fun SettingsAboutScreen(
                 onOpenGithub = {
                     // R8：跳外部页前清焦点，返回时不触发 focus bringIntoView 滚动
                     focusManager.clearFocus()
-                    if (!openUri(context, UpdateChecker.REPO_URL)) linkError = true
+                    val ok = openUri(context, UpdateChecker.REPO_URL)
+                    AppLogger.i("SETTINGS_UI", "打开 GitHub 仓库 ok=$ok")
+                    if (!ok) linkError = true
                 },
                 onOpenAuthor = {
                     focusManager.clearFocus()
-                    if (!openAuthorPage(context)) linkError = true
+                    val ok = openAuthorPage(context)
+                    AppLogger.i("SETTINGS_UI", "打开作者主页 ok=$ok")
+                    if (!ok) linkError = true
                 },
             )
             SettingsPage.THEME -> ThemeSubPage(
@@ -185,24 +212,47 @@ fun SettingsAboutScreen(
                 second = stringResource(R.string.settings_privacy_2),
                 third = stringResource(R.string.settings_privacy_3),
             )
-            SettingsPage.CRASH -> CrashSubPage(
-                entryCount = viewModel.crashEntryCount(crashLog),
-                status = crashExportStatus,
+            SettingsPage.LOG -> LogSubPage(
+                logEnabled = logEnabled,
+                entryCount = entryCount,
+                sizeBytes = logSizeBytes,
+                lastWriteMillis = lastWriteMillis,
+                status = logStatus,
+                onToggleEnabled = {
+                    AppLogger.i("SETTINGS_UI", "切换实时记录日志开关 from=$logEnabled")
+                    viewModel.setLogEnabled(!logEnabled)
+                    logStatsVersion++
+                },
                 onExport = {
                     scope.launch {
                         when (val result = viewModel.exportCrashLog()) {
                             is CrashExportResult.NoLog -> {
-                                crashExportStatus = context.getString(R.string.crash_no_log)
+                                logStatus = context.getString(R.string.log_no_content)
                             }
                             is CrashExportResult.Success -> {
                                 viewModel.dismissCrashLog()
-                                crashExportStatus = context.getString(R.string.crash_export_success, result.fileName)
+                                logStatus = context.getString(R.string.log_export_success, result.fileName)
+                                logStatsVersion++
                             }
                             is CrashExportResult.Failed -> {
-                                crashExportStatus = context.getString(R.string.crash_export_failed, result.reason)
+                                logStatus = context.getString(R.string.log_export_failed, result.reason)
                             }
                         }
                     }
+                },
+                onCopy = {
+                    logStatus = if (viewModel.copyRuntimeLog()) {
+                        context.getString(R.string.log_copy_success)
+                    } else {
+                        context.getString(R.string.log_no_content)
+                    }
+                    logStatsVersion++
+                },
+                onClear = {
+                    AppLogger.i("SETTINGS_UI", "点击清空运行日志")
+                    viewModel.clearRuntimeLog()
+                    logStatus = context.getString(R.string.log_clear_success)
+                    logStatsVersion++
                 },
             )
             SettingsPage.SUPPORT -> SupportDeveloperScreen(
@@ -268,6 +318,7 @@ fun SettingsAboutScreen(
                     },
                     primaryText = stringResource(R.string.update_download_and_install),
                     onPrimary = {
+                        AppLogger.i("SETTINGS_UI", "点击下载并安装更新 ${available.release.tag}")
                         updateDialog = null
                         updateViewModel.consumeNotice()
                         updateViewModel.downloadAvailable()
@@ -294,6 +345,7 @@ fun SettingsAboutScreen(
                     },
                     primaryText = stringResource(R.string.update_install_now),
                     onPrimary = {
+                        AppLogger.i("SETTINGS_UI", "点击立即安装更新 ${ready.tag}")
                         updateDialog = null
                         updateViewModel.consumeNotice()
                         updateViewModel.installReady()
@@ -371,13 +423,14 @@ private fun SettingsRoot(
     onToggleMarquee: () -> Unit,
     supportHidden: Boolean,
     visible: Boolean,
-    crashCount: Int,
+    logEnabled: Boolean,
+    logEntryCount: Int,
     updateStatus: String,
     listState: LazyListState,
     onOpenTheme: () -> Unit,
     onOpenBoundary: () -> Unit,
     onOpenPrivacy: () -> Unit,
-    onOpenCrash: () -> Unit,
+    onOpenLog: () -> Unit,
     onOpenSupport: () -> Unit,
     onOpenPermission: () -> Unit,
     onShowVersion: () -> Unit,
@@ -392,10 +445,10 @@ private fun SettingsRoot(
             else -> R.string.theme_follow_system
         }
     )
-    val crashText = if (crashCount == 0) {
-        stringResource(R.string.settings_crash_state_none)
+    val logText = if (logEnabled) {
+        stringResource(R.string.settings_log_state_on, logEntryCount)
     } else {
-        stringResource(R.string.settings_crash_state_count, crashCount)
+        stringResource(R.string.settings_log_state_off)
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         item {
@@ -484,11 +537,11 @@ private fun SettingsRoot(
                 )
             }
             SettingsValueRow(
-                label = stringResource(R.string.settings_row_crash),
-                value = crashText,
+                label = stringResource(R.string.settings_row_log),
+                value = logText,
                 showChevron = true,
                 position = GroupPosition.BOTTOM,
-                onClick = onOpenCrash,
+                onClick = onOpenLog,
             )
             Spacer(Modifier.height(16.dp))
         }
@@ -642,52 +695,63 @@ private fun TextSubPage(
     }
 }
 
+/** 1.2.6 运行日志二级页：实时记录开关 + 状态统计 + 导出/复制/清空 + 本地隐私说明。 */
 @Composable
-private fun CrashSubPage(
+private fun LogSubPage(
+    logEnabled: Boolean,
     entryCount: Int,
+    sizeBytes: Long,
+    lastWriteMillis: Long,
     status: String?,
+    onToggleEnabled: () -> Unit,
     onExport: () -> Unit,
+    onCopy: () -> Unit,
+    onClear: () -> Unit,
 ) {
+    val context = LocalContext.current
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
-    val stateText = if (entryCount == 0) {
-        stringResource(R.string.settings_crash_state_none)
+    val lastWrite = if (lastWriteMillis > 0L) {
+        TimeFormatter.formatTimestamp(lastWriteMillis)
     } else {
-        stringResource(R.string.settings_crash_state_count, entryCount)
+        stringResource(R.string.common_dash)
     }
+    val statsText = stringResource(
+        R.string.settings_log_stats,
+        entryCount,
+        TimeFormatter.formatBytes(context, sizeBytes),
+        lastWrite,
+    )
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(dims.SectionTitleTop))
-        SmartisanGroupRow(GroupPosition.TOP) {
+        SettingsSwitchRow(
+            label = stringResource(R.string.settings_log_enabled),
+            checked = logEnabled,
+            position = GroupPosition.TOP,
+            onClick = onToggleEnabled,
+        )
+        SmartisanGroupRow(GroupPosition.BOTTOM) {
             SmartisanListRow(
-                label = stringResource(R.string.settings_crash_state_label),
-                value = stateText,
+                label = stringResource(R.string.settings_log_state_label),
+                value = statsText,
                 monoValue = false,
                 labelSize = dims.SettingsTitleSize,
                 valueSize = dims.SettingsValueSize,
                 valueColor = tokens.listSubtitle,
                 horizontalStart = dims.SettingsRowStart,
                 horizontalEnd = dims.SettingsRowEnd,
-                showDivider = true,
+                showDivider = false,
             )
         }
+        Spacer(Modifier.height(14.dp))
+        SmartisanGroupRow(GroupPosition.TOP) {
+            LogActionRow(text = stringResource(R.string.settings_log_export), accent = true, onClick = onExport)
+        }
+        SmartisanGroupRow(GroupPosition.MIDDLE) {
+            LogActionRow(text = stringResource(R.string.log_copy), accent = false, onClick = onCopy)
+        }
         SmartisanGroupRow(GroupPosition.BOTTOM) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = dims.RowMinHeight)
-                    .clickable { onExport() }
-                    .padding(vertical = 15.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                SmartisanText(
-                    text = stringResource(R.string.settings_crash_export),
-                    style = TextStyle(
-                        fontSize = dims.ButtonTextSize,
-                        fontWeight = FontWeight.Medium,
-                        color = tokens.accent,
-                    ),
-                )
-            }
+            LogActionRow(text = stringResource(R.string.log_clear), accent = false, onClick = onClear)
         }
         status?.let {
             SmartisanText(
@@ -696,6 +760,36 @@ private fun CrashSubPage(
                 style = TextStyle(fontSize = 12.sp, color = tokens.textSecondary),
             )
         }
+        Spacer(Modifier.height(8.dp))
+        SmartisanText(
+            text = stringResource(R.string.settings_log_note),
+            marquee = false,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+            style = TextStyle(fontSize = 12.sp, color = tokens.textSecondary, lineHeight = 18.sp),
+        )
+    }
+}
+
+@Composable
+private fun LogActionRow(text: String, accent: Boolean, onClick: () -> Unit) {
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = dims.RowMinHeight)
+            .clickable { onClick() }
+            .padding(vertical = 15.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        SmartisanText(
+            text = text,
+            style = TextStyle(
+                fontSize = dims.ButtonTextSize,
+                fontWeight = FontWeight.Medium,
+                color = if (accent) tokens.accent else tokens.textPrimary,
+            ),
+        )
     }
 }
 

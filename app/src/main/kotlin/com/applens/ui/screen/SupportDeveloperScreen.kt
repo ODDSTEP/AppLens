@@ -55,6 +55,7 @@ import com.applens.ui.components.SmartisanText
 import com.applens.ui.components.verticalStripeBackground
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
+import com.applens.util.AppLogger
 import kotlinx.coroutines.launch
 
 /**
@@ -73,12 +74,14 @@ fun SupportDeveloperScreen(onRequestHide: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
+        AppLogger.i("SUPPORT_UI", "打开支持开发者页，加载本地与远端公开数据")
         stats = DevStatsRepository.loadLocal(context)
         DevStatsRepository.fetchRemote()?.let { stats = it }
     }
 
     fun refreshData() {
         if (refreshing) return
+        AppLogger.i("SUPPORT_UI", "点击刷新公开开发数据")
         refreshing = true
         scope.launch {
             DevStatsRepository.fetchRemote()?.let { stats = it }
@@ -397,6 +400,7 @@ private fun saveQrToGallery(
             ) != null
         }
     }.getOrDefault(false)
+    AppLogger.i("SUPPORT_UI", "保存收款码到相册 channel=$channel ok=$ok displayName=$displayName")
     Toast.makeText(
         context,
         if (ok) context.getString(R.string.support_gallery_success, channel)

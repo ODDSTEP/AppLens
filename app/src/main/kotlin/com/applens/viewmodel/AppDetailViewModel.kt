@@ -9,8 +9,11 @@ import com.applens.core.model.ComponentBundle
 import com.applens.core.model.displayText
 import com.applens.core.model.unavailableReasonOrNull
 import com.applens.core.model.valueOrNull
+import com.applens.data.repository.ApkExtractRepository
+import com.applens.data.repository.ApkExtractRequest
 import com.applens.data.repository.AppInfoRepository
 import com.applens.data.repository.ExportRepository
+import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,19 +31,25 @@ data class AppDetailUiState(
     val appInfo: AppInfo? = null,
     val isLoading: Boolean = false,
     val message: String? = null,
+    /** 根层底部浮窗文案是否为失败提示（醒目红色区分成功/进行中）。 */
+    val messageIsError: Boolean = false,
 )
 
-/** 单应用详情加载与 JSON/TXT 导出（REQ-014）。 */
+/** 单应用详情加载与 JSON/TXT/APK 导出（REQ-014、1.2.5 提取 APK）。 */
 class AppDetailViewModel(
     private val repository: AppInfoRepository,
     private val exportRepository: ExportRepository,
+    private val apkExtractRepository: ApkExtractRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppDetailUiState())
     val uiState: StateFlow<AppDetailUiState> = _uiState
+    private var currentApkPath: String? = null
 
     /** apkPath 非空时读取本地安装包（R2），否则读取已安装应用。 */
     fun load(packageName: String, apkPath: String? = null) {
+        currentApkPath = apkPath?.takeIf { it.isNotBlank() }
+        AppLogger.i("DETAIL", "load packageName=$packageName apkPath=$currentApkPath")
         viewModelScope.launch {
             _uiState.value = AppDetailUiState(isLoading = true)
             runCatching {
@@ -48,25 +57,100 @@ class AppDetailViewModel(
                     if (!apkPath.isNullOrBlank()) repository.getArchiveInfo(apkPath) else repository.getAppInfo(packageName)
                 }
             }.fold(
-                onSuccess = { _uiState.value = AppDetailUiState(appInfo = it) },
-                onFailure = { _uiState.value = AppDetailUiState(message = it.message ?: "应用信息读取失败") },
+                onSuccess = { info ->
+                    val unavailable = listOf(
+                        "basic" to info.basic, "install" to info.install, "data" to info.data,
+                        "signature" to info.signature, "permissions" to info.permissions,
+                        "components" to info.components, "icon" to info.icon,
+                    ).filter { it.second.valueOrNull() == null }.map { it.first }
+                    AppLogger.i(
+                        "DETAIL",
+                        "load 完成 packageName=$packageName apkPath=$currentApkPath " +
+                            "unavailableFields=${if (unavailable.isEmpty()) "无" else unavailable.joinToString(",")}",
+                    )
+                    _uiState.value = AppDetailUiState(appInfo = info)
+                },
+                onFailure = { error ->
+                    AppLogger.e("DETAIL", "load 失败 packageName=$packageName apkPath=$currentApkPath", error)
+                    _uiState.value = AppDetailUiState(
+                        message = error.message ?: "应用信息读取失败",
+                        messageIsError = true,
+                    )
+                },
             )
         }
     }
 
     fun exportJson(context: Context) {
         val info = _uiState.value.appInfo ?: return
+        AppLogger.i("DETAIL", "导出 JSON packageName=${info.packageName}")
         val json = Json { prettyPrint = true }.encodeToString(buildInfoJson(info))
         exportText(context, "AppLens-${info.packageName}.json", json, "application/json")
     }
 
     fun exportTxt(context: Context) {
         val info = _uiState.value.appInfo ?: return
+        AppLogger.i("DETAIL", "导出 TXT packageName=${info.packageName}")
         exportText(context, "AppLens-${info.packageName}.txt", buildInfoText(info), "text/plain")
     }
 
+    /** 提取已安装应用 APK（含 Split 分包时打包 ZIP）或复制安装包详情页的 APK 到 Download/AppLens/。 */
+    fun exportApk(context: Context) {
+        val info = _uiState.value.appInfo ?: return
+        val basic = info.basic.valueOrNull()
+        val request = ApkExtractRequest(
+            packageName = info.packageName,
+            appName = basic?.appName?.valueOrNull(),
+            versionName = basic?.versionName?.valueOrNull(),
+            apkPath = currentApkPath,
+        )
+        AppLogger.i("DETAIL", "点击提取 APK 请求参数=$request")
+        // 立即给出进行中提示，由根层底部浮窗展示，完成后替换为成功/失败文案
+        _uiState.value = _uiState.value.copy(
+            message = context.getString(R.string.detail_apk_extracting),
+            messageIsError = false,
+        )
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { apkExtractRepository.extract(request) }
+            }.fold(
+                onSuccess = { result ->
+                    val message = if (result.isZip) {
+                        context.getString(
+                            R.string.detail_apk_extract_success,
+                            result.splitCount,
+                            result.displayName,
+                            result.savedLocation,
+                        )
+                    } else {
+                        context.getString(
+                            R.string.detail_apk_extract_success_single,
+                            result.displayName,
+                            result.savedLocation,
+                        )
+                    }
+                    AppLogger.i(
+                        "DETAIL",
+                        "提取 APK 成功 displayName=${result.displayName} bytes=${result.sizeBytes} " +
+                            "isZip=${result.isZip} strategy=${result.strategy} " +
+                            "savedLocation=${result.savedLocation} message=$message",
+                    )
+                    _uiState.value = _uiState.value.copy(message = message, messageIsError = false)
+                },
+                onFailure = { error ->
+                    val reason = error.message ?: "未知错误"
+                    AppLogger.e("DETAIL", "提取 APK 失败 packageName=${request.packageName} reason=$reason", error)
+                    _uiState.value = _uiState.value.copy(
+                        message = context.getString(R.string.detail_apk_extract_failed, reason),
+                        messageIsError = true,
+                    )
+                },
+            )
+        }
+    }
+
     fun consumeMessage() {
-        _uiState.value = _uiState.value.copy(message = null)
+        _uiState.value = _uiState.value.copy(message = null, messageIsError = false)
     }
 
     private fun exportText(context: Context, fileName: String, content: String, mime: String) {
@@ -75,13 +159,17 @@ class AppDetailViewModel(
                 withContext(Dispatchers.IO) { exportRepository.exportInfoText(fileName, content, mime) }
             }.fold(
                 onSuccess = {
+                    AppLogger.i("DETAIL", "导出成功 fileName=${it.displayName} bytes=${it.byteCount}")
                     _uiState.value = _uiState.value.copy(
-                        message = context.getString(R.string.detail_export_success, it.displayName)
+                        message = context.getString(R.string.detail_export_success, it.displayName),
+                        messageIsError = false,
                     )
                 },
-                onFailure = {
+                onFailure = { error ->
+                    AppLogger.e("DETAIL", "导出失败 fileName=$fileName", error)
                     _uiState.value = _uiState.value.copy(
-                        message = context.getString(R.string.detail_export_failed, it.message ?: "")
+                        message = context.getString(R.string.detail_export_failed, error.message ?: ""),
+                        messageIsError = true,
                     )
                 },
             )
