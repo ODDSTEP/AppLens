@@ -12,6 +12,8 @@
 - 版本升至 1.2.6（versionCode 16），更新「本版更新」与「建议验收点」、README 与单元测试
 - 提取成功浮窗一眼区分成品类型与保存位置：单 APK 显示「已提取 APK：<文件名>（已保存到 Download/AppLens/）」，分包 ZIP 显示「已提取压缩包 ZIP（含 N 个分包）：<文件名>（已保存到 Download/AppLens/）」；写盘落到应用专属目录兜底时如实展示实际路径（如「应用专属目录 Android/data/com.applens/files/Download/AppLens/」或 filesDir 兜底路径），不假称公共 Download；`ApkExtractResult` 新增 `savedLocation`（由 `ApkExtractFiles.savedLocationFor` 纯函数按策略与最终 uri 生成），成功日志同步输出 `isZip`、`savedLocation`、`strategy`，并补纯逻辑单测
 
+- 同步应用内离线兜底开发数据快照至 1.2.6（14 个版本 / 80 项测试 / 13717 行代码），并同步更新开发数据站 `ODDSTEP/AppLens-dev-stats` 的统计、版本时间线与历史快照
+
 ## 1.2.5 — 2026-12-28
 
 - 详情页操作浮层新增「提取 APK」：与「导出 JSON」「导出 TXT」同浮层，新增整行「提取 APK」按钮（点击后关闭浮层），将已安装应用的 APK 流式保存到公共 `Download/AppLens/`（API 29+ 走 MediaStore `Downloads` + `RELATIVE_PATH = "Download/AppLens/"` + `IS_PENDING`；API 26–28 写公共 Download/AppLens 并触发 MediaScanner）；安装包详情页直接复制该 `.apk` 到同一目录
