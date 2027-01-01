@@ -3,4 +3,9 @@
     <cache-path name="cache" path="." />
     <external-files-path name="external_files" path="." />
     <external-cache-path name="external_cache" path="." />
+    <!-- 1.2.7 安装本地 APK：手动导入目录（filesDir/selected_apks/） -->
+    <files-path name="files_selected_apks" path="selected_apks/" />
+    <!-- 1.2.7 安装本地 APK（拍板决策 1）：覆盖整个主外部存储，任意扫描路径的 APK 均可直接授权安装；
+         仅按需逐个生成只读 content URI（FLAG_GRANT_READ_URI_PERMISSION），目标进程结束即失效 -->
+    <external-path name="external" path="." />
 </paths>

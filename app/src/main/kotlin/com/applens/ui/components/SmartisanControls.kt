@@ -166,6 +166,8 @@ fun SmartisanButton(
     style: SmartisanButtonStyle = SmartisanButtonStyle.PRIMARY,
     tooltip: String? = null,
     enabled: Boolean = true,
+    /** 1.2.7：文字色覆盖（如危险态「卸载应用」用 tokens.red）；null 时按 style 默认色，既有调用零回归。 */
+    textColorOverride: Color? = null,
 ) {
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
@@ -181,6 +183,7 @@ fun SmartisanButton(
         SmartisanButtonStyle.SECONDARY -> tokens.textEmphasis
         SmartisanButtonStyle.TEXT -> tokens.accent
     }
+    val resolvedFg = textColorOverride ?: fg
     val shape = RoundedCornerShape(dims.ButtonCorner)
     val hint = rememberIconHint(tooltip)
     Box(
@@ -204,7 +207,7 @@ fun SmartisanButton(
             style = TextStyle(
                 fontSize = dims.ButtonTextSize,
                 fontWeight = FontWeight.Bold,
-                color = if (enabled) fg else tokens.textDisabled,
+                color = if (enabled) resolvedFg else tokens.textDisabled,
                 textAlign = TextAlign.Center,
             ),
         )

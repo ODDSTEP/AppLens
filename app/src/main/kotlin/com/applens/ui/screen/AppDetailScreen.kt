@@ -1,8 +1,8 @@
 package com.applens.ui.screen
 
 import android.content.Context
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,10 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +48,7 @@ import com.applens.core.model.PermissionGlossary
 import com.applens.core.model.SignerCertificate
 import com.applens.core.model.unavailableReasonOrNull
 import com.applens.core.model.valueOrNull
+import com.applens.ui.components.AppMessageOverlay
 import com.applens.ui.components.GroupPosition
 import com.applens.ui.components.SmartisanAnimatedSheet
 import com.applens.ui.components.SmartisanButton
@@ -85,12 +84,22 @@ fun AppDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
     val copyText = rememberCopyText()
     // R8：详情页显式持有可保存滚动状态（外部返回 / 细节页跳转不丢位置）
     val detailListState = rememberLazyListState()
     var showExportSheet by remember { mutableStateOf(false) }
+    var showUninstallDialog by remember { mutableStateOf(false) }
     var permissionDialog by remember { mutableStateOf<PermissionEntry?>(null) }
     var componentDialog by remember { mutableStateOf<Pair<ComponentEntry, String>?>(null) }
+
+    // 1.2.7 卸载 launcher（REQ-003/004）：必须在 Composable 顶层注册；结果全靠包存在性复核
+    val uninstallLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        AppLogger.i("DETAIL_UI", "卸载返回 packageName=$packageName resultCode=${result.resultCode}")
+        viewModel.onUninstallResult(context, result.resultCode, packageName)
+    }
 
     LaunchedEffect(packageName, apkPath) { viewModel.load(packageName, apkPath) }
     // 1.2.6：根层底部浮窗提示显示 4 秒（无论列表多长、滚动到何处均可见）
@@ -133,6 +142,9 @@ fun AppDetailScreen(
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                 style = TextStyle(fontSize = 14.sp, color = tokens.textSecondary),
             )
+        } else if (state.uninstalled) {
+            // 1.2.7 拍板决策 2：卸载成功后留在详情页，显示「已卸载」空态（应用名 + 状态 + 返回按钮）
+            UninstalledEmptyContent(appName = title, onBack = onBack)
         } else {
             LazyColumn(state = detailListState, modifier = Modifier.fillMaxSize()) {
                 item {
@@ -183,7 +195,7 @@ fun AppDetailScreen(
         }
     }
     // 根层底部浮窗提示：覆盖在详情页之上，不参与滚动、不拦截触摸、不获取焦点
-    DetailMessageOverlay(message = state.message, isError = state.messageIsError)
+    AppMessageOverlay(message = state.message, isError = state.messageIsError)
     }
 
     // R7-A：权限 / 组件说明弹窗（居中，照锤子音乐 NewEngineRiskDialog）
@@ -211,6 +223,28 @@ fun AppDetailScreen(
             onDismiss = {
                 AppLogger.d("DETAIL_UI", "关闭组件说明弹窗 name=${component.name}")
                 componentDialog = null
+            },
+        )
+    }
+
+    // 1.2.7 卸载二次确认弹窗（REQ-002）：应用名 + 包名 + 不可恢复提示；系统应用红字风险行只告知不禁用
+    if (showUninstallDialog && info != null) {
+        UninstallConfirmDialog(
+            appName = title,
+            packageName = packageName,
+            isSystemApp = info.basic.valueOrNull()?.isSystemApp == true,
+            isSelf = packageName == context.packageName,
+            onConfirm = {
+                AppLogger.i("DETAIL_UI", "确认卸载 packageName=$packageName")
+                showUninstallDialog = false
+                val intent = viewModel.confirmUninstall(context)
+                if (intent != null) {
+                    uninstallLauncher.launch(intent)
+                }
+            },
+            onDismiss = {
+                AppLogger.d("DETAIL_UI", "取消卸载 packageName=$packageName")
+                showUninstallDialog = false
             },
         )
     }
@@ -266,41 +300,154 @@ fun AppDetailScreen(
             },
             modifier = Modifier.fillMaxWidth(),
         )
+        // 1.2.7 卸载入口（REQ-001）：仅已安装应用详情页显示；安装包详情页整行不出现、不留占位
+        if (apkPath == null) {
+            Spacer(Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(dims.Divider)
+                    .background(tokens.divider),
+            )
+            Spacer(Modifier.height(8.dp))
+            SmartisanButton(
+                text = stringResource(R.string.uninstall_action),
+                style = SmartisanButtonStyle.TEXT,
+                textColorOverride = tokens.red,
+                onClick = {
+                    AppLogger.i("DETAIL_UI", "点击卸载应用 packageName=$packageName")
+                    showExportSheet = false
+                    showUninstallDialog = true
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+            )
+        }
         Spacer(Modifier.height(8.dp))
     }
 }
 
-/** 1.2.6 根层底部浮窗：仿 CopyToastHost 无焦点悬浮样式，显示 4 秒，失败展示完整原因。 */
+/** 1.2.7「已卸载」空态（拍板决策 2）：应用名 + 状态 + 说明 + 返回列表；不自动返回。 */
 @Composable
-private fun DetailMessageOverlay(message: String?, isError: Boolean) {
-    val message = message ?: return
+private fun UninstalledEmptyContent(appName: String, onBack: () -> Unit) {
+    val tokens = LocalSmartisanTokens.current
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SmartisanText(
+            text = appName,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = TextStyle(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = tokens.textEmphasis,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        Spacer(Modifier.height(8.dp))
+        SmartisanText(
+            text = stringResource(R.string.uninstall_empty_status),
+            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = tokens.red),
+        )
+        Spacer(Modifier.height(12.dp))
+        SmartisanText(
+            text = stringResource(R.string.uninstall_empty_body_format, appName),
+            marquee = false,
+            maxLines = 6,
+            overflow = TextOverflow.Visible,
+            style = TextStyle(
+                fontSize = 13.sp,
+                color = tokens.textSecondary,
+                lineHeight = 21.sp,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        Spacer(Modifier.height(20.dp))
+        SmartisanButton(
+            text = stringResource(R.string.uninstall_empty_back),
+            onClick = {
+                AppLogger.i("DETAIL_UI", "已卸载空态点击返回列表")
+                onBack()
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** 1.2.7 卸载二次确认弹窗（REQ-002 / PRD §6.3）：普通 / 系统应用 / 自卸载三套文案。 */
+@Composable
+private fun UninstallConfirmDialog(
+    appName: String,
+    packageName: String,
+    isSystemApp: Boolean,
+    isSelf: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
-    val alpha = remember(message) { Animatable(0f) }
-    LaunchedEffect(message) { alpha.animateTo(1f, tween(180)) }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, bottom = dims.CopyToastBottomInset)
-                .graphicsLayer { this.alpha = alpha.value }
-                .clip(RoundedCornerShape(dims.CopyToastCorner))
-                .background(if (isError) Color(0xFFE6B32626) else tokens.copyToastBg)
-                .padding(horizontal = dims.CopyToastPaddingH, vertical = dims.CopyToastPaddingV),
-        ) {
+    SmartisanCenterDialog(
+        visible = true,
+        title = stringResource(R.string.uninstall_dialog_title),
+        onDismiss = onDismiss,
+        primaryText = stringResource(R.string.uninstall_dialog_confirm),
+        onPrimary = onConfirm,
+        secondaryText = stringResource(R.string.uninstall_dialog_cancel),
+        onSecondary = onDismiss,
+    ) {
+        SmartisanText(
+            text = stringResource(R.string.uninstall_dialog_body_format, appName, packageName),
+            marquee = false,
+            maxLines = 4,
+            overflow = TextOverflow.Visible,
+            style = TextStyle(
+                fontSize = dims.CenterDialogBodySize,
+                color = tokens.textPrimary,
+                lineHeight = dims.CenterDialogBodyLineHeight,
+            ),
+        )
+        Spacer(Modifier.height(10.dp))
+        if (isSelf) {
+            // 自卸载（REQ-006）：专属文案替换普通不可恢复提示行，三要素齐全
             SmartisanText(
-                text = message,
+                text = stringResource(R.string.uninstall_dialog_self_warning),
                 marquee = false,
                 maxLines = 10,
                 overflow = TextOverflow.Visible,
+                style = TextStyle(fontSize = 12.sp, color = tokens.red, lineHeight = 18.sp),
+            )
+        } else {
+            SmartisanText(
+                text = stringResource(R.string.uninstall_dialog_irreversible),
+                marquee = false,
+                maxLines = 4,
+                overflow = TextOverflow.Visible,
                 style = TextStyle(
-                    fontSize = dims.CopyToastTextSize,
-                    fontWeight = if (isError) FontWeight.Bold else FontWeight.Medium,
-                    color = Color.White,
-                    lineHeight = 19.sp,
+                    fontSize = dims.CenterDialogBodySize,
+                    color = tokens.textPrimary,
+                    lineHeight = dims.CenterDialogBodyLineHeight,
                 ),
             )
+            if (isSystemApp) {
+                Spacer(Modifier.height(8.dp))
+                // 系统应用风险行：只告知不禁用，「卸载」按钮仍可点（决策 2 / QA-U-04）
+                SmartisanText(
+                    text = stringResource(R.string.uninstall_dialog_system_app_warning),
+                    marquee = false,
+                    style = TextStyle(fontSize = 11.sp, color = tokens.red, lineHeight = 16.sp),
+                )
+            }
         }
+        Spacer(Modifier.height(8.dp))
+        // 1.2.7（D-32-2）：明示「最终由系统卸载界面执行」（QA-C-04，与安装弹窗同款式）
+        SmartisanText(
+            text = stringResource(R.string.uninstall_dialog_system_hint),
+            marquee = false,
+            maxLines = 6,
+            overflow = TextOverflow.Visible,
+            style = TextStyle(fontSize = 11.sp, color = tokens.textSecondary, lineHeight = 16.sp),
+        )
     }
 }
 

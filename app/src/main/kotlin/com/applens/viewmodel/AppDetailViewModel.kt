@@ -1,6 +1,7 @@
 package com.applens.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applens.R
@@ -13,6 +14,7 @@ import com.applens.data.repository.ApkExtractRepository
 import com.applens.data.repository.ApkExtractRequest
 import com.applens.data.repository.AppInfoRepository
 import com.applens.data.repository.ExportRepository
+import com.applens.update.PackageActionRunner
 import com.applens.util.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,8 @@ data class AppDetailUiState(
     val message: String? = null,
     /** 根层底部浮窗文案是否为失败提示（醒目红色区分成功/进行中）。 */
     val messageIsError: Boolean = false,
+    /** 1.2.7 卸载成功复核确认后为 true：详情页切换「已卸载」空态（appInfo 保留为卸载前快照）。 */
+    val uninstalled: Boolean = false,
 )
 
 /** 单应用详情加载与 JSON/TXT/APK 导出（REQ-014、1.2.5 提取 APK）。 */
@@ -151,6 +155,75 @@ class AppDetailViewModel(
 
     fun consumeMessage() {
         _uiState.value = _uiState.value.copy(message = null, messageIsError = false)
+    }
+
+    // ── 1.2.7 卸载（REQ-003/004 + 拍板决策 2：成功后留在详情页显示空态） ────
+
+    /**
+     * 发起卸载：包存在预检（不存在 → 返回 null 并置红色 message「应用不存在或已卸载」，不拉起系统界面）；
+     * 存在 → 返回 Intent 供 Screen 经 uninstallLauncher.launch 发起。
+     */
+    fun confirmUninstall(context: Context): Intent? {
+        val info = _uiState.value.appInfo
+        if (info == null) {
+            AppLogger.w("DETAIL", "发起卸载失败：详情未加载")
+            _uiState.value = _uiState.value.copy(
+                message = context.getString(R.string.uninstall_failed_not_found),
+                messageIsError = true,
+            )
+            return null
+        }
+        val pkg = info.packageName
+        AppLogger.i("DETAIL", "发起卸载 packageName=$pkg selfUninstall=${pkg == context.packageName}")
+        if (!PackageActionRunner.isPackageInstalled(context, pkg)) {
+            AppLogger.w("DETAIL", "卸载预检失败：包不存在 packageName=$pkg")
+            _uiState.value = _uiState.value.copy(
+                message = context.getString(R.string.uninstall_failed_not_found),
+                messageIsError = true,
+            )
+            return null
+        }
+        return PackageActionRunner.buildUninstallIntent(pkg)
+    }
+
+    /**
+     * 卸载结果接线（REQ-004）：evaluateUninstall 复核（存在性 > 返回码）→
+     * Confirmed: uninstalled=true + message「已卸载 XX」（留详情页显示空态）；
+     * Cancelled: message「已取消卸载」；Failed: message=具体原因（红色）。三种情况均留在详情页。
+     */
+    fun onUninstallResult(context: Context, resultCode: Int, packageName: String) {
+        val outcome = PackageActionRunner.evaluateUninstall(context, packageName, resultCode)
+        val appName = _uiState.value.appInfo?.basic?.valueOrNull()?.appName?.valueOrNull() ?: packageName
+        when (outcome) {
+            is com.applens.core.model.UninstallOutcome.Confirmed -> {
+                _uiState.value = _uiState.value.copy(
+                    uninstalled = true,
+                    message = context.getString(R.string.uninstall_success_format, appName),
+                    messageIsError = false,
+                )
+            }
+            is com.applens.core.model.UninstallOutcome.Cancelled -> {
+                _uiState.value = _uiState.value.copy(
+                    message = context.getString(R.string.uninstall_cancelled),
+                    messageIsError = false,
+                )
+            }
+            is com.applens.core.model.UninstallOutcome.Failed -> {
+                _uiState.value = _uiState.value.copy(
+                    message = uninstallReasonText(context, outcome.reason),
+                    messageIsError = true,
+                )
+            }
+        }
+    }
+
+    /** core 失败原因常量 → strings.xml 文案（双源一致性由 :core 单测兜底）。 */
+    private fun uninstallReasonText(context: Context, reason: String): String = when (reason) {
+        com.applens.core.model.UninstallReasons.NOT_FOUND ->
+            context.getString(R.string.uninstall_failed_not_found)
+        com.applens.core.model.UninstallReasons.SYSTEM_DENIED ->
+            context.getString(R.string.uninstall_failed_system)
+        else -> context.getString(R.string.uninstall_failed_unknown)
     }
 
     private fun exportText(context: Context, fileName: String, content: String, mime: String) {

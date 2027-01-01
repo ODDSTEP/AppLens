@@ -18,6 +18,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- R7-B：应用内安装下载的更新 APK（系统安装器确认 + 允许安装未知应用授权） -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 1.2.7 卸载本地已安装应用：API 26+ 调起系统卸载确认界面必需；
+         安装时授予型权限，无需运行时申请，卸载入口不因此灰化（PRD REQ-015） -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <queries>
         <intent>

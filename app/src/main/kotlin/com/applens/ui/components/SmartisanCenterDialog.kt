@@ -43,6 +43,8 @@ fun SmartisanCenterDialog(
     onPrimary: () -> Unit = onDismiss,
     secondaryText: String? = null,
     onSecondary: (() -> Unit)? = null,
+    /** 1.2.7：主按钮可禁用（如安装确认弹窗的加载/失败态），禁用时置灰不可点；默认 true 既有调用零回归。 */
+    primaryEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!visible) return
@@ -101,12 +103,12 @@ fun SmartisanCenterDialog(
                     text = primaryText,
                     modifier = Modifier
                         .clip(RoundedCornerShape(dims.ButtonCorner))
-                        .clickable { onPrimary() }
+                        .clickable(enabled = primaryEnabled) { onPrimary() }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     style = TextStyle(
                         fontSize = dims.CenterDialogButtonSize,
                         fontWeight = FontWeight.Medium,
-                        color = tokens.accent,
+                        color = if (primaryEnabled) tokens.accent else tokens.textDisabled,
                     ),
                 )
             }

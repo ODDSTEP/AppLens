@@ -98,6 +98,10 @@ fun AbiBadge(label: String, active: Boolean = false) {
  * 右侧（68–76dp，右对齐）：主指标 13sp（当前排序字段）+ 副指标 11sp（另一项）；
  * 手势 combinedClickable：单击 onClick、长按气泡 + onLongClick，互不串触发；
  * 分隔线通栏 0.67dp tokens.divider（组尾不画）。
+ *
+ * 1.2.7（M7）：[trailing] 非 null 时 combinedClickable 热区收窄到「图标+文本+指标区」（weight(1f) 子 Row），
+ * trailing 插槽置于热区之外成为独立触控区——点击/长按 trailing 不触发行点击与路径复制（REQ-007 / QA-I-02~04）。
+ * trailing = null 时布局与手势和既有版本逐像素一致（列表页/详情页/工作台选择器零回归）。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -114,6 +118,11 @@ fun AppListRow(
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     tooltip: String? = null,
+    /**
+     * 行尾独立触控区（如安装包行尾「安装」按钮）。
+     * @param active 行体是否处于按压高亮态（trailing 文字色随行反色，PRD §6.5）。
+     */
+    trailing: (@Composable (active: Boolean) -> Unit)? = null,
 ) {
     val tokens = LocalSmartisanTokens.current
     val dims = LocalSmartisanDims.current
@@ -139,87 +148,98 @@ fun AppListRow(
     SmartisanGroupRow(position, modifier) {
         Column(Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = dims.AppRowHeight)
-                    .then(hint.modifier)
-                    // R8：行不可抢焦点，避免从外部页面返回时焦点恢复触发 bringIntoView 把列表滚到底部
-                    .focusProperties { canFocus = false }
-                    .background(if (active) tokens.accent else Color.Transparent)
-                    .combinedClickable(
-                        interactionSource = source,
-                        indication = null,
-                        onClick = { onClick() },
-                        onLongClick = hint.longClick,
-                    )
-                    .padding(horizontal = dims.AppRowHorizontalPadding, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.size(dims.AppRowIconSize), contentAlignment = Alignment.Center) {
-                    leading()
-                }
-                Spacer(Modifier.width(dims.AppRowIconSpacing))
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                // 热区：仅图标 + 文本 + 指标区（combinedClickable 只挂在这一层）
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = dims.AppRowHeight)
+                        .then(hint.modifier)
+                        // R8：行不可抢焦点，避免从外部页面返回时焦点恢复触发 bringIntoView 把列表滚到底部
+                        .focusProperties { canFocus = false }
+                        .background(if (active) tokens.accent else Color.Transparent)
+                        .combinedClickable(
+                            interactionSource = source,
+                            indication = null,
+                            onClick = { onClick() },
+                            onLongClick = hint.longClick,
+                        )
+                        .padding(horizontal = dims.AppRowHorizontalPadding, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.size(dims.AppRowIconSize), contentAlignment = Alignment.Center) {
+                        leading()
+                    }
+                    Spacer(Modifier.width(dims.AppRowIconSpacing))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SmartisanText(
+                                text = name,
+                                modifier = Modifier.weight(1f, fill = false),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(fontSize = dims.AppRowTitleSize, color = titleColor),
+                            )
+                            if (abiLabel != null) {
+                                Spacer(Modifier.width(6.dp))
+                                AbiBadge(label = abiLabel, active = active)
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
                         SmartisanText(
-                            text = name,
-                            modifier = Modifier.weight(1f, fill = false),
+                            text = packageName,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(fontSize = dims.AppRowTitleSize, color = titleColor),
+                            style = TextStyle(
+                                fontSize = dims.AppRowPackageSize,
+                                fontFamily = FontFamily.Monospace,
+                                color = subColor,
+                            ),
                         )
-                        if (abiLabel != null) {
-                            Spacer(Modifier.width(6.dp))
-                            AbiBadge(label = abiLabel, active = active)
+                    }
+                    if (primary != null || secondary != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Column(
+                            modifier = Modifier.widthIn(min = dims.AppRowMetricMinWidth, max = dims.AppRowMetricMaxWidth),
+                            horizontalAlignment = Alignment.End,
+                        ) {
+                            if (primary != null) {
+                                SmartisanText(
+                                    text = primary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        fontSize = dims.AppRowMetricPrimarySize,
+                                        fontWeight = FontWeight.Medium,
+                                        color = titleColor,
+                                        textAlign = TextAlign.End,
+                                    ),
+                                )
+                            }
+                            if (secondary != null) {
+                                if (primary != null) Spacer(Modifier.height(2.dp))
+                                SmartisanText(
+                                    text = secondary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        fontSize = dims.AppRowMetricSecondarySize,
+                                        color = subColor,
+                                        textAlign = TextAlign.End,
+                                    ),
+                                )
+                            }
                         }
                     }
-                    Spacer(Modifier.height(2.dp))
-                    SmartisanText(
-                        text = packageName,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = TextStyle(
-                            fontSize = dims.AppRowPackageSize,
-                            fontFamily = FontFamily.Monospace,
-                            color = subColor,
-                        ),
-                    )
                 }
-                if (primary != null || secondary != null) {
+                // 热区外：独立触控插槽（无长按回调 → 长按不触发任何动作）
+                if (trailing != null) {
                     Spacer(Modifier.width(8.dp))
-                    Column(
-                        modifier = Modifier.widthIn(min = dims.AppRowMetricMinWidth, max = dims.AppRowMetricMaxWidth),
-                        horizontalAlignment = Alignment.End,
-                    ) {
-                        if (primary != null) {
-                            SmartisanText(
-                                text = primary,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(
-                                    fontSize = dims.AppRowMetricPrimarySize,
-                                    fontWeight = FontWeight.Medium,
-                                    color = titleColor,
-                                    textAlign = TextAlign.End,
-                                ),
-                            )
-                        }
-                        if (secondary != null) {
-                            if (primary != null) Spacer(Modifier.height(2.dp))
-                            SmartisanText(
-                                text = secondary,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(
-                                    fontSize = dims.AppRowMetricSecondarySize,
-                                    color = subColor,
-                                    textAlign = TextAlign.End,
-                                ),
-                            )
-                        }
-                    }
+                    trailing(active)
                 }
             }
             if (divider) {

@@ -292,7 +292,7 @@
     <string name="settings_boundary_1">高清放大 / 智能超分增强：输出固定 512×512 px；PNG 为无损保存格式，放大为高质量重采样/超分重建，不代表数学意义无损恢复原始细节</string>
     <string name="settings_boundary_2">非正方形图标按长边适配 512 px 并居中透明补齐，不裁切、不拉伸</string>
     <string name="settings_privacy_1">主动检查更新或打开「支持开发者」页获取公开开发数据时联网（更新只访问 GitHub API 或发布页 github.com 及 gh-proxy.com 镜像，支持开发者页只读拉取公开开发数据），不上传应用列表、包名、签名、图标或任何用户数据</string>
-    <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；不修改、卸载或冻结任何应用；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用</string>
+    <string name="settings_privacy_2">仅展示路径字符串，不访问目标应用私有目录内容；卸载与安装仅在用户主动发起并二次确认后交由系统完成（最终由系统卸载界面/系统安装器执行），AppLens 不做静默、强制或代为确认的任何操作；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用</string>
     <string name="settings_privacy_3">其余功能（列表、详情、图标提取/高清放大/超分、SVG、导出、提取 APK、运行日志）全部本地离线完成；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用；更新包只下载到应用缓存目录，安装由系统安装器再次确认</string>
     <string name="settings_version_value">%1$s (build %2$d)</string>
     <string name="settings_marquee">长文字滚动显示</string>
@@ -319,7 +319,7 @@
     <string name="boundary_svg">扁平图标效果最佳，复杂照片/渐变效果有限</string>
     <string name="boundary_offline">除主动检查更新或打开「支持开发者」页获取公开开发数据外全程离线处理，不上传任何应用数据或图标；运行日志仅存本地，不自动上传；仅在用户主动导出时离开本应用</string>
     <string name="help_title">帮助与能力说明</string>
-    <string name="help_body">1. 免 Root 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因，并可将 APK 提取到 Download/AppLens/。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 或打开「支持开发者」页获取公开开发数据外不联网；其余计算全部本地完成，不上传任何应用数据或图标。\n4. 运行日志实时记录关键操作与错误，仅存本地、不自动上传；仅在用户主动导出或复制时离开本应用，可在设置 → 关于 → 运行日志中开关或导出。</string>
+    <string name="help_body">1. 查看已安装应用的包名、签名、权限与四大组件，受限字段明确标注原因，并可将 APK 提取到 Download/AppLens/。\n2. 提取 launcher 图标并高清放大至 512×512 px，支持 PNG / WebP / JPEG / ICO 与 SVG 矢量转换。\n3. 除主动点击「检查更新」访问 GitHub 或打开「支持开发者」页获取公开开发数据外不联网；其余计算全部本地完成，不上传任何应用数据或图标。\n4. 运行日志实时记录关键操作与错误，仅存本地、不自动上传；仅在用户主动导出或复制时离开本应用，可在设置 → 关于 → 运行日志中开关或导出。</string>
 
     <!-- 支持开发者（设置 → 关于 → 支持开发者） -->
     <string name="settings_row_support">支持开发者</string>
@@ -348,4 +348,48 @@
     <string name="support_hide_title">不再显示这个页面</string>
     <string name="support_hide_body">关闭后「支持开发者」入口会从设置中永久隐藏，以后不会再出现。确定关闭吗？</string>
     <string name="support_hide_cancel">取消</string>
+
+    <!-- 1.2.7 卸载（详情页） -->
+    <string name="uninstall_action">卸载应用</string>
+    <string name="uninstall_dialog_title">卸载应用</string>
+    <string name="uninstall_dialog_body_format">即将卸载「%1$s」\n包名 %2$s</string>
+    <string name="uninstall_dialog_irreversible">卸载后该应用及其数据将被删除，且无法通过 AppLens 恢复。</string>
+    <string name="uninstall_dialog_system_app_warning">该应用为系统应用，系统通常会拒绝卸载。</string>
+    <string name="uninstall_dialog_self_warning">你正在卸载 AppLens 自身。卸载后本机上的应用数据也会一并清除，且无法通过 AppLens 恢复；卸载过程中 AppLens 会被系统结束，可能来不及显示结果提示。</string>
+    <string name="uninstall_dialog_system_hint">确认后将调起系统卸载界面，由系统执行卸载，需你在系统界面再次确认；系统应用通常无法卸载，卸载成败以系统界面结果为准。</string>
+    <string name="uninstall_dialog_cancel">取消</string>
+    <string name="uninstall_dialog_confirm">卸载</string>
+    <string name="uninstall_success_format">已卸载 %1$s</string>
+    <string name="uninstall_cancelled">已取消卸载</string>
+    <string name="uninstall_failed_not_found">应用不存在或已卸载</string>
+    <string name="uninstall_failed_system">系统拒绝卸载：目标为系统应用或被设备管理策略限制</string>
+    <string name="uninstall_failed_unknown">卸载未完成，原因未知</string>
+    <string name="uninstall_empty_status">已卸载</string>
+    <string name="uninstall_empty_body_format">「%1$s」已从本机卸载。本页信息为卸载前的快照，应用数据已随卸载一并删除。</string>
+    <string name="uninstall_empty_back">返回列表</string>
+
+    <!-- 1.2.7 安装（安装包列表页） -->
+    <string name="install_action">安装</string>
+    <string name="install_dialog_title">安装应用</string>
+    <string name="install_dialog_parsing">正在解析安装包信息…</string>
+    <string name="install_dialog_parse_failed_format">无法解析该安装包：%1$s</string>
+    <string name="install_dialog_incomplete_warning">该安装包信息不完整</string>
+    <string name="install_dialog_field_version_format">版本 %1$s (versionCode %2$d)</string>
+    <string name="install_dialog_field_scheme_format">签名方案 %1$s</string>
+    <string name="install_dialog_field_size_format">大小 %1$s</string>
+    <string name="install_dialog_field_path_format">路径 %1$s</string>
+    <string name="install_dialog_signature_unreadable">读取失败</string>
+    <string name="install_dialog_grant_note">安装时 AppLens 会临时向系统安装器授权读取该安装包文件；全程本地操作，不联网、不上传文件。</string>
+    <string name="install_dialog_system_note">最终安装由系统安装器完成，需你在系统界面再次确认。</string>
+    <string name="install_dialog_cancel">取消</string>
+    <string name="install_dialog_continue">继续安装</string>
+    <string name="install_need_permission_title">需要允许 AppLens 安装未知应用</string>
+    <string name="install_need_permission_body">安装本地安装包前，需要先在系统设置中允许 AppLens 安装未知应用。授权后返回，再次点击「安装」即可继续。</string>
+    <string name="install_need_permission_go_settings">去设置</string>
+    <string name="install_unknown_sources_open_failed">无法打开系统设置，请手动前往 设置 → 应用 → 特殊应用权限 → 安装未知应用</string>
+    <string name="install_launched">已打开系统安装器，请在系统界面确认安装</string>
+    <string name="install_cancelled">已取消安装</string>
+    <string name="install_failed_format">无法打开系统安装器：%1$s</string>
+    <string name="install_staging_failed_format">无法授权安装该路径的安装包，准备临时副本失败：%1$s</string>
+    <string name="install_recheck_installed_format">检测到 %1$s 已安装</string>
 </resources>

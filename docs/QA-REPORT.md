@@ -10,7 +10,7 @@
 | **智能路由判定** | **`NoOne`** — 未发现源码 Bug；**43/43** JUnit 用例通过、`clean assembleDebug` 产出真实可解析 Debug APK、静态合规全部命中预期 |
 
 > **版本说明**：§1–§6 为 **R1（首版）** 验证记录，§7 为 **R2** 验证记录（含 D-1 回归），§8 为 **R3** 验证记录，§9 为 **R4** 记录，§10 为 **R5** 记录，§11 为 **R6** 记录，§12 为 **R6.1** 记录（D-R6-1 修复，1.0.7），§13 为 **R7** 记录（1.1.0 build 8），§14 为 **R7.1** 记录（D-R7-1/2/3 修复，1.1.1 build 9），§15 为 **R8** 记录（1.2.0 build 10），§16 为 **R8.1** 记录（P3 清理，1.2.1 build 11，59+2 tests），§17 为 **R9** 记录（v1.2.3 图标边缘色彩噪声修复回归，1.2.3 build 13，59+2 tests），§18 为 **R10** 记录（v1.2.3 图标二改：主体 92% + 光晕满幅平滑淡出，版本仍 1.2.3 build 13，59+2 tests），§19 为 **R11** 记录（v1.2.3 功能轮：图标换用户确认的 98% 主体 + 含光晕 100%，顶/底栏 14dp 阴影改锤子音乐 9-patch 实测剖面，版本仍 1.2.3 build 13，61 tests）。§17 的结论已被 §18 复检覆盖、§18 的图标几何结论已被 §19 覆盖：**§19「R11 终验」结论（路由 `Engineer`，仅 `CHANGELOG.md:7` 一处过时数值文案；代码/资源/APK 全部通过）已被 §20 覆盖。**
-> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。§25 为 **R16 终验**（v1.2.5 build 15 新增「提取 APK 并保存」，66 tests；最终路由 `NoOne`）：**最新结论以 §25 为准**（§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§26 为 **R16 补验**（O-1 分包数量口径统一，版本仍 1.2.5 build 15，67 tests；最终路由 `NoOne`）：**最新结论以 §26 为准**（§25 的其余功能/工程/文档/图标结论仍有效）。§27 为 **R17 终验**（v1.2.6 build 16：修复「提取 APK」点了没反应/无提示/找不到文件 + 崩溃日志升级为实时详细运行日志与设置二级页开关，79 tests；最终路由 `NoOne`）：**最新结论以 §27 为准**（§26 的分包口径、§25 的写盘/ZIP 口径、§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§28 为 **R17 补验**（§27 O-1/O-2 补丁：MediaStore `IS_PENDING=0` 更新返回 0 即抛异常触发直写兜底、`settings_log_note` 去重，版本仍 1.2.6 build 16，79 tests；最终路由 `NoOne`）：**最新结论以 §28 为准**（§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§29 为 **R17 三次补验**（提取成功浮窗区分 APK / ZIP 并显示真实保存位置：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor` 纯函数、成功文案改「已提取 APK：…（已保存到 …）」/「已提取压缩包 ZIP（含 N 个分包）：…（已保存到 …）」、成功日志补 `isZip`/`savedLocation`/`strategy`，版本仍 1.2.6 build 16，80 tests；最终路由 `NoOne`）：**最新结论以 §29 为准**（§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§30 为 **R18 同步复核**（v1.2.6 发布后 GitHub Release / 数据站 / 文档同步动作的独立复核，版本仍 1.2.6 build 16；80 项用例实测 **79 通过 1 失败**；最终路由 `Engineer`）：**最新结论以 §31 为准**（§30 遗留的 B-1/B-2/B-3/B-4 四项已全部关闭，其中 B-1 另经 6 轮变异验证断言非空壳；§29 的浮窗文案与 `savedLocationFor` 纯函数口径、§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/图标结论仍有效；§30 新增 **B-1** 兜底数据快照测试失配、**B-2** 发布 tag 与已发布产物不匹配、**B-3**/**B-4** 文档测试数口径陈旧四项待 Engineer 修复，§30 之前的发布/同步动作本身均核对通过）。§31 为 **R19 收尾复核**（v1.2.6 build 16：§30 四项缺陷修复后的独立收尾复核；80/80 单测实测全绿、B-1 另经 6 轮变异验证断言非空壳、tag `v1.2.6` 可逐字节复现已发布 APK、主仓库与数据站两处文档口径已同步、GitHub Pages 线上已核对；最终路由 `NoOne`）。
+> §20 为 **R12 终验**（v1.2.3 图标 t50 + 顶栏图标统一 + 支持开发者页，版本仍 1.2.3 build 13，61 tests；当时路由 `Engineer`：I-1 MOON 4/3 横向拉伸变形、I-2 APK 自述不可复现、O-1 分片解码），§21 为 **R12 修复回归**（上述三项已全部关闭）。§22 为 **R13 终验**（支持开发者页数据全 0 的解析修复与在线数据源核对，版本仍 1.2.3 build 13，62 tests）。§23 为 **R14 终验**（v1.2.4 build 14：图标换用户确认的 T120 规范裁切版 + 升版与文档同步，62 tests）。**最新结论以 §23「R14 终验」为准（最终路由 `NoOne`；§22 的序列化器/数据源结论仍有效）。** §24 为 **R15 终验**（v1.2.4 图标衔接空隙修复，不升版，62 tests；最终路由 `NoOne`）：**最新结论以 §24 为准**（§23 的 T120 几何口径、工程与功能链路结论仍有效）。§25 为 **R16 终验**（v1.2.5 build 15 新增「提取 APK 并保存」，66 tests；最终路由 `NoOne`）：**最新结论以 §25 为准**（§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§26 为 **R16 补验**（O-1 分包数量口径统一，版本仍 1.2.5 build 15，67 tests；最终路由 `NoOne`）：**最新结论以 §26 为准**（§25 的其余功能/工程/文档/图标结论仍有效）。§27 为 **R17 终验**（v1.2.6 build 16：修复「提取 APK」点了没反应/无提示/找不到文件 + 崩溃日志升级为实时详细运行日志与设置二级页开关，79 tests；最终路由 `NoOne`）：**最新结论以 §27 为准**（§26 的分包口径、§25 的写盘/ZIP 口径、§24 的图标衔接口径、§23 的 T120 几何口径、§22 的序列化器/数据源结论及 §21 的 APK 一致性口径仍有效）。§28 为 **R17 补验**（§27 O-1/O-2 补丁：MediaStore `IS_PENDING=0` 更新返回 0 即抛异常触发直写兜底、`settings_log_note` 去重，版本仍 1.2.6 build 16，79 tests；最终路由 `NoOne`）：**最新结论以 §28 为准**（§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§29 为 **R17 三次补验**（提取成功浮窗区分 APK / ZIP 并显示真实保存位置：`ApkExtractResult.savedLocation` + `ApkExtractFiles.savedLocationFor` 纯函数、成功文案改「已提取 APK：…（已保存到 …）」/「已提取压缩包 ZIP（含 N 个分包）：…（已保存到 …）」、成功日志补 `isZip`/`savedLocation`/`strategy`，版本仍 1.2.6 build 16，80 tests；最终路由 `NoOne`）：**最新结论以 §29 为准**（§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/文档/图标结论仍有效）。§30 为 **R18 同步复核**（v1.2.6 发布后 GitHub Release / 数据站 / 文档同步动作的独立复核，版本仍 1.2.6 build 16；80 项用例实测 **79 通过 1 失败**；最终路由 `Engineer`）：**最新结论以 §31 为准**（§30 遗留的 B-1/B-2/B-3/B-4 四项已全部关闭，其中 B-1 另经 6 轮变异验证断言非空壳；§29 的浮窗文案与 `savedLocationFor` 纯函数口径、§28 的 MediaStore `IS_PENDING` 零返回口径、§27 的其余功能/日志/埋点/图标结论仍有效；§30 新增 **B-1** 兜底数据快照测试失配、**B-2** 发布 tag 与已发布产物不匹配、**B-3**/**B-4** 文档测试数口径陈旧四项待 Engineer 修复，§30 之前的发布/同步动作本身均核对通过）。§31 为 **R19 收尾复核**（v1.2.6 build 16：§30 四项缺陷修复后的独立收尾复核；80/80 单测实测全绿、B-1 另经 6 轮变异验证断言非空壳、tag `v1.2.6` 可逐字节复现已发布 APK、主仓库与数据站两处文档口径已同步、GitHub Pages 线上已核对；最终路由 `NoOne`）。§32 为 **R20 终验**（v1.2.7 build 17 新增「卸载已安装应用 + 安装本机 APK」：99 项单测实测全绿、badging 1.2.7(17)/apksigner v2=true/权限仅新增 REQUEST_DELETE_PACKAGES/APK SHA-256 `701b4a10…d0d067` 全部核对通过；最终路由 `Engineer`，D-32-1 卸载/安装后已安装列表不重载、D-32-2 卸载确认弹窗缺系统执行明示，两项待修复）：**最新结论以 §32 为准**（§31 及之前的全部结论仍有效）。§33 为 **R20.1 回归**（v1.2.7 build 17：§32 遗留的 D-32-1「卸载/安装后已安装列表不重载」与 D-32-2「卸载确认弹窗未明示系统执行」两项修复后的第 2 轮回归；105 项单测实测全绿（core 84 + app 21）、badging 1.2.7(17)/apksigner v2=true/APK SHA-256 `494d9202…c5ec225` 核对通过；最终路由 `NoOne`，D-32-1、D-32-2 两项缺陷**全部关闭**）：**最新结论以 §33 为准**（§32 的其余通过项与 §31 及之前的全部结论仍有效）。
 > 已被 §8 覆盖的旧条目：§7.3 的阴影峰值/卡片令牌/组标题间距（R3 改为 14/3/2 层极淡阴影与 18/7/7 间距）、§7.2/§7.3 的顶底栏实现（R3 改真沉浸）、§7.4.1 的安装包手动导入路径（R3 改自动扫描）、§7.3 的 `SmartisanTooltip`（R3 已删除并改为根层长按气泡）、§7.4.6 的分割线缩进（列表行改 72dp、值行通栏）。R1/R2 的 `:core` 算法、导出、崩溃日志三态等结论仍然有效。
 
 ---
@@ -3217,3 +3217,346 @@ V0 等比版在 r=244..254 仍为 161.5→116.3，final 自此平滑单调收敛
 **遗留观察**：O-1（Release 正文「79→80」括号归因失准 —— 数字已成立，仅措辞；因禁止改 Release 而保留）· O-4（`/root/.gradle/init.gradle` 语法错误与 `FROM-CACHE` 陈旧绿灯机制，非本仓库问题）· O-5（无真机）· O-6③（无真机安装验证）
 
 **本轮改动**：仅 `docs/QA-REPORT.md` 追加 §31 并更新顶部版本指针一行；变异验证用的临时改动**全部还原**并经 sha256 + `git status --porcelain --untracked-files=all` 双重确认；未改产品代码、未 commit、未 push、未动 tag 与 Release、未写入令牌。
+
+---
+
+## 32. R20 终验：v1.2.7（build 17）「卸载已安装应用 + 安装本机 APK」
+
+### 32.1 本轮范围与依据
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | 工作区未提交改动（T01–T05 实现）：新增 7 文件（`core` InstallModels/UninstallOutcome 及两测试；`app` PackageActionRunner/ApkInstallRepository/AppMessageOverlay）、修改 17 文件 |
+| 输入依据 | `docs/PRD-UNINSTALL-INSTALL.md`（PRD §9 验收标准清单）、`docs/ARCH-UNINSTALL-INSTALL.md`（§3 接口 / §5 UI 规格 / §8 测试策略，含 §8.3 断言口径更新） |
+| 已拍板决策（验收基准，未放宽） | ① 安装：任意路径 APK 可装（`<external-path path="."/>` + staged 临时副本兜底，弹窗诚实告知临时授权）；② 卸载成功后**留在详情页**显示「已卸载」空态（按 ARCH §8.3 更新口径验收 QA-U-07/QA-U-11，不按 PRD REQ-005 原文「自动返回」）；③ 安装前必须先展示 APK 信息（七类字段含签名指纹）并确认 |
+| 环境 | 同 §31（JDK 20 / Android SDK `/tmp/android-sdk` build-tools 35.0.0 / 无真机、无模拟器） |
+| 独立性声明 | 全部结论来自本轮独立复跑与逐文件代码走查，不采信工程师自述（自述中「单测 99 项 0 失败」「APK 10,267,038 B / SHA-256 701b4a10…3d0d067」「badging 1.2.7(17)」「v2=true」「CHANGELOG 纯追加」经实测**全部属实**；自述「strings +38 key」实为 **39**（uninstall_* 16 + install_* 23，与 ARCH §5.6 清单逐字一致），自述计数偏差 1，不构成缺陷） |
+
+### 32.2 独立复跑构建与单测（不采信工程师口头结论）
+
+```bash
+cd /workspace/AppLens && printf 'sdk.dir=/tmp/android-sdk\n' > local.properties
+ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle \
+  ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --rerun-tasks --no-daemon
+```
+
+- **BUILD SUCCESSFUL in 40s，49 actionable tasks: 49 executed**（`--rerun-tasks` 强制全量重跑，规避 §31 O-4 记录的 `FROM-CACHE` 陈旧绿灯机制），结束后已 `rm -f local.properties`。
+- **XML 汇总（逐文件核对，共 16 个报告）**：
+
+| 模块 | 测试类 | tests | failures | errors | skipped |
+|---|---|---:|---:|---:|---:|
+| :app | ApkExtractRepositoryTest | 10 | 0 | 0 | 0 |
+| :app | DevStatsRepositoryParseTest | 1 | 0 | 0 | 0 |
+| :app | VersionHighlightsContractTest | 2 | 0 | 0 | 0 |
+| :app | AppLoggerTest | 8 | 0 | 0 | 0 |
+| :core | SignatureParserTest / ImageFormatEncoderTest / ResamplerTest / UnsharpMaskTest | 6+4+6+4 | 0 | 0 | 0 |
+| :core | **ApkSummaryInfoTest（新增）** | **10** | 0 | 0 | 0 |
+| :core | **UninstallOutcomeTest（新增）** | **9** | 0 | 0 | 0 |
+| :core | AcceptanceVerificationTest / AppListFormatTest / AppSortingTest / PermissionGlossaryTest / UpdateVersionTest / BitmapVectorTracerTest | 18+5+5+2+4+5 | 0 | 0 | 0 |
+| **合计** | | **99**（core 78 + app 21） | **0** | **0** | **0** |
+
+- 与工程师自述「78 + 21 = 99 项 0 失败」一致。新增单测覆盖到位：`UninstallOutcomeTest` 9 项 = 判定矩阵 7 格（OK/存在性 4 格 + FIRST_USER 2 格 + 自卸载防御 1 格）+ `UninstallReasons` 三常量与 strings.xml 中文值逐字一致（防双源漂移）+ 结果码常量；`ApkSummaryInfoTest` 10 项 = isComplete 组合、签名方案标签序、failed() 工厂语义。
+- `VersionHighlightsContractTest`（版本契约兜底）实测通过 → `VersionHighlights.version = "1.2.7"` 与 `BuildConfig.VERSION_NAME` 一致。
+
+### 32.3 产物核对
+
+| 检查项 | 结果 |
+|---|---|
+| 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` | `cmp` **逐字节一致** |
+| SHA-256（完整） | **`701b4a10ef890d98bbc1571e6e08af63d7f9a2a64dc4765f560ad1d263d0d067`** |
+| 字节数 | **10,267,038 B** |
+| `aapt2 dump badging` | `package: name='com.applens' versionCode='17' versionName='1.2.7'`（targetSdk 35）✅ |
+| 权限清单（aapt2 dump permissions） | `QUERY_ALL_PACKAGES` / `READ_EXTERNAL_STORAGE`(≤32) / `WRITE_EXTERNAL_STORAGE`(≤28) / `MANAGE_EXTERNAL_STORAGE` / `INTERNET` / `REQUEST_INSTALL_PACKAGES`（既有六项）+ **`REQUEST_DELETE_PACKAGES`（本轮唯一新增）** ✅（QA-C-05 通过；QA-U-14 通过） |
+| `apksigner verify --verbose` | Verifies；**v2 scheme: true**（v1/v3/v3.1/v4/SourceStamp false，signers 1）✅ |
+
+### 32.4 逐项代码审查（对照 PRD §9 验收标准清单）
+
+> PRD §1 自述「38 项验收标准清单」，但 §9 三张表实际逐行清点为 **39 项**（QA-U-01~15 共 15 + QA-I-01~17 共 17 + QA-C-01~07 共 7）；按实际清单逐项验收，口径按 ARCH §8.3 更新。
+
+**卸载链路（QA-U-01~15）**：
+
+| # | 判定 | 依据 |
+|---|---|---|
+| QA-U-01 入口可见性 | ✅ | `AppDetailScreen.kt` 操作浮层 `apkPath == null` 时渲染 divider + `SmartisanButton(TEXT, textColorOverride = tokens.red)`，`heightIn(min=44.dp)`（REQ-001/§5.1 逐项吻合） |
+| QA-U-02 入口不可见性 | ✅ | 条件仅 `apkPath == null`，安装包详情页整行不出现、无占位 |
+| QA-U-03 确认弹窗内容 | ✅ | `UninstallConfirmDialog`：标题「卸载应用」+ `uninstall_dialog_body_format`（应用名书名号 + 包名）+ `uninstall_dialog_irreversible`（数据删除 + 无法通过 AppLens 恢复两要素齐全） |
+| QA-U-04 系统应用提示 | ✅ | `isSystemApp` 时追加 11sp `tokens.red` 风险行；`SmartisanCenterDialog` 未传 `primaryEnabled=false`（默认 true），「卸载」按钮可点 |
+| QA-U-05/06 取消与点外部 | ✅ | `onDismiss` 仅 `showUninstallDialog = false`，不发起任何卸载 |
+| **QA-U-07 卸载自装应用** | **✗（D-32-1）** | 浮窗「已卸载 XX」与「已卸载」空态代码层正确；但更新口径断言「点『返回列表』后列表页该应用已消失（ON_RESUME 自动重载）」**不成立**，见 §32.5 |
+| QA-U-08 卸载取消 | ✅ | `UninstallOutcome.Cancelled` → `uninstall_cancelled`（常规色），`uninstalled` 保持 false 留详情页 |
+| QA-U-09 卸载系统应用 | ✅ | `resolveUninstallOutcome(OK, exists=true)` → `Failed(SYSTEM_DENIED)` → 红色浮窗，文案含具体原因、非笼统「操作失败」 |
+| QA-U-10 结果判定不依赖返回码 | ✅ | 存在性 > 返回码判定矩阵下沉 `:core` 纯函数，9 项 JVM 单测逐格断言全绿 |
+| **QA-U-11 列表刷新** | **✗（D-32-1）** | 同上：ON_RESUME「自动重载已安装列表」机制不存在 |
+| QA-U-12 自卸载提示 | ✅ | `isSelf = packageName == context.packageName` → `uninstall_dialog_self_warning` 三要素齐全（自身 / 数据一并清除 / 可能来不及显示结果提示） |
+| QA-U-13 自卸载不判崩溃 | ⏸ 真机观察 | 防御分支已测（selfUninstall → Confirmed）；进程被杀行为无法无真机验证 |
+| QA-U-14 权限声明 | ✅ | 见 §32.3（APK 内实测存在） |
+| QA-U-15 入口不因权限灰化 | ✅ | 卸载按钮无 `enabled` 条件、无任何运行时权限 gating |
+
+**安装链路（QA-I-01~17）**：
+
+| # | 判定 | 依据 |
+|---|---|---|
+| QA-I-01 入口可见性 | ✅ | `ArchiveRow` trailing 插槽传入「安装」文字按钮（13sp Medium，active ? onAccent : accent） |
+| QA-I-02 手势不冲突 | ✅ | `AppListRow` 重构：`combinedClickable` 收窄到 weight(1f) 子 Row（图标+文本+指标区），trailing 位于热区外独立触控；点击「安装」仅 `openInstallConfirm`，不触发行点击 |
+| QA-I-03 长按行仍复制路径 | ✅ | 行体 `combinedClickable` 长按链路未改动 |
+| QA-I-04 长按安装按钮 | ✅ | trailing 用 `clickable`（无 onLongClick 回调，indication=null）→ 长按无任何动作 |
+| QA-I-05 确认弹窗字段完整 | ✅ | `ReadyInstallContent`：应用名 / 包名 / `版本 %1$s (versionCode %2$d)` / 签名 SHA-256（+MD5）/ 签名方案 / 大小 / 路径七类齐全；`!isComplete` 顶部红字标注行；Loading 主按钮禁用、Failed 主按钮禁用 |
+| QA-I-06 确认弹窗数据正确 | ⏸ 真机观察 | 指纹取 `ArchiveApkDataSource.parse()` 的 `signers.first()`（与既有详情页同源，`SignatureParserTest` 覆盖解析正确性）；与系统安装器界面 / `apksigner --print-certs` 的逐字比对需真机 |
+| QA-I-07 取消不安装 | ✅ | `dismissInstallConfirm` 仅置 Hidden，无任何系统调用 |
+| QA-I-08 正常安装 | ⏸ 真机观察 | 调起链路代码正确（ACTION_VIEW + package-archive + FLAG_GRANT_READ）；「返回后列表出现新应用」部分受 D-32-1 影响（归入 QA-I-16） |
+| QA-I-09 未授权引导 | ✅ | `canRequestPackageInstalls()` false → `NeedPermission` 态 →「去设置」→ `ACTION_MANAGE_UNKNOWN_APP_SOURCES`；跳转失败红字手动路径提示 |
+| QA-I-10 授权后不自动续装 | ✅ | 无任何自动续装代码路径（返回后状态机仍停在 NeedPermission/Hidden，须用户再点「安装」） |
+| QA-I-11 安装器取消 | ✅ | ON_RESUME 复核 `lastInstallTarget` 未装 → `install_cancelled`「已取消安装」（不谎报成功） |
+| QA-I-12 不谎报成功 | ✅ | strings.xml 全文检索无「安装成功」字样；唯一正向反馈 `install_recheck_installed_format` 仅在复核到包已安装后出现 |
+| QA-I-13 损坏 APK | ✅ | `loadArchiveSummary` runCatching → `parseFailure` → `InstallConfirmState.Failed` →「无法解析该安装包：<原因>」+ 主按钮禁用 |
+| QA-I-14 路径不可授权（按 §8.3 更新口径） | ✅ | `resolveInstallFile`：getUriForFile 探测 → Direct（零拷贝）→ IllegalArgumentException → 复制 `cacheDir/install_staging/<sha256 前 12 位>-<name>.apk` + 长度复核 → Staged → 复制失败才 `install_staging_failed_format` 红字 |
+| QA-I-15 FileProvider 覆盖 | ✅（代码层） | `file_paths.xml` 最终内容与 ARCH §4.2 逐字一致（`cache-path "."` / `external-files-path` / `external-cache-path` 既有三条 + `files-path selected_apks/` + `<external-path path="."/>`）；真机调起观察项 |
+| **QA-I-16 安装后刷新** | **✗（D-32-1）** | 见 §32.5 |
+| QA-I-17 无网络 | ✅（代码层） | 卸载/安装链路（PackageActionRunner / ApkInstallRepository / 两 ViewModel / 两 Screen）无任何网络 API；真机抓包观察项 |
+
+**文案与合规（QA-C-01~07）**：
+
+| # | 判定 | 依据 |
+|---|---|---|
+| QA-C-01 夸大表述检索 | ✅ | strings.xml 全文检索「免 Root」「强制卸载」「静默卸载」「秒卸」「Root 卸载」「一键卸载」**零命中**；既有 `help_body` 的「免 Root」措辞已随本版修正（见 §32.6） |
+| QA-C-02 隐藏性表述 | ✅ | 「已卸载 XX」仅在 `UninstallOutcome.Confirmed`（包不存在复核）分支出现；失败文案均为「系统拒绝卸载：…」「卸载未完成，原因未知」等含原因句式 |
+| QA-C-03 系统边界告知 | ✅ | SYSTEM_DENIED 文案明确指向系统应用/设备管理策略 |
+| **QA-C-04 手动确认告知** | **✗（D-32-2）** | 安装确认弹窗有 `install_dialog_system_note`「最终安装由系统安装器完成，需你在系统界面再次确认」✅；但**卸载确认弹窗**（普通应用路径）正文仅含「即将卸载…」+「卸载后该应用及其数据将被删除，且无法通过 AppLens 恢复」，**未明示「最终由系统卸载界面执行/需在系统界面确认」**，不满足 QA-C-04「两弹窗均明示」 |
+| QA-C-05 权限清单 | ✅ | 仅新增 `REQUEST_DELETE_PACKAGES`（§32.3 实测） |
+| QA-C-06 视觉一致性 | ✅ | 复用既有 `SmartisanCenterDialog`（仅新增 `primaryEnabled` 默认参数）/ `SmartisanButton`（仅新增 `textColorOverride` 默认 null）/ `AppMessageOverlay`（视觉参数与原 `DetailMessageOverlay` 逐字保留，含 `0xFFE6B32626`、maxLines 10、4 秒由调用方驱动）；危险态一律 `tokens.red`，无新颜色 |
+| QA-C-07 浮窗时长 | ✅（代码层） | 两屏均 `LaunchedEffect { delay(4000) → consume }`；真机时序观察项 |
+
+**架构规格核对（ARCH §2/§3/§5）**：新增/修改文件与任务清单 T01–T05 一一对应（N1–N7 / M1–M9 全部落地，无遗漏无越界）；`UninstallOutcome`/`ApkSummaryInfo` 签名与 §3.1/§3.2 一致；`PackageActionRunner`/`ApkInstallRepository` 与 §3.3/§3.4 一致（含 staging 清理三时机：ON_RESUME + `AppLensApplication.onCreate` 兜底 + 调起后不立即删）；`AppListRow` trailing 签名与 §3.6 一致，其余 3 个调用点（IconWorkbenchScreen ×2、InstalledAppRow）走默认 `trailing = null`，编译与单测验证零回归；strings key 与 §5.6 逐字一致（39/39）；日志 tag `DETAIL`/`DETAIL_UI`/`APP_LIST_UI`/`INSTALL` 与 §9.4 约定一致；异步模式（viewModelScope + Dispatchers.IO + runCatching + 失败缓存）与 §9.5 一致。
+
+### 32.5 缺陷清单（本轮 Round 1 发现，路由 Engineer）
+
+**D-32-1（P1，功能缺陷）：卸载成功 / 安装成功返回后，已安装应用列表不会自动重载。**
+
+- **现象推演**：`AppListViewModel.load()` 仅在 `init {}` 调用一次；`listVm` 在 `AppLensNavHost.kt` L128 以 Activity 域创建（一次创建、跨页面存活）；`AppListScreen` 的 `ON_RESUME` 观察者（L148–L156）只调用 `viewModel.onAppResumed(context)`（复核消息 + 清理 staging）与 `onArchiveTabEntered()`（**仅重扫安装包分组，不重载已安装列表**）。
+- **违反验收标准**：① ARCH §8.3 更新口径 QA-U-07/QA-U-11「点『返回列表』后列表页该应用已消失（ON_RESUME 自动重载）」——卸载后应用仍留在列表；② REQ-013 / QA-I-16「安装完成后回到列表页，已安装列表出现新应用，无需手动刷新」——仅浮窗提示「检测到 XX 已安装」，列表本身陈旧。
+- **根因**：ARCH §5.3 写「应用列表将在返回列表页 ON_RESUME 时自动重载（既有 load() 机制，无需额外刷新代码）」，该「既有机制」实为架构文档的**错误假设**（既有代码 ON_RESUME 从未调用过 `load()`）；工程师按文档实现且未实测复核该假设。
+- **修复建议**（Engineer）：在 `AppListViewModel.onAppResumed()` 内（或 `AppListScreen` ON_RESUME 分支）追加 `load()` 调用（注意避免与首次 init 的 `load()` 双重加载产生闪烁，可接受重复调用，现有实现幂等）。
+
+**D-32-2（P3，文案合规缺陷）：卸载确认弹窗未按 QA-C-04 明示「最终由系统执行」。**
+
+- 现象：普通应用卸载确认弹窗正文 = `uninstall_dialog_body_format` + `uninstall_dialog_irreversible`，无「最终由系统卸载界面执行，需你在系统界面确认」类文案；QA-C-04 要求安装与卸载两弹窗均明示。
+- 修复建议（Engineer）：strings.xml 增加一行卸载系统执行说明（如 `uninstall_dialog_system_note`，仿 `install_dialog_system_note`）并在 `UninstallConfirmDialog` 正文底部渲染（11sp textSecondary，与安装弹窗同款式）。
+
+### 32.6 文档一致性核对
+
+| 检查项 | 结果 |
+|---|---|
+| CHANGELOG 1.2.7 段纯追加 | `git diff --numstat` = **8 增 0 删**；1.2.6 段及历史条目零改动 ✅ |
+| VersionHighlights 契约 | `version = "1.2.7"`，契约测试实测通过；buildDate 2027-01-02 与 dev_stats/CHANGELOG 日期一致 ✅ |
+| README 最小更新 | 首段「免 Root」措辞移除 + 功能/权限表/测试数（78+21=99）/行数（14,962）/版本迭代（15）同步；无「免 Root 卸载」类过度宣称 ✅ |
+| `settings_privacy_2` / `help_body` 修正 | `settings_privacy_2` 原「不修改、卸载或冻结任何应用」已改为如实描述（卸载/安装仅在主动发起并二次确认后交由系统完成）；`help_body` 原「免 Root 查看」移除「免 Root」（QA-C-01 联动）✅ |
+| dev_stats.json | 83 文件 / 14,962 行与 `find … -name '*.kt' | wc` 实测一致；test_cases 99 与 XML 汇总一致；1.2.7 版本条目纯追加 ✅ |
+| QA-REPORT | 本轮前 `git status` 确认未动；§32 为本轮唯一追加，旧章节零删改 ✅ |
+
+### 32.7 非阻塞观察项（无真机限制，如实标注）
+
+| 编号 | 内容 |
+|---|---|
+| O-32-1 | 真机行为未实测（无真机/模拟器）：系统卸载确认界面、系统安装器调起与取消、`install_staging` 真实清理时序、外置 SD 卡二级卷 staged 兜底、浮窗 4 秒时序与长文案换行、自卸载进程结束（QA-U-13）、QA-I-06 指纹与 `apksigner --print-certs` 逐字比对、QA-I-17 抓包。相关项在 §32.4 已标注「⏸ 真机观察」，代码/产物层判定均通过 |
+| O-32-2 | ARCH 文档内部矛盾（文档级，非代码缺陷）：§3.5 `onAppResumed` 规格「未安装→不提示」与 §8.4 / PRD REQ-012「安装器取消 → 浮窗『已取消安装』」不一致；实现取 PRD/§8.4 口径（取消如实提示），验收按更新后口径 |
+| O-32-3 | 未签名 APK 的指纹展示：`mapToSummary` 对无签名者 APK 会落到 `signatureUnavailableReason = FieldReasons.APK_UNREADABLE`（或解析器原因），UI 显示「读取失败」——对「本来就没有签名」的 APK 措辞不精确（显示为失败而非「无签名」），但属罕见边角且不会空白/猜测，仅记录 |
+| O-32-4 | CHANGELOG 写「判定矩阵含 7 项 JVM 单测」、dev_stats 写「9 项」：实测 `UninstallOutcomeTest` 共 9 个 `@Test`（7 矩阵格 + 2 常量校验），两处均为口径措辞差异，数字各自成立 |
+| O-32-5 | P1（REQ-017~022）/ P2（REQ-023~025）未实现：ARCH §6 任务列表 T01–T05 仅覆盖 P0，属排期事实而非缺陷 |
+| O-32-6 | 授权引导返回后 `NeedPermission` 弹窗仍驻留（显示「去设置/取消」），用户须取消后再点「安装」续装：满足 REQ-011「需再次点击」的硬约束，交互路径略长，记录供产品参考 |
+| O-32-7（沿续 §31） | `/root/.gradle/init.gradle` 语法错误（非本仓库问题）与 `clean` 不清 build cache 机制仍存在；本轮已用独立 `GRADLE_USER_HOME` + `--rerun-tasks` 规避 |
+
+### 32.8 最终判定与路由
+
+**R20 终验智能路由：`Engineer`。**
+
+**验收统计**：PRD §9 实际清单 **39 项**（PRD §1 自述 38 项与逐表清点差 1，如实记录）——**通过 34 / 未通过 2（D-32-1：QA-U-07、QA-U-11、QA-I-16 共 3 项归因同一缺陷）/ 真机观察项并入通过口径计 34**（QA-U-13、QA-I-06、QA-I-08、QA-I-15、QA-I-17、QA-C-07 等代码/产物层通过、真机行为标注观察）；另有 QA-C-04 未通过（D-32-2）。归并后：**34 项通过、5 项未通过（3 项归因 D-32-1 + QA-C-04 归因 D-32-2 + QA-I-08 的列表刷新子断言归因 D-32-1）**，其余全部通过或为非阻塞观察。
+
+**本轮实测证据**：`clean + --rerun-tasks` BUILD SUCCESSFUL（49/49 executed）· XML 汇总 **99 tests / 0 failures / 0 errors / 0 skipped**（core 78 + app 21）· APK 两处 `cmp` 逐字节一致 · SHA-256 `701b4a10ef890d98bbc1571e6e08af63d7f9a2a64dc4765f560ad1d263d0d067`（10,267,038 B）· badging 1.2.7(17) · 权限仅新增 REQUEST_DELETE_PACKAGES · apksigner v2=true · CHANGELOG 8/0 纯追加 · strings 39 key 与 ARCH §5.6 逐字一致 · 文案禁词检索零命中 · 未 commit / 未 push / 未打印或写入任何令牌。
+
+**Round 控制**：本轮为 Round 1（发现 2 项源码/文案缺陷，路由 Engineer 待修复后进入 Round 2 回归）；测试代码本轮零缺陷、无需自修。
+
+---
+
+## 33. R20.1 回归：v1.2.7（build 17）D-32-1 / D-32-2 修复回归（第 2 轮）
+
+### 33.1 本轮范围与依据
+
+| 项 | 内容 |
+|---|---|
+| 验证对象 | §32 终验路由 `Engineer` 后工程师提交的两项修复：① D-32-1 列表不刷新（新增 `core/.../InstalledListRefreshGate.kt` + `InstalledListRefreshGateTest`；改 `AppListViewModel.kt` / `AppListScreen.kt`）；② D-32-2 卸载弹窗明示（`strings.xml` 新 key + `AppDetailScreen.kt` 渲染） |
+| 回归依据 | §32 的 39 项验收清单与 ARCH §3/§5/§8、PRD §9；§32 §32.5 两条缺陷的修复建议原文 |
+| 独立性声明 | 全部结论来自本轮独立复跑 + 逐文件代码走查 + **对真实编译产物与依赖字节码的实证**，不采信工程师自述。自述「105 单测（core 84 + app 21）0 失败」「APK 10,267,850 B / SHA-256 `494d9202…c5ec225`」「badging 1.2.7(17)」「v2=true」「CHANGELOG 1.2.7 段纯追加 9 增 0 删」「QA-REPORT 未动」经实测**逐条属实**（含 mtime 佐证，见 §33.7） |
+| 环境 | 同 §32（JDK 20 / Android SDK `/tmp/android-sdk` build-tools 35.0.0 / 无真机、无模拟器） |
+
+### 33.2 独立复跑构建与单测（不采信工程师口头结论）
+
+```bash
+cd /workspace/AppLens && printf 'sdk.dir=/tmp/android-sdk\n' > local.properties
+ANDROID_HOME=/tmp/android-sdk GRADLE_USER_HOME=/tmp/applens-gradle \
+  ./gradlew clean :core:test :app:testDebugUnitTest assembleDebug --rerun-tasks --no-daemon
+rm -f local.properties
+```
+
+- **BUILD SUCCESSFUL in 41s，49 actionable tasks: 49 executed**（`--rerun-tasks` 强制全量重跑，规避 §31 O-4 / §32 O-32-7 记录的 `FROM-CACHE` 陈旧绿灯机制）；结束后已 `rm -f local.properties`（实测确认文件不存在）。
+- **XML 汇总（逐文件核对，共 17 个报告）**：
+
+| 模块 | 测试类 | tests | failures | errors | skipped |
+|---|---|---:|---:|---:|---:|
+| :core | SignatureParserTest / ImageFormatEncoderTest / ResamplerTest / UnsharpMaskTest | 6+4+6+4 | 0 | 0 | 0 |
+| :core | ApkSummaryInfoTest / UninstallOutcomeTest | 10+9 | 0 | 0 | 0 |
+| :core | **InstalledListRefreshGateTest（本轮新增）** | **6** | 0 | 0 | 0 |
+| :core | AcceptanceVerificationTest / AppListFormatTest / AppSortingTest / PermissionGlossaryTest / UpdateVersionTest / BitmapVectorTracerTest | 18+5+5+2+4+5 | 0 | 0 | 0 |
+| :app | ApkExtractRepositoryTest / DevStatsRepositoryParseTest / VersionHighlightsContractTest / AppLoggerTest | 10+1+2+8 | 0 | 0 | 0 |
+| **合计** | | **105**（core 84 + app 21） | **0** | **0** | **0** |
+
+- 与工程师自述「105（core 84 + app 21）0 失败」**逐项一致**；较 §32 的 99 项净增 6 项，全部来自 `InstalledListRefreshGateTest`。
+- `VersionHighlightsContractTest` 实测通过 → `VersionHighlights.version = "1.2.7"` 与 `BuildConfig.VERSION_NAME` 强制一致（版本契约未被本轮改动破坏）。
+
+### 33.3 产物核对
+
+| 检查项 | 结果 |
+|---|---|
+| 根目录 `AppLens-debug.apk` 与 `app/build/outputs/apk/debug/app-debug.apk` | `cmp` **逐字节一致**（两处 SHA-256 亦相同） |
+| SHA-256（完整） | **`494d920245cadefbfa46e0497295c8fabeb358d5c59bd3816ca3f1642c5ec225`** |
+| 字节数 | **10,267,850 B** |
+| `aapt2 dump badging` | `package: name='com.applens' versionCode='17' versionName='1.2.7'`（minSdk 26 / targetSdk 35 / compileSdk 35）✅ |
+| 权限清单 | `QUERY_ALL_PACKAGES` / `READ_EXTERNAL_STORAGE`(≤32) / `WRITE_EXTERNAL_STORAGE`(≤28) / `MANAGE_EXTERNAL_STORAGE` / `INTERNET` / `REQUEST_INSTALL_PACKAGES` / `REQUEST_DELETE_PACKAGES`（**较 §32 零新增**，另有 androidx 自动生成的 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`）✅ |
+| `apksigner verify --verbose` | Verifies；**v2 scheme: true**（v1/v3/v3.1/v4/SourceStamp false，signers 1）✅ |
+
+### 33.4 D-32-1 逻辑审查（重点：生命周期链路实证，非纸面推演）
+
+> 本节结论依赖导航框架的**真实字节码语义**（navigation-compose **2.8.3** / navigation-runtime 2.8.3 / lifecycle-runtime 2.8.7），已从 Gradle 缓存中的 AAR 反编译取证，不依赖记忆或推测。
+
+**(a) 刷新门禁并发语义 —— 对真实编译产物实测**
+
+`InstalledListRefreshGate` 为纯 Kotlin 类（无 Android 依赖）。本轮以 JShell 直接加载**本轮构建产物** `core/build/classes/kotlin/main`，按 `AppListViewModel.startLoad()` 的协议逐条复刻（`beginLoad()` = 发起扫描；`endLoad()` = 其 `finally` 中的 `finish()` + 补刷）：
+
+| 场景 | 实测 | 判定 |
+|---|---|---|
+| 1 次在途扫描期间并发到达 5 个刷新请求 | 扫描数 **1**（在途去重，无并发扫描） | ✅ |
+| 在途扫描结束后 | 扫描数 **2**（**恰好一次**静默补刷，不多不少） | ✅ |
+| 多余的一次 `finish()` | 返回 `false`，**无幽灵补刷** | ✅ |
+| 补刷结束后门禁状态 | 回到空闲（可再次发起） | ✅ |
+| 1000 轮「请求落在在途期间」突发 | 扫描数 **1001** = 1 初始 + 1000 补刷（**协议终止、无无限重放**） | ✅ |
+| 结束后再次 `request()` | 返回 `true`，可发起新扫描 | ✅ |
+
+结论：**在途去重、排队补一次、无死锁、无无限重放**四项均成立，无逻辑缺陷。门禁无锁、无挂起、无自锁；`request()`/`finish()` 的全部调用点均在主线程（`viewModelScope` = `Dispatchers.Main.immediate`；`load()`/`refreshInstalledApps()` 由 UI 事件与 lifecycle 回调触发），单线程语义成立。
+
+**(b) ON_RESUME → `refreshInstalledAppsIfStale()` 链路的字节码实证**
+
+| 环节 | 实测结论 | 依据（反编译取证） |
+|---|---|---|
+| 观察的 lifecycle 是谁 | **NavHost 目的地内 = `NavBackStackEntry`**（不是 Activity） | navigation-compose 2.8.3 `NavBackStackEntryProviderKt.LocalOwnersProvider` 提供目的地内容；`NavBackStackEntry implements LifecycleOwner`（含 `_lifecycle: LifecycleRegistry` / `maxLifecycle`） |
+| Activity 退后台是否派发 ON_PAUSE | **会** | `NavController.setLifecycleOwner(host)` 把 `lifecycleObserver` 挂到宿主 Activity；其 lambda 执行 `hostLifecycleState = event.getTargetState()`（ON_PAUSE→`STARTED`、ON_RESUME→`RESUMED`）并对 backQueue 逐个 `entry.handleLifecycleEvent(event)`；`NavBackStackEntry.updateState()` 执行 `_lifecycle.setCurrentState(min(hostLifecycleState, maxLifecycle))` → 目的条目生命周期随宿主同步降级，**ON_PAUSE 被派发** |
+| 已 RESUMED 时注册观察者是否立刻收到 ON_RESUME | **会** | `LifecycleRegistry.addObserver` → `sync()` → `forwardPass()`：对低于当前态的观察者按 `Lifecycle.Event.upFrom(state)` 逐级派发（INITIALIZED→ON_CREATE→ON_START→ON_RESUME） |
+| 引擎时序是否正确 | **正确** | `AppListScreen` 先 `viewModel.onListScreenEntered()`（置 stale）**再** `addObserver(observer)`；顺序颠倒确实会漏刷，工程师的处理正确 |
+
+**(c) 两个目标场景的覆盖判定**
+
+| 场景 | 路径 | 判定 |
+|---|---|---|
+| **卸载后应用从列表消失**（QA-U-07 / QA-U-11） | 列表 → 详情 → 调起系统卸载界面 → 返回 →「返回列表」：列表目的地重新进入组合 → `DisposableEffect(lifecycleOwner)` 重跑 → `onListScreenEntered()`（进入次数>1 ⇒ `installedAppsStale=true`）→ 先标记后 `addObserver`（条目已 RESUMED ⇒ **立即派发 ON_RESUME**）→ `onAppResumed()` → `refreshInstalledAppsIfStale()` → `refreshInstalledApps()` → 静默重载 → **被卸载应用从列表消失** | ✅ |
+| **安装后新应用出现**（QA-I-16） | 列表（安装包 Tab）→ 调起系统安装器（**列表页仍在组合中**，`DisposableEffect` 不重跑，故不能依赖 `onListScreenEntered()`）→ 依赖 **ON_PAUSE 路径**：宿主 Activity ON_PAUSE ⇒ 目的条目 ON_PAUSE ⇒ `markInstalledAppsStale()` ⇒ 返回后 ON_RESUME ⇒ `refreshInstalledAppsIfStale()` ⇒ 静默重载 → **新应用出现在列表** | ✅ |
+
+**(d) 静默性与线程**
+
+| 检查点 | 实测结论 |
+|---|---|
+| 是否切加载态 | `startLoad(showLoading=false)` 不执行 `isLoading=true`、失败不写 `error`、结束不动 `isLoading=false` → 列表页**全程不闪成「加载中」**，失败时保留既有列表内容 ✅ |
+| 是否闪屏 | 成功才替换 `installedApps`；LazyColumn 使用稳定 key（`"app-$titleRes-${app.packageName}"`）→ 原地更新，不整体重建 ✅ |
+| 是否在 IO 线程 | `withContext(Dispatchers.IO) { repository.getInstalledApps().first() }` → 扫描在 IO 线程，状态回写回主线程 ✅ |
+
+**(e) 「列表页未离开又回来」是否被误判**
+
+| 场景 | 实测结论 |
+|---|---|
+| 筛选切换 / 搜索 / 排序 / 滚动 / 主题切换 | `DisposableEffect` 键仅 `lifecycleOwner`，同目的地内身份稳定 → **不重跑、不置 stale、不产生多余重载** ✅ |
+| 从详情页返回列表页 | 属「真的离开过列表页」→ 重载（正确），且经 §33.4(b) 证明 ON_RESUME 必然派发 ✅ |
+| 切 Tab（应用洞察→工作台→应用洞察） | 属「真的离开过列表页」→ 重载（语义正确，代价是一次额外静默扫描，见 O-33-4） ✅ |
+| 启动首帧 | `listScreenEnterCount` 首次为 1 ⇒ **不置 stale**；首屏仅由 `init{}` 的 `load()` 加载一次，无重复扫描 ✅ |
+
+**(f) DisposableEffect 键改动的旧键行为回归**
+
+旧键 `(lifecycleOwner, state.filter)`：切换筛选会**重注册观察者** → 立即派发一次 ON_RESUME → 重复执行安装结果复核与安装包扫描（冗余，且可能重复弹「已取消安装」）。新键 `(lifecycleOwner)` 消除该冗余；「切到安装包 Tab → 扫描」由既有 `LaunchedEffect(state.filter)` 独立承担，**扫描能力未丢失**（由重复 2 次降为 1 次，属去重而非回归）。**无旧键行为回归** ✅
+
+**(g) 排队补刷是否丢刷新**
+
+`refreshInstalledAppsIfStale()` 先清 `installedAppsStale` 再调 `refreshInstalledApps()`：若此刻有加载在途，`request()` 返回 `false` 并**排队**，在途结束后门禁按 §33.4(a) 补一次静默重载 → **刷新不丢失** ✅
+
+**D-32-1 判定：✅ 关闭（逻辑审查 + 真实编译产物并发协议实证 + 生命周期链路字节码实证，未发现逻辑缺陷）。**
+
+### 33.5 D-32-2 审查（卸载弹窗明示）
+
+| 检查项 | 实测结论 |
+|---|---|
+| key 存在 | `app/src/main/res/values/strings.xml:359` `<string name="uninstall_dialog_system_hint">` ✅ |
+| 文案口径 | 「确认后将调起系统卸载界面，由系统执行卸载，需你在系统界面再次确认；系统应用通常无法卸载，卸载成败以系统界面结果为准。」——**完整覆盖** §32 QA-C-04 要求的「明示最终由系统卸载界面执行」+「需在系统界面再次确认」，并与 §32 修复建议（仿 `install_dialog_system_note`）一致；另含「系统应用通常无法卸载」「以系统界面结果为准」两句诚实边界 ✅ |
+| 渲染位置 | `AppDetailScreen.kt` `UninstallConfirmDialog` 内容 lambda **最底部**（`Spacer(8.dp)` 之后）；位于「自卸载 / 普通+系统应用」二分支**之外** ⇒ 三种场景（自卸载 / 普通应用 / 系统应用）**均渲染** ✅ |
+| 渲染样式 | 11sp + `tokens.textSecondary` + lineHeight 16sp —— 与安装弹窗 `install_dialog_system_note`（同 11sp / textSecondary / 16sp）**同款式**；`marquee = false`、`maxLines = 6`、`overflow = Visible`（长文案完整换行，不截断） ✅ |
+| 不影响既有按钮 | `SmartisanCenterDialog` 的 `primaryText`/`onPrimary`/`secondaryText`/`onSecondary`/`primaryEnabled` **均未改动**；新增内容为纯静态文本（无点击/长按/不抢焦点）→ 「卸载」「取消」按钮行为零变化 ✅ |
+| 既有 §32 文案零回归 | 全文检索禁用词 9 项（免 Root / 免Root / 强制卸载 / 静默卸载 / 秒卸 / Root 卸载 / 一键卸载 / 安装成功 / 卸载成功）**零命中**；`uninstall_dialog_system_app_warning`（系统应用红字风险行，只告知不禁用）原样保留 ✅ |
+| strings 总数 | 366 key（§32 为 365，净增 1 = 本轮新 key） ✅ |
+
+**D-32-2 判定：✅ 关闭。**
+
+### 33.6 回归面复查（§32 通过项抽查 + `trailing=null` 调用点）
+
+**(a) §32 已通过项抽查 6 项**
+
+| 抽查项 | 判定 | 依据 |
+|---|---|---|
+| QA-U-07 卸载自装应用 | ✅ | §33.4(c) 卸载场景链路：「已卸载 XX」浮窗 + 详情页「已卸载」空态 + 「返回列表」后列表已重载（`onListScreenEntered` → ON_RESUME → 静默重载） |
+| QA-U-11 列表刷新 | ✅ | §33.4(c)/(d)/(g) |
+| QA-I-16 安装后刷新 | ✅ | §33.4(c) 安装场景链路（ON_PAUSE 置过期 + ON_RESUME 消费） |
+| QA-C-04 手动确认告知 | ✅ | §33.5（安装弹窗 `install_dialog_system_note` 保持；卸载弹窗补齐 `uninstall_dialog_system_hint`，两弹窗均明示） |
+| QA-I-02 手势不冲突 | ✅ | `AppListRow`：`combinedClickable` 挂在 `weight(1f)` 子 Row（图标+文本+指标区），`trailing` 插槽位于热区外独立 Row；点击「安装」仅 `openInstallConfirm`，不进详情页 |
+| QA-I-03 长按行仍复制路径 | ✅ | 行体 `onLongClick = hint.longClick`（→ `onCopyText(item.apkPath)`）链路未改动 |
+| QA-I-04 长按安装按钮 | ✅ | trailing 用 `clickable`（无 `onLongClick` 回调、`indication = null`）且整体位于行体热区之外 → 长按无任何动作 |
+
+**(b) `AppListRow` `trailing = null` 既有调用点零回归复查（实测全量枚举）**
+
+| 调用点 | trailing | 判定 |
+|---|---|---|
+| `AppListScreen.kt:736` `InstalledAppRow`（列表页「已安装应用」行） | 默认 `null` | ✅ 零回归 |
+| `AppListScreen.kt:769` `ArchiveRow`（列表页「安装包」行） | 传「安装」按钮 | ✅ 本轮未改动 |
+| `IconWorkbenchScreen.kt:859`（工作台选择器） | 默认 `null` | ✅ 零回归 |
+| `IconWorkbenchScreen.kt:943`（工作台选择器） | 默认 `null` | ✅ 零回归 |
+| 详情页 / 设置页 | **不使用 `AppListRow`**（分别用 `SmartisanListRow` / `SmartisanGroupRow`） | ✅ 不受影响 |
+| `trailing == null` 渲染路径 | `if (trailing != null)` 整块跳过 → `weight(1f)` 子 Row 撑满整行 → 布局与手势与既有版本一致 | ✅ 与 §32 同口径复核通过 |
+
+### 33.7 文档一致性核对
+
+| 检查项 | 结果 |
+|---|---|
+| CHANGELOG 1.2.7 段纯追加 | `git diff --numstat CHANGELOG.md` = **9 增 0 删**（§32 为 8/0 ⇒ 本轮**净增 1 行**）；新增条目为 1.2.7 段**最后一条**（「修复『卸载 / 安装后列表不刷新』…卸载确认弹窗补充明示…」），1.2.6 段及历史条目**零删改** ✅ |
+| VersionHighlights 契约 | `version = "1.2.7"`、`buildDate = "2027-01-02"`；`VersionHighlightsContractTest` 实测通过（与 `BuildConfig.VERSION_NAME` 强制一致）✅ |
+| dev_stats.json | `code.main.files = 84` / `code.main.lines = 15121`，与实测（`find app/src/main core/src/main -name '*.kt'` → **84 文件 / 15,121 行**）**完全一致**；`code.test.test_cases = 105` 与 XML 汇总一致；`versions[0]` = 1.2.7 且已追加本轮修复要点 ✅ |
+| README | 测试数已同步为 `:core` 84 + `:app` 21 = **105** 项；主代码 **15,121** 行；版本迭代 **15** 个；无「免 Root 卸载」类过度宣称 ✅ |
+| QA-REPORT | §33 为本轮唯一追加章节；§1–§32 **零删改**（追加前后对 `lines 14..EOF` 取 SHA-256 比对一致）；顶部版本指针按惯例补入 §33 指向（仅第 13 行指针句变更，属指针更新非章节改动）✅ |
+| 「QA-REPORT 本轮未动」自述佐证 | mtime 实测：`docs/QA-REPORT.md` = **00:55:25**，而本轮工程师改动文件为 01:02–01:05（`InstalledListRefreshGate.kt` 01:02:19、`AppListScreen.kt` 01:03:44、`strings.xml` 01:04:07、`CHANGELOG.md` 01:04:20、`AppListViewModel.kt` 01:05:53）⇒ 工程师本轮**确实未触碰** QA-REPORT ✅ |
+| 未 commit / 未 push | `git status` 全部改动仍为工作区未提交状态；本轮**未执行任何 commit / push**，未打印或写入任何令牌 ✅ |
+
+### 33.8 非阻塞观察项（无真机限制，如实标注）
+
+| 编号 | 内容 |
+|---|---|
+| O-33-1 | 真机行为本次**仍未实测**（无真机 / 模拟器）：系统卸载界面实际交互与返回码、系统安装器调起 / 取消 / 安装完成后的真实回流时序、返回列表页的可见刷新过程、浮窗 4 秒时长与长文案换行、自卸载进程结束（QA-U-13）、QA-I-06 指纹与 `apksigner --print-certs` 逐字比对、QA-I-17 抓包。相关项沿用 §32「⏸ 真机观察」口径，代码 / 产物层判定均通过 |
+| O-33-2 | `uninstall_dialog_system_hint`（灰字，恒显）与 `uninstall_dialog_system_app_warning`（红字，仅系统应用）在「系统应用通常无法卸载」上语义轻微重复；不构成误导，记录供产品参考 |
+| O-33-3 | 每次退到后台（ON_PAUSE 置过期）再回前台都会触发一次静默全量重扫；因静默无闪屏且门禁去重，实际影响可忽略，但频繁切后台属额外 IO |
+| O-33-4 | 切 Tab（应用洞察→工作台→应用洞察）会重跑 `onListScreenEntered()` ⇒ 一次静默重扫；语义正确（确曾离开列表页），代价为额外 IO |
+| O-33-5 | `InstalledListRefreshGate` 为 ViewModel 实例级、非线程安全（`var` 无 `volatile`）；当前所有调用点均在主线程故成立。若未来从后台线程调用 `load()` / `refreshInstalledApps()`，需改为原子操作（记录，**不构成当前缺陷**） |
+| O-33-6 | `viewModelScope` 被取消（VM 销毁）时 `startLoad` 内的 `launch` 不执行 ⇒ `finish()` 不回调 ⇒ 门禁停留 `loading = true`；此时 VM 本身已销毁，实际无影响（记录） |
+| O-33-7 | §32 O-32-2（ARCH 文档内部矛盾）、O-32-5（P1/P2 属排期事实）等历史项沿续，本轮未涉及，结论不变 |
+| O-33-8 | §32 O-32-7：`/root/.gradle/init.gradle` 语法错误（非本仓库问题）与 `clean` 不清 build cache 机制仍存在；本轮继续用独立 `GRADLE_USER_HOME` + `--rerun-tasks` 规避 |
+
+### 33.9 最终判定与路由
+
+**R20.1 回归智能路由：`NoOne`。**
+
+**缺陷关闭状态**：**D-32-1 ✅ 关闭**（逻辑审查 + 真实编译产物并发协议实证 + 生命周期链路字节码实证，未发现逻辑缺陷）；**D-32-2 ✅ 关闭**（key / 文案口径 / 渲染位置 / 样式 / 按钮零影响全部核对通过）。
+
+**验收统计**：§32 的 39 项验收清单中，上一轮未通过的 **5 项（QA-U-07、QA-U-11、QA-I-16 归 D-32-1；QA-I-08 的列表刷新子断言归 D-32-1；QA-C-04 归 D-32-2）本轮全部关闭**；§32 已通过的 34 项经 6 项抽查（QA-U-07 / QA-U-11 / QA-I-16 / QA-C-04 / QA-I-02~04）+ `trailing = null` 全部 4 个调用点复查，**零回归**。本轮**未发现新的源码 Bug**（无需路由 Engineer），**测试代码零缺陷**（无需自修）。
+
+**本轮实测证据**：`clean + --rerun-tasks` BUILD SUCCESSFUL（49/49 executed）· XML 汇总 **105 tests / 0 failures / 0 errors / 0 skipped**（core 84 + app 21）· APK 两处 `cmp` 逐字节一致 · SHA-256 `494d920245cadefbfa46e0497295c8fabeb358d5c59bd3816ca3f1642c5ec225`（**10,267,850 B**）· badging 1.2.7(17) targetSdk 35 · 权限较 §32 零新增 · apksigner Verifies / **v2 = true** · CHANGELOG **9 增 0 删** 纯追加 · strings 366 key · 禁用词 9 项零命中 · 门禁并发协议对真实产物实测（去重 / 恰好补一次 / 1000 轮终止 / 无死锁）· 未 commit / 未 push。
+
+**Round 控制**：本轮为 §32 终验后的 **Round 2（最终轮）**；按硬上限不再进入 Round 3。

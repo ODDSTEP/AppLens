@@ -1,9 +1,13 @@
 package com.applens.data.repository
 
 import android.net.Uri
+import com.applens.core.model.ApkSummaryInfo
 import com.applens.core.model.AppInfo
+import com.applens.core.model.FieldReasons
 import com.applens.core.model.FieldValue
 import com.applens.core.model.SignatureInfo
+import com.applens.core.model.signatureSchemeLabels
+import com.applens.core.model.valueOrNull
 import com.applens.core.image.RgbaImage
 import com.applens.data.source.ApkFileDataSource
 import com.applens.data.source.ArchiveApkDataSource
@@ -29,6 +33,9 @@ interface AppInfoRepository {
     /** 懒解析安装包主 ABI（`lib/<abi>/` 目录推断，优先 64 位）；无原生库返回 null。 */
     suspend fun loadArchiveAbi(apkPath: String): String?
     suspend fun importArchive(uri: Uri): ArchiveImportResult
+
+    /** 1.2.7 安装确认弹窗（REQ-008）：按 apkPath 解析 APK 摘要（IO + runCatching + 路径维度缓存，失败同样缓存）。 */
+    suspend fun loadArchiveSummary(apkPath: String): ApkSummaryInfo
 }
 
 /** 聚合数据源，输出统一 AppInfo（受限字段显式 Unavailable）。 */
@@ -129,5 +136,49 @@ class AndroidAppInfoRepository(
 
     override suspend fun importArchive(uri: Uri): ArchiveImportResult = withContext(Dispatchers.IO) {
         archiveDataSource.import(uri)
+    }
+
+    /** 摘要结果缓存（失败同样缓存，模式对齐 abiCache；避免每次打开确认弹窗重复全量解析）。 */
+    private val summaryCache = HashMap<String, ApkSummaryInfo>()
+
+    override suspend fun loadArchiveSummary(apkPath: String): ApkSummaryInfo = withContext(Dispatchers.IO) {
+        synchronized(summaryCache) { summaryCache[apkPath]?.let { return@withContext it } }
+        val summary = runCatching { mapToSummary(apkPath, archiveDataSource.parse(java.io.File(apkPath))) }
+            .getOrElse { error ->
+                ApkSummaryInfo.failed(apkPath, error.message ?: FieldReasons.READ_FAILED)
+            }
+        synchronized(summaryCache) { summaryCache[apkPath] = summary }
+        summary
+    }
+
+    /** AppInfo → ApkSummaryInfo 映射（ARCH §3.1）：指纹取第一个签名者，多签名 APK 弹窗只如实展示签名者 #1。 */
+    private fun mapToSummary(apkPath: String, parsed: FieldValue<AppInfo>): ApkSummaryInfo = when (parsed) {
+        is FieldValue.Unavailable -> ApkSummaryInfo.failed(apkPath, parsed.reason)
+        is FieldValue.Available -> {
+            val info = parsed.value
+            val basic = info.basic.valueOrNull()
+            val signature = info.signature.valueOrNull()
+            val signer = signature?.signers?.firstOrNull()
+            val scheme = signature?.scheme?.valueOrNull()
+            val signatureUnavailableReason = if (signer != null) {
+                null
+            } else {
+                scheme?.unreadableReason?.valueOrNull() ?: FieldReasons.APK_UNREADABLE
+            }
+            ApkSummaryInfo(
+                apkPath = apkPath,
+                sourcePath = apkPath,
+                sizeBytes = info.data.valueOrNull()?.apkSize?.valueOrNull() ?: 0L,
+                parseFailure = null,
+                packageName = info.packageName,
+                appName = basic?.appName?.valueOrNull(),
+                versionName = basic?.versionName?.valueOrNull(),
+                versionCode = basic?.versionCode?.valueOrNull(),
+                sha256Fingerprint = signer?.sha256,
+                md5Fingerprint = signer?.md5,
+                signatureUnavailableReason = signatureUnavailableReason,
+                signatureSchemes = scheme?.let { signatureSchemeLabels(it.detected) } ?: emptyList(),
+            )
+        }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +20,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,8 +34,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +52,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -68,8 +75,10 @@ import com.applens.data.bridge.BitmapBridge
 import com.applens.data.source.ArchiveSummary
 import com.applens.ui.components.AppIconView
 import com.applens.ui.components.AppListRow
+import com.applens.ui.components.AppMessageOverlay
 import com.applens.ui.components.GroupPosition
 import com.applens.ui.components.SmartisanButton
+import com.applens.ui.components.SmartisanCenterDialog
 import com.applens.ui.components.SmartisanIcon
 import com.applens.ui.components.SmartisanIconButton
 import com.applens.ui.components.SmartisanIconKind
@@ -84,11 +93,14 @@ import com.applens.ui.components.rememberCopyText
 import com.applens.ui.components.verticalStripeBackground
 import com.applens.ui.theme.LocalSmartisanDims
 import com.applens.ui.theme.LocalSmartisanTokens
+import com.applens.update.PackageActionRunner
 import com.applens.util.AppLogger
 import com.applens.util.PermissionHelper
 import com.applens.viewmodel.AppListUiState
 import com.applens.viewmodel.AppListViewModel
+import com.applens.viewmodel.InstallConfirmState
 import com.applens.ui.components.SmartisanText
+import kotlinx.coroutines.delay
 
 /** P1 应用列表页（R3）：搜索、四段筛选、排序浮层、自动扫描本机安装包（权限引导 + 重新扫描 + 手动兜底）。 */
 @Composable
@@ -134,16 +146,40 @@ fun AppListScreen(
         if (state.filter == AppFilter.ARCHIVE) viewModel.onArchiveTabEntered()
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, state.filter) {
+    DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && state.filter == AppFilter.ARCHIVE) {
-                viewModel.onArchiveTabEntered()
+            when (event) {
+                // 退到后台：期间系统内可能发生卸载/安装，回来时列表必须重载（1.2.7 D-32-1）
+                Lifecycle.Event.ON_PAUSE -> viewModel.markInstalledAppsStale()
+                Lifecycle.Event.ON_RESUME -> {
+                    // 1.2.7：任何 ON_RESUME 都复核安装结果并清理 install_staging（ARCH §3.5）
+                    // 并在列表可能已过期时重载「已安装应用」列表（D-32-1）
+                    viewModel.onAppResumed(context)
+                    if (viewModel.uiState.value.filter == AppFilter.ARCHIVE) viewModel.onArchiveTabEntered()
+                }
+                else -> {}
             }
         }
+        // 先标记「列表可能已过期」，再注册观察者：注册时若已 RESUMED 会同步派发 ON_RESUME，
+        // 顺序颠倒会导致本次返回的重载被漏掉。
+        viewModel.onListScreenEntered()
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    // 1.2.7：安装结果浮窗 4 秒自动消失
+    LaunchedEffect(state.actionMessage) {
+        if (state.actionMessage != null) {
+            delay(4000L)
+            viewModel.consumeActionMessage()
+        }
+    }
+    // 1.2.7：授权引导「去设置」跳转失败提示（每次进入 NeedPermission 态时复位）
+    var unknownSourcesOpenFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(state.installConfirm) {
+        if (state.installConfirm == InstallConfirmState.NeedPermission) unknownSourcesOpenFailed = false
+    }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -253,6 +289,68 @@ fun AppListScreen(
             }
             item(key = "bottom") { Spacer(Modifier.height(dims.ListBottomPadding)) }
         }
+    }
+    // 1.2.7 根层底部消息浮窗（安装结果反馈，4 秒）
+    AppMessageOverlay(message = state.actionMessage, isError = state.actionMessageIsError)
+    }
+
+    // 1.2.7 安装确认弹窗（加载 / 字段 / 失败三态）与未授权引导弹窗（REQ-008~011）
+    when (val confirm = state.installConfirm) {
+        InstallConfirmState.Hidden -> {}
+        InstallConfirmState.Loading -> InstallConfirmDialog(
+            confirm = confirm,
+            viewModel = viewModel,
+            copyText = copyText,
+            onDismiss = viewModel::dismissInstallConfirm,
+            onContinue = { viewModel.requestInstall(context) },
+            onGoSettings = {
+                val opened = PackageActionRunner.openUnknownSourcesSettings(context)
+                AppLogger.i("APP_LIST_UI", "跳转允许安装未知应用设置 opened=$opened")
+                if (!opened) unknownSourcesOpenFailed = true
+            },
+            goSettingsFailed = unknownSourcesOpenFailed,
+        )
+        is InstallConfirmState.Ready -> InstallConfirmDialog(
+            confirm = confirm,
+            viewModel = viewModel,
+            copyText = copyText,
+            onDismiss = viewModel::dismissInstallConfirm,
+            onContinue = {
+                AppLogger.i("APP_LIST_UI", "点击继续安装 pkg=${confirm.summary.packageName}")
+                viewModel.requestInstall(context)
+            },
+            onGoSettings = {
+                val opened = PackageActionRunner.openUnknownSourcesSettings(context)
+                AppLogger.i("APP_LIST_UI", "跳转允许安装未知应用设置 opened=$opened")
+                if (!opened) unknownSourcesOpenFailed = true
+            },
+            goSettingsFailed = unknownSourcesOpenFailed,
+        )
+        is InstallConfirmState.Failed -> InstallConfirmDialog(
+            confirm = confirm,
+            viewModel = viewModel,
+            copyText = copyText,
+            onDismiss = viewModel::dismissInstallConfirm,
+            onContinue = { viewModel.requestInstall(context) },
+            onGoSettings = {
+                val opened = PackageActionRunner.openUnknownSourcesSettings(context)
+                if (!opened) unknownSourcesOpenFailed = true
+            },
+            goSettingsFailed = unknownSourcesOpenFailed,
+        )
+        InstallConfirmState.NeedPermission -> InstallConfirmDialog(
+            confirm = confirm,
+            viewModel = viewModel,
+            copyText = copyText,
+            onDismiss = viewModel::dismissInstallConfirm,
+            onContinue = { viewModel.requestInstall(context) },
+            onGoSettings = {
+                val opened = PackageActionRunner.openUnknownSourcesSettings(context)
+                AppLogger.i("APP_LIST_UI", "授权引导去设置 opened=$opened")
+                if (!opened) unknownSourcesOpenFailed = true
+            },
+            goSettingsFailed = unknownSourcesOpenFailed,
+        )
     }
 }
 
@@ -693,5 +791,285 @@ private fun ArchiveRow(
         },
         onClick = onClick,
         onLongClick = onLongClick,
+        // 1.2.7 行尾「安装」按钮（REQ-007）：位于行点击热区之外，点击不进详情页、长按不复制路径
+        trailing = { active ->
+            SmartisanText(
+                text = stringResource(R.string.install_action),
+                modifier = Modifier
+                    .widthIn(min = 44.dp)
+                    .heightIn(min = 32.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        AppLogger.i("APP_LIST_UI", "点击安装按钮 packageName=${item.packageName} apkPath=${item.apkPath}")
+                        viewModel.openInstallConfirm(item.apkPath)
+                    },
+                style = TextStyle(
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (active) tokens.onAccent else tokens.accent,
+                ),
+            )
+        },
     )
+}
+
+/**
+ * 1.2.7 安装确认弹窗（REQ-008/009 + PRD §6.4）：按 InstallConfirmState 四态渲染。
+ * Loading：正文「正在解析安装包信息…」、主按钮禁用；Ready：头部图标 + 应用名/包名/版本/签名 SHA-256(+MD5)/
+ * 签名方案/大小/路径 七类信息齐全，信息不完整顶部红字标注；Failed：具体原因 + 主按钮禁用；
+ * NeedPermission：说明 + 「去设置」，跳转失败给红字手动路径提示（REQ-011）。
+ * 底部固定两行诚实说明：临时授权读取说明 + 「最终安装由系统安装器完成」。
+ */
+@Composable
+private fun InstallConfirmDialog(
+    confirm: InstallConfirmState,
+    viewModel: AppListViewModel,
+    copyText: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onContinue: () -> Unit,
+    onGoSettings: () -> Unit,
+    goSettingsFailed: Boolean,
+) {
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    val cancelLabel = stringResource(R.string.install_dialog_cancel)
+    val continueLabel = stringResource(R.string.install_dialog_continue)
+    val (title, primaryEnabled) = when (confirm) {
+        InstallConfirmState.NeedPermission ->
+            stringResource(R.string.install_need_permission_title) to true
+        else -> stringResource(R.string.install_dialog_title) to (confirm is InstallConfirmState.Ready)
+    }
+    SmartisanCenterDialog(
+        visible = true,
+        title = title,
+        onDismiss = onDismiss,
+        primaryText = if (confirm == InstallConfirmState.NeedPermission) {
+            stringResource(R.string.install_need_permission_go_settings)
+        } else {
+            continueLabel
+        },
+        onPrimary = when (confirm) {
+            InstallConfirmState.NeedPermission -> onGoSettings
+            else -> onContinue
+        },
+        primaryEnabled = primaryEnabled,
+        secondaryText = cancelLabel,
+        onSecondary = onDismiss,
+    ) {
+        when (confirm) {
+            InstallConfirmState.Loading -> {
+                SmartisanText(
+                    text = stringResource(R.string.install_dialog_parsing),
+                    marquee = false,
+                    style = TextStyle(fontSize = dims.CenterDialogBodySize, color = tokens.textSecondary),
+                )
+            }
+            is InstallConfirmState.Failed -> {
+                SmartisanText(
+                    text = stringResource(R.string.install_dialog_parse_failed_format, confirm.reason),
+                    marquee = false,
+                    maxLines = 6,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                    style = TextStyle(
+                        fontSize = dims.CenterDialogBodySize,
+                        color = tokens.red,
+                        lineHeight = dims.CenterDialogBodyLineHeight,
+                    ),
+                )
+            }
+            InstallConfirmState.NeedPermission -> {
+                SmartisanText(
+                    text = stringResource(R.string.install_need_permission_body),
+                    marquee = false,
+                    maxLines = 6,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                    style = TextStyle(
+                        fontSize = dims.CenterDialogBodySize,
+                        color = tokens.textPrimary,
+                        lineHeight = dims.CenterDialogBodyLineHeight,
+                    ),
+                )
+                if (goSettingsFailed) {
+                    Spacer(Modifier.height(8.dp))
+                    SmartisanText(
+                        text = stringResource(R.string.install_unknown_sources_open_failed),
+                        marquee = false,
+                        maxLines = 6,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                        style = TextStyle(fontSize = 11.sp, color = tokens.red, lineHeight = 16.sp),
+                    )
+                }
+            }
+            is InstallConfirmState.Ready -> ReadyInstallContent(
+                summary = confirm.summary,
+                viewModel = viewModel,
+                copyText = copyText,
+            )
+            InstallConfirmState.Hidden -> {}
+        }
+    }
+}
+
+/** Ready 态正文：头部图标 + 七类字段 + 不完整标注 + 两行诚实说明（PRD §6.4）。 */
+@Composable
+private fun ReadyInstallContent(
+    summary: com.applens.core.model.ApkSummaryInfo,
+    viewModel: AppListViewModel,
+    copyText: (String) -> Unit,
+) {
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    val iconBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = summary.apkPath) {
+        value = viewModel.loadArchiveIcon(summary.apkPath)?.let { BitmapBridge.toBitmap(it).asImageBitmap() }
+    }
+    if (!summary.isComplete) {
+        SmartisanText(
+            text = stringResource(R.string.install_dialog_incomplete_warning),
+            marquee = false,
+            style = TextStyle(fontSize = 11.sp, color = tokens.red),
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val bitmap = iconBitmap
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = summary.appName,
+                modifier = Modifier.size(dims.AppRowIconSize),
+            )
+        } else {
+            SmartisanIcon(
+                kind = SmartisanIconKind.ANDROID,
+                tint = tokens.textTertiary,
+                modifier = Modifier.size(dims.AppRowIconSize),
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            SmartisanText(
+                text = summary.appName
+                    ?: stringResource(R.string.common_unavailable_format, stringResource(R.string.detail_label_app_name)),
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = tokens.textEmphasis),
+            )
+            SmartisanText(
+                text = summary.packageName
+                    ?: stringResource(R.string.common_unavailable_format, stringResource(R.string.detail_label_package)),
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                style = TextStyle(
+                    fontSize = dims.AppRowPackageSize,
+                    fontFamily = FontFamily.Monospace,
+                    color = tokens.textSecondary,
+                ),
+            )
+            val versionLine = when {
+                summary.versionName != null && summary.versionCode != null ->
+                    stringResource(R.string.install_dialog_field_version_format, summary.versionName!!, summary.versionCode!!)
+                summary.versionName != null -> summary.versionName!!
+                else -> stringResource(R.string.common_none)
+            }
+            SmartisanText(
+                text = versionLine,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                style = TextStyle(fontSize = dims.ListRowSubtitleSize, color = tokens.textSecondary),
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    // 签名 SHA-256（REQ-009 关键字段；读取失败如实显示，不用空白或猜测值）
+    InstallField(
+        label = stringResource(R.string.detail_label_sha256),
+        value = summary.sha256Fingerprint
+            ?: stringResource(R.string.install_dialog_signature_unreadable),
+        valueColor = if (summary.sha256Fingerprint != null) tokens.textPrimary else tokens.red,
+        mono = true,
+        onClick = summary.sha256Fingerprint?.let { { copyText(it) } },
+    )
+    if (summary.md5Fingerprint != null) {
+        InstallField(
+            label = stringResource(R.string.detail_label_md5),
+            value = summary.md5Fingerprint!!,
+            mono = true,
+            onClick = { copyText(summary.md5Fingerprint!!) },
+        )
+    }
+    val schemeLabels = summary.signatureSchemes.joinToString(" + ").ifEmpty { stringResource(R.string.common_none) }
+    InstallField(
+        label = stringResource(R.string.detail_label_signature_scheme),
+        value = stringResource(R.string.install_dialog_field_scheme_format, schemeLabels),
+        mono = false,
+    )
+    InstallField(
+        label = stringResource(R.string.detail_label_apk_size),
+        value = stringResource(R.string.install_dialog_field_size_format, AppListFormat.formatSize(summary.sizeBytes)),
+        mono = false,
+    )
+    InstallField(
+        label = stringResource(R.string.detail_label_source_dir),
+        value = stringResource(R.string.install_dialog_field_path_format, summary.sourcePath),
+        mono = true,
+        onClick = { copyText(summary.sourcePath) },
+    )
+    Spacer(Modifier.height(10.dp))
+    SmartisanText(
+        text = stringResource(R.string.install_dialog_grant_note),
+        marquee = false,
+        maxLines = 6,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+        style = TextStyle(fontSize = 11.sp, color = tokens.textSecondary, lineHeight = 16.sp),
+    )
+    Spacer(Modifier.height(4.dp))
+    SmartisanText(
+        text = stringResource(R.string.install_dialog_system_note),
+        marquee = false,
+        maxLines = 6,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+        style = TextStyle(fontSize = 11.sp, color = tokens.textSecondary, lineHeight = 16.sp),
+    )
+}
+
+/** 弹窗内字段行（复用 InfoLine 语义）：标签 12sp 灰 + 值 13sp；onClick 非空时点击复制（REQ-020）。 */
+@Composable
+private fun InstallField(
+    label: String,
+    value: String,
+    valueColor: Color = LocalSmartisanTokens.current.textPrimary,
+    mono: Boolean,
+    onClick: (() -> Unit)? = null,
+) {
+    val tokens = LocalSmartisanTokens.current
+    val dims = LocalSmartisanDims.current
+    val modifier = if (onClick != null) {
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(dims.ButtonCorner))
+            .clickable { onClick() }
+    } else {
+        Modifier.fillMaxWidth()
+    }
+    Column(modifier.padding(vertical = 3.dp)) {
+        SmartisanText(
+            text = label,
+            marquee = false,
+            style = TextStyle(fontSize = 12.sp, color = tokens.textSecondary),
+        )
+        SmartisanText(
+            text = value,
+            marquee = false,
+            maxLines = 3,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            style = TextStyle(
+                fontSize = dims.CenterDialogBodySize,
+                color = valueColor,
+                lineHeight = dims.CenterDialogBodyLineHeight,
+                fontFamily = if (mono) FontFamily.Monospace else FontFamily.SansSerif,
+            ),
+        )
+    }
 }

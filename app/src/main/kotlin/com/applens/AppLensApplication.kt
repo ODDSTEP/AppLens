@@ -3,12 +3,14 @@ package com.applens
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import com.applens.data.repository.ApkInstallRepository
 import com.applens.data.repository.DataStoreSettingsRepository
 import com.applens.util.AppLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -41,6 +43,14 @@ class AppLensApplication : Application() {
                     AppLogger.i("LOG", "logEnabled changed=$value")
                 }
             }.onFailure { AppLogger.e("LOG", "观察 logEnabled 失败", it) }
+        }
+        // 1.2.7：兜底清理安装临时副本（进程在系统安装器内被杀后可能残留，ARCH §3.4 ③）
+        appScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    ApkInstallRepository(this@AppLensApplication).cleanupStaging()
+                }
+            }.onFailure { AppLogger.e("INSTALL", "启动时清理 install_staging 失败", it) }
         }
         installCrashHandler()
     }
