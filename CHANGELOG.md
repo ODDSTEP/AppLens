@@ -13,6 +13,8 @@
 - 新增 `PackageActionRunner`（卸载/安装系统交互唯一入口）与 `ApkInstallRepository`（FileProvider 解析 / 临时副本 / 清理 / 复核），`:core` 新增 `ApkSummaryInfo` 模型（7 项单测）；详情页与列表页结果反馈统一为根层底部消息浮窗（4 秒，失败红色完整原因）；版本升至 1.2.7（versionCode 17），更新「本版更新」与「建议验收点」、README
 - 修复「卸载 / 安装后列表不刷新」：回到应用列表页时自动重载「已安装应用」列表——卸载成功后该应用从列表消失、安装本机 APK 后新应用自动出现在列表，无需手动刷新（重载在后台线程静默进行，返回列表页不闪成「加载中」，并有并发门禁避免重复扫描）；卸载确认弹窗补充明示「确认后将调起系统卸载界面，由系统执行卸载，需你在系统界面再次确认；系统应用通常无法卸载，卸载成败以系统界面结果为准」
 
+- 同步应用内离线兜底开发数据快照至 1.2.7（15 个版本 / 105 项测试 / 15121 行代码），并同步更新开发数据站 `ODDSTEP/AppLens-dev-stats` 的统计、版本时间线与历史快照
+
 ## 1.2.6 — 2026-12-28
 
 - 修复「提取 APK」点了没反应、无提示、找不到文件：点击后立即在根层底部浮窗显示「正在提取 APK…」，完成后替换为成功/失败文案（显示 4 秒，不随列表滚动隐藏），失败以醒目红色浮窗展示完整原因；写盘改为多策略兜底（API 29+ 先 MediaStore Downloads 的 `openOutputStream(uri)` + `IS_PENDING` 1→0，失败回退 `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)/AppLens/` 直写并 MediaScanner；API 26–28 先公共目录直写并 MediaScanner，失败回退应用外部目录），每步记日志，失败清理半成品与 MediaStore pending 条目
